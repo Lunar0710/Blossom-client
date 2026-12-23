@@ -1,0 +1,50 @@
+# Blossom's own build: the game for Windows, from the platform's executable (horizon-game), so without Horizon's
+# product parts (telemetry ping, cosmetics service, official servers, Discord). Nothing is published here.
+name: blossom
+on:
+  push:
+    branches: [blossom]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: blossom-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      RUSTFLAGS: -C target-feature=+crt-static
+      CARGO_INCREMENTAL: "0"
+      HORIZON_VERSION: blossom-dev
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: blossom-windows
+          cache-on-failure: true
+      - name: Build
+        run: cargo build --locked --profile fast --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare -p horizon-ctl --bin horizon-ctl
+      - name: Every program starts
+        run: |
+          set -euo pipefail
+          target/fast/horizon-client.exe --help | grep -q -- '--resources'
+          target/fast/horizon-client.exe --launch-api
+          target/fast/horizon-prepare.exe --help > /dev/null
+          mkdir dist && cp target/fast/horizon-{client,prepare,ctl}.exe research-lock.json LICENSE THIRD_PARTY_NOTICES.md dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blossom-windows
+          path: dist
+          retention-days: 7
