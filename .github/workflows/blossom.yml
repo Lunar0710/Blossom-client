@@ -1,12 +1,13 @@
 # Blossom's own build: the game for Windows, from the platform's executable (horizon-game), so without Horizon's
-# product parts (telemetry ping, cosmetics service, official servers, Discord). Nothing is published here.
+# product parts (telemetry ping, cosmetics service, official servers, Discord). The build goes to the
+# branch blossom-build in parts (GitHub takes no file over 100 MB); there is no release.
 name: blossom
 on:
   push:
     branches: [blossom]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: blossom-${{ github.ref }}
   cancel-in-progress: true
@@ -48,3 +49,13 @@ jobs:
           name: blossom-windows
           path: dist
           retention-days: 7
+      - name: Hand over
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir out && 7z a -tzip -mx=7 out/blossom.zip ./dist/* > /dev/null
+          cd out && sha256sum blossom.zip > SHA256 && split -b 45m blossom.zip blossom.zip. && rm blossom.zip && echo "$GITHUB_SHA" > commit
+          git init -q -b blossom-build && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Windows build of ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" blossom-build

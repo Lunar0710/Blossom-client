@@ -660,6 +660,16 @@ pub fn item_group_key(id: &str) -> Option<&'static str> {
         _ => return None,
     })
 }
+
+/// Blossom plays as 1.21.11: the creative menu leaves out vanilla items that came later. Items of mods stay.
+/// The list is the names of 1.21.11's item models, one per item.
+fn in_1_21_11(item: &str) -> bool {
+    static ITEMS: std::sync::LazyLock<std::collections::HashSet<&str>> =
+        std::sync::LazyLock::new(|| include_str!("creative_1_21_11.txt").lines().collect());
+    let name = item.strip_prefix("minecraft:").unwrap_or(item);
+    name.contains(':') || ITEMS.contains(name)
+}
+
 impl Creative {
     pub const WIDTH: f32 = 195.0;
     pub const HEIGHT: f32 = 136.0;
@@ -837,7 +847,16 @@ impl Creative {
             .collect();
         Ok(Self::new(tabs, search))
     }
-    fn new(exported: Vec<Exported>, exported_search: Vec<(ItemStack, SearchEntry, bool)>) -> Self {
+    fn new(
+        mut exported: Vec<Exported>,
+        mut exported_search: Vec<(ItemStack, SearchEntry, bool)>,
+    ) -> Self {
+        for tab in &mut exported {
+            let mut kept = tab.tab.items.iter().map(|s| in_1_21_11(&s.item));
+            tab.operator.retain(|_| kept.next().unwrap_or(true));
+            tab.tab.items.retain(|s| in_1_21_11(&s.item));
+        }
+        exported_search.retain(|(s, ..)| in_1_21_11(&s.item));
         let mut creative = Self {
             tabs: Vec::new(),
             selected: 0,
