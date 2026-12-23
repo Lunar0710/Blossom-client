@@ -199,7 +199,7 @@ public final class VanillaBlockBehaviourExporter {
             var fluid = state.getFluidState();
             int fluidId = BuiltInRegistries.FLUID.getId(fluid.getType());
             int fluidAmount = fluid.getAmount();
-            boolean falling = fluid.hasProperty(FlowingFluid.FALLING) && fluid.getValue(FlowingFluid.FALLING);
+            boolean falling = fluid.getType() instanceof FlowingFluid flowing && flowing.isFalling(fluid);
             // Weak/strong signals over an empty level, packed 4 bits per direction.
             long weak = 0;
             long strong = 0;
