@@ -194,7 +194,7 @@ pub(crate) fn hold_lock(dir: &Path, log: Log) -> Result<PreparationLock, String>
         Ok(()) => {}
         Err(fs::TryLockError::WouldBlock) => {
             log(&format!(
-                "Waiting for another horizon-prepare to finish with {}",
+                "Waiting for another Blossom Setup to finish with {}",
                 dir.display()
             ));
             file.lock().map_err(error)?;

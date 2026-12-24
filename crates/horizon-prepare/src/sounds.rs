@@ -155,7 +155,7 @@ pub(crate) fn optional_imports(mut assets: Result<&mut Assets, &str>, log: Log) 
         };
         if let Err(error) = result {
             log(&format!(
-                "{failure} not imported: {error}; run horizon-prepare {command} later"
+                "{failure} not imported: {error}; run Blossom Setup {command} later"
             ));
         }
     }
@@ -203,7 +203,7 @@ fn is_font(name: &str) -> bool {
     name.starts_with("minecraft/font/")
 }
 
-/// What each `horizon-prepare <kind>` copies: the assets it wants, its log label, the files it needs.
+/// What each `Blossom Setup <kind>` copies: the assets it wants, its log label, the files it needs.
 type Kind = (
     &'static str,
     fn(&str) -> bool,
@@ -219,7 +219,7 @@ const KINDS: [Kind; 5] = [
     ("languages", is_language, "Language", &LANGUAGES),
 ];
 
-/// `horizon-prepare <kind>`: copies what `kind` names (`sounds`, `panorama`, `fonts`, `packs` or
+/// `Blossom Setup <kind>`: copies what `kind` names (`sounds`, `panorama`, `fonts`, `packs` or
 /// `languages`) into the resources at `output` (default: `root`'s `.local/horizon-client/<version>`),
 /// from the asset store of `minecraft` or the one `inputs` names.
 pub fn add_assets(
@@ -318,7 +318,7 @@ impl Assets {
 }
 
 /// The asset store and an index's objects for an assembly, which has no preparation lock or
-/// version manifest: `horizon-prepare assemble` reads the player's index bytes directly.
+/// version manifest: `Blossom Setup assemble` reads the player's index bytes directly.
 /// Each object copied is still checked against its SHA-1.
 pub(crate) fn assets_from_index(
     store: &Path,
@@ -789,7 +789,7 @@ mod tests {
             let lines = lines.into_inner();
             assert_eq!(
                 lines[0],
-                format!("Title panorama not imported: {error}; run horizon-prepare panorama later")
+                format!("Title panorama not imported: {error}; run Blossom Setup panorama later")
             );
             // The fonts and packs come on their own when only a panorama face is missing.
             match missing {
@@ -800,19 +800,19 @@ mod tests {
                         "Built-in pack assets ready: 2 files, 0.0 MB",
                         // This store has no `pack.mcmeta`, so the languages report it.
                         "Languages not imported: pack.mcmeta is missing from the asset index; \
-                         run horizon-prepare languages later"
+                         run Blossom Setup languages later"
                     ]
                 ),
                 _ => {
                     assert!(lines[1].starts_with("Unifont glyphs not imported: "));
                     assert!(
                         lines[2].starts_with("Programmer Art and High Contrast not imported: ")
-                            && lines[2].ends_with("; run horizon-prepare packs later"),
+                            && lines[2].ends_with("; run Blossom Setup packs later"),
                         "{lines:?}"
                     );
                     assert!(
                         lines[3].starts_with("Languages not imported: ")
-                            && lines[3].ends_with("; run horizon-prepare languages later"),
+                            && lines[3].ends_with("; run Blossom Setup languages later"),
                         "{lines:?}"
                     );
                 }

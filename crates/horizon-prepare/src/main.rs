@@ -1,4 +1,4 @@
-//! `horizon-prepare`: prepares Horizon's resources from your own Minecraft Java Edition.
+//! `Blossom Setup`: prepares Horizon's resources from your own Minecraft Java Edition.
 //! Its flags are the ones tools/prepare_native_client.py took.
 
 use std::io::Write;
@@ -13,21 +13,21 @@ const VERSION: &str = match option_env!("HORIZON_VERSION") {
 };
 
 const HELP: &str = "\
-horizon-prepare: prepare Blossom's resources from your own Minecraft Java Edition
+Blossom Setup: prepare Blossom's resources from your own Minecraft Java Edition
 
-Usage: horizon-prepare [--prepare] [--server-jar PATH] [--minecraft-dir PATH] [--prism-dir PATH] [--root PATH] [--output PATH]
+Usage: Blossom Setup [--prepare] [--server-jar PATH] [--minecraft-dir PATH] [--prism-dir PATH] [--root PATH] [--output PATH]
                        [--version-json PATH] [--client-jar PATH] [--libraries-dir PATH] [--assets-dir PATH]
                        [--java-home PATH] [--complete] [--progress json]
-       horizon-prepare --check [--root PATH] [--output PATH]
-       horizon-prepare pack-facts --resources DIR --out FILE
-       horizon-prepare assemble --facts FILE --client-jar JAR --asset-index FILE --output DIR [--assets-dir PATH]
-       horizon-prepare --launch-api [--root PATH]
-       horizon-prepare compile-exporters [--root PATH]
-       horizon-prepare sounds [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       horizon-prepare panorama [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       horizon-prepare fonts [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       horizon-prepare packs [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       horizon-prepare languages [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blossom Setup --check [--root PATH] [--output PATH]
+       Blossom Setup pack-facts --resources DIR --out FILE
+       Blossom Setup assemble --facts FILE --client-jar JAR --asset-index FILE --output DIR [--assets-dir PATH]
+       Blossom Setup --launch-api [--root PATH]
+       Blossom Setup compile-exporters [--root PATH]
+       Blossom Setup sounds [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blossom Setup panorama [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blossom Setup fonts [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blossom Setup packs [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blossom Setup languages [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
 
   --prepare             Import the pinned game files from your own copy first
   --server-jar PATH     The pinned server jar you downloaded yourself
@@ -73,17 +73,17 @@ The resources go to <root>/.local/blossom/<version>, or --output; pass that to
 horizon-client --resources. Exit codes: 0 done, 1 failed (or --check found gaps), 2 a refused
 command line (docs/api/launch.md).
 
-horizon-prepare panorama repairs the classic menu background in existing resources without Java.
-horizon-prepare fonts adds the GNU Unifont glyphs (characters the bitmap fonts lack) the same way.
-horizon-prepare packs adds the built-in Programmer Art and High Contrast resource packs the same way.
-horizon-prepare languages adds the bundled languages and the language list the JAR lacks the same way.
+Blossom Setup panorama repairs the classic menu background in existing resources without Java.
+Blossom Setup fonts adds the GNU Unifont glyphs (characters the bitmap fonts lack) the same way.
+Blossom Setup packs adds the built-in Programmer Art and High Contrast resource packs the same way.
+Blossom Setup languages adds the bundled languages and the language list the JAR lacks the same way.
 Full preparation also imports all four after extracting the client JAR's placeholders.
 
-horizon-prepare sounds copies the pinned version's sounds (about 380 MB) from the official
+Blossom Setup sounds copies the pinned version's sounds (about 380 MB) from the official
 launcher's asset store into the same folder, checking every file. It is optional: without it the
 game is silent. Nothing is downloaded; it needs the version played once from the official launcher.
 
-horizon-prepare pack-facts writes the tables a preparation computes (the exporters' and data
+Blossom Setup pack-facts writes the tables a preparation computes (the exporters' and data
 generator's output) into one archive to publish per version; assemble combines that archive with
 your own client jar and asset store, without Java (docs/prepare-without-java.md).
 ";
@@ -206,13 +206,13 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "-V" | "--version" => {
-                println!("horizon-prepare {VERSION}");
+                println!("Blossom Setup {VERSION}");
                 return ExitCode::SUCCESS;
             }
             _ => Err(format!("unrecognized argument: {text}")),
         };
         if let Err(e) = parsed {
-            eprintln!("horizon-prepare: error: {e}\n\n{HELP}");
+            eprintln!("Blossom Setup: error: {e}\n\n{HELP}");
             return ExitCode::from(2);
         }
     }
@@ -235,7 +235,7 @@ fn main() -> ExitCode {
         _ => None,
     };
     if let Some(message) = missing {
-        eprintln!("horizon-prepare: error: {message}");
+        eprintln!("Blossom Setup: error: {message}");
         return ExitCode::from(2);
     }
     let root = root.or_else(default_root);
@@ -247,7 +247,7 @@ fn main() -> ExitCode {
         None if standalone => {}
         None => {
             eprintln!(
-                "horizon-prepare: error: no research-lock.json beside this program or above the current folder; pass --root"
+                "Blossom Setup: error: no research-lock.json beside this program or above the current folder; pass --root"
             );
             return ExitCode::from(2);
         }
@@ -267,13 +267,13 @@ fn main() -> ExitCode {
     if check {
         if options.import || options.server_jar.is_some() {
             eprintln!(
-                "horizon-prepare: error: --check prepares nothing; leave out --prepare and --server-jar"
+                "Blossom Setup: error: --check prepares nothing; leave out --prepare and --server-jar"
             );
             return ExitCode::from(2);
         }
         if json || complete {
             eprintln!(
-                "horizon-prepare: error: --progress and --complete apply to preparing; leave them out with --check"
+                "Blossom Setup: error: --progress and --complete apply to preparing; leave them out with --check"
             );
             return ExitCode::from(2);
         }

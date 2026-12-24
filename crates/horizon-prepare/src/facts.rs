@@ -1,5 +1,5 @@
-//! Published computed tables: `horizon-prepare pack-facts` writes the tables a preparation
-//! computes into one archive, and `horizon-prepare assemble` combines them with the player's
+//! Published computed tables: `Blossom Setup pack-facts` writes the tables a preparation
+//! computes into one archive, and `Blossom Setup assemble` combines them with the player's
 //! own client jar and asset store, without Java (#1750).
 //!
 //! The archive holds `horizon-facts.json`, its index, then every table at its path from the
@@ -214,7 +214,7 @@ pub fn pack_facts(resources: &Path, out: &Path, log: Log) -> Result<PathBuf, Str
     let stamp_path = resources.join(crate::check::STAMP);
     let stamp = crate::read_json(&stamp_path).map_err(|_| {
         format!(
-            "{} is not a finished preparation (no {}): run horizon-prepare --prepare",
+            "{} is not a finished preparation (no {}): run Blossom Setup --prepare",
             resources.display(),
             stamp_path.display()
         )

@@ -525,7 +525,7 @@ impl VanillaTerrain {
             if !dir.join("blocks/block-properties.nbt").exists() {
                 log::warn!(
                     "Blossom: the worldgen bundle lacks the block behavior exports (worldgen/blocks/*.nbt); \
-                     prepare again (the launcher, or horizon-prepare --prepare) to add them"
+                     prepare again (the launcher, or Blossom Setup --prepare) to add them"
                 );
             }
         }

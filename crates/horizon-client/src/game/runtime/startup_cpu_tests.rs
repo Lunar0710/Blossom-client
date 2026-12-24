@@ -8,7 +8,7 @@ fn a_folder_without_prepared_files_is_named_before_loading() {
     let missing = missing_resources(&unprepared, None).expect("no manifest is reported");
     assert!(missing.contains("blossom-resources.json"), "{missing}");
     assert!(missing.contains("horizon-unprepared-"), "{missing}");
-    assert!(missing.contains("horizon-prepare --prepare"), "{missing}");
+    assert!(missing.contains("Blossom Setup --prepare"), "{missing}");
     // No hook: no site, no launcher.
     assert!(!missing.contains("playhorizon"), "{missing}");
     assert!(!missing.contains("launcher"), "{missing}");

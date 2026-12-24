@@ -1007,7 +1007,7 @@
   "horizon.mods.warning.override_discouraged": "Substituição aplicada: a regra do manifesto de %s para %s apenas avisa em vez de recusar.%s",
   "horizon.mods.warning.override_dropped": "Substituição aplicada: %s não impõe mais a regra do seu manifesto para %s.%s",
   "horizon.no_resources.looked_in": "Nenhum arquivo de jogo preparado em %s",
-  "horizon.no_resources.prepare": "Prepare-os com horizon-prepare --prepare, ou passe --resources <pasta>.",
+  "horizon.no_resources.prepare": "Prepare-os com Blossom Setup --prepare, ou passe --resources <pasta>.",
   "horizon.no_resources.quit": "Sair",
   "horizon.no_resources.title": "Nenhum arquivo de jogo preparado",
   "horizon.options.radial_mode": "Menu Radial",

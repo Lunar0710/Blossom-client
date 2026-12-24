@@ -307,7 +307,7 @@ mod tests {
             assert!(!text.to_lowercase().contains("playhorizon"), "{text}");
             assert!(!text.contains("launcher"), "{text}");
         }
-        assert!(screen.paragraphs[0].contains("horizon-prepare --prepare"));
+        assert!(screen.paragraphs[0].contains("Blossom Setup --prepare"));
         assert_eq!(
             screen.buttons,
             [("Quit".to_owned(), Action::Quit)],

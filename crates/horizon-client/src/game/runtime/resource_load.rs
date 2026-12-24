@@ -783,7 +783,7 @@ pub(super) fn load_resources_with_source(
             (_, Ok(Err(e))) if can_rollback => e,
             (_, Ok(Err(e))) => {
                 return Err(format!(
-                    "{e}\nPrepare resources with the launcher, or: horizon-prepare --prepare"
+                    "{e}\nPrepare resources with the launcher, or: Blossom Setup --prepare"
                 )
                 .into());
             }

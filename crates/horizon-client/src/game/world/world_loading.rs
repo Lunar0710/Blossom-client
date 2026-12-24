@@ -1718,7 +1718,7 @@ pub(super) fn make_streaming(
                 } else if let Some(namespace) = mod_terrain {
                     format!("{e}\nThe world's terrain is \"{namespace}\"'s: blossom-mod-content-warnings.txt lists the files of that mod that were left out")
                 } else if overrides.is_empty() {
-                    format!("{e}\nPrepare the worldgen bundle with the launcher, or: horizon-prepare --prepare")
+                    format!("{e}\nPrepare the worldgen bundle with the launcher, or: Blossom Setup --prepare")
                 } else {
                     format!("{e}\nThe world's data packs change its world generation: one of them may not be made for this version")
                 }

@@ -572,14 +572,14 @@ pub(super) fn missing_resources(
         });
         return Some(format!(
             "Blossom's prepared game files are missing: no blossom-resources.json in {}\n\
-             {launcher}horizon-prepare --prepare, or pass --resources <folder>",
+             {launcher}Blossom Setup --prepare, or pass --resources <folder>",
             shown.display(),
         ));
     }
     damaged_prepared(root).map(|problem| {
         format!(
             "Blossom's prepared game files are damaged: {problem} in {}\n\
-             Prepare them again with the launcher, or: horizon-prepare --prepare",
+             Prepare them again with the launcher, or: Blossom Setup --prepare",
             shown.display()
         )
     })
