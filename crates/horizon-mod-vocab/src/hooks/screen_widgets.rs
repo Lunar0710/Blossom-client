@@ -13,7 +13,7 @@ pub trait Hooks {
         out = "widgets",
         answered_by = "mod",
         cancellable = false,
-        neoforge = "none (Horizon screen widget hook)"
+        neoforge = "none (Blossom screen widget hook)"
     )]
     fn screen_widgets();
 }

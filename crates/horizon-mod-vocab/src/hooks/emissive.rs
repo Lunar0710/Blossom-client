@@ -9,7 +9,7 @@ pub trait Hooks {
         side = "client",
         contract = "collect",
         out = "layers",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn emissive();
 }

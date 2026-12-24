@@ -41,7 +41,7 @@ fn refusal_text(why: Refusal) -> String {
 fn not_horizon_text() -> String {
     horizon_client::lang::get_or(
         "horizon.perf.not_horizon",
-        "this server isn't running Horizon",
+        "this server isn't running Blossom",
     )
 }
 
@@ -187,7 +187,7 @@ impl Game<'_> {
     /// A `horizon:perf` payload from the server.
     pub(super) fn remote_perf_reply(&mut self, data: &[u8]) {
         let Ok(reply) = Reply::decode(data) else {
-            log::debug!("Horizon: a bad server profile reply");
+            log::debug!("Blossom: a bad server profile reply");
             return;
         };
         if let Reply::Chunk(chunk) = reply {
@@ -222,7 +222,7 @@ impl Game<'_> {
                 }
             }
             Outcome::Finished { path, bytes, .. } => {
-                log::info!("Horizon: the server saved its profile to {path}");
+                log::info!("Blossom: the server saved its profile to {path}");
                 self.profile.server_joined = false;
                 if bytes == 0 {
                     self.profile.server_reply = waiting;
@@ -232,7 +232,7 @@ impl Game<'_> {
                 }
             }
             Outcome::TooLarge { bytes } => {
-                log::warn!("Horizon: the server announced a {bytes}-byte profile; it is not taken");
+                log::warn!("Blossom: the server announced a {bytes}-byte profile; it is not taken");
                 self.profile.server_joined = false;
                 self.profile.server_reply = waiting;
                 self.abandon_part();
@@ -251,7 +251,7 @@ impl Game<'_> {
                     return;
                 }
                 log::warn!(
-                    "Horizon: the server refused the profile: {}",
+                    "Blossom: the server refused the profile: {}",
                     refusal_text(why)
                 );
                 if let Some(waiting) = waiting {
@@ -284,7 +284,7 @@ impl Game<'_> {
                 });
             }
             Err(e) => {
-                log::warn!("Horizon: the server's profile cannot be saved: {e}");
+                log::warn!("Blossom: the server's profile cannot be saved: {e}");
                 self.profile.server_link.reset();
                 if let Some(waiting) = waiting {
                     let _ = waiting.send(reply_text(&Failed {
@@ -308,7 +308,7 @@ impl Game<'_> {
             Received::More | Received::Last => self.take_part(chunk, received == Received::Last),
         };
         if let Err(why) = step {
-            log::warn!("Horizon: the server's profile part is unusable: {why}");
+            log::warn!("Blossom: the server's profile part is unusable: {why}");
             self.abandon_part();
         }
     }
@@ -359,7 +359,7 @@ impl Game<'_> {
             return;
         };
         let Dest::Own { file, path } = dest else {
-            log::info!("Horizon: the server's profile is part of this capture");
+            log::info!("Blossom: the server's profile is part of this capture");
             return;
         };
         let kept = file.sync_all().and_then(|()| {
@@ -368,7 +368,7 @@ impl Game<'_> {
         });
         let text = match kept {
             Ok(deleted) => {
-                log::info!("Horizon: {}", files::saved_line(&path));
+                log::info!("Blossom: {}", files::saved_line(&path));
                 reply_text(&Stopped {
                     ok: true,
                     sides: vec![ProfileSide::Server],
@@ -444,7 +444,7 @@ impl Game<'_> {
             let error = if lost {
                 "the connection to the server ended".to_owned()
             } else {
-                "the server did not answer; it may not run a Horizon with server profiles"
+                "the server did not answer; it may not run a Blossom with server profiles"
                     .to_owned()
             };
             let _ = waiting.send(reply_text(&Failed { error }));

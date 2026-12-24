@@ -846,7 +846,7 @@ fn riptide_lift_leaves_the_client_airborne_before_jump() {
             .controlled_simulation_tick(keys(true))
             .unwrap();
             let off = bench.client.position.distance(jumped.position);
-            assert!(off < 1e-9, "the bench's client is {off} from Horizon's");
+            assert!(off < 1e-9, "the bench's client is {off} from Blossom's");
 
             let stone = game
                 .pack

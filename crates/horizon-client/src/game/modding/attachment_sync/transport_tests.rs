@@ -538,7 +538,7 @@ fn attachment_sync_follows_the_negotiated_route() {
                 senders.len()
             })
             .unwrap();
-        assert_eq!(stale, 2, "the window's and the Horizon peer's connections");
+        assert_eq!(stale, 2, "the window's and the Blossom peer's connections");
         assert_eq!(sync_packets_within(&mut horizon, Duration::from_secs(2)), 0);
         for _ in 0..20 {
             game.poll_remote().unwrap();

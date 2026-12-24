@@ -1383,7 +1383,7 @@ impl Cull {
         match Self::try_new(device, color, depth_test) {
             Ok(cull) => Some(cull),
             Err(e) => {
-                log::warn!("Horizon renderer: occlusion culling unavailable ({e})");
+                log::warn!("Blossom renderer: occlusion culling unavailable ({e})");
                 None
             }
         }

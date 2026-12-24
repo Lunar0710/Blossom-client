@@ -46,7 +46,7 @@ def run_harness(name, oracle, example, inputs_text, extra_sources=(), java_args=
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle_path = lab.ROOT / f'mods/horizon/src/test/java/dev/horizonlab/parity/{oracle}.java'
+    oracle_path = lab.ROOT / f'mods/horizon/src/test/java/dev/blossomlab/parity/{oracle}.java'
     example_path = lab.ROOT / f'crates/horizon-client/examples/probe/{example}.rs'
     sources = [*COMMON_SOURCES, oracle_path, example_path, *[Path(s) for s in extra_sources]]
     tested = base.source_hashes(sources)
@@ -71,7 +71,7 @@ def run_harness(name, oracle, example, inputs_text, extra_sources=(), java_args=
     binary = Path(metadata['target_directory']) / 'debug/examples' / ('client_probe.exe' if os.name == 'nt' else 'client_probe')
     run([binary, example, *rust_args, inputs, build / 'rust.txt'], 'rust')
     env = dict(os.environ, ALSOFT_DRIVERS='null')
-    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, f'dev.horizonlab.parity.{oracle}', *java_args, inputs, build / 'client.txt'],
+    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, f'dev.blossomlab.parity.{oracle}', *java_args, inputs, build / 'client.txt'],
         'client', env=env)
     matched = base.compare(build / 'client.txt', build / 'rust.txt')
     base.ensure_sources_unchanged(sources, tested)

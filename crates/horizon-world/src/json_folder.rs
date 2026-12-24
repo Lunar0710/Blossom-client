@@ -127,7 +127,7 @@ pub fn read(dir: &Path) -> io::Result<Arc<Folder>> {
     result.map_err(|(kind, message)| io::Error::new(kind, message))
 }
 
-/// `dir`'s `.json` files from its prepared root's `horizon-data.bin`, when
+/// `dir`'s `.json` files from its prepared root's `blossom-data.bin`, when
 /// that holds them: one open handle instead of a file opened for each.
 fn prepared(dir: &Path) -> Option<Vec<File>> {
     let (data, rel) = horizon_core::prepared_files::find(dir)?;
@@ -187,7 +187,7 @@ pub fn list(dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
             let entry = match entry {
                 Ok(entry) => entry,
                 Err(e) => {
-                    log::warn!("Horizon: failed to list an entry of {}: {e}", dir.display());
+                    log::warn!("Blossom: failed to list an entry of {}: {e}", dir.display());
                     continue;
                 }
             };
@@ -195,7 +195,7 @@ pub fn list(dir: &Path) -> io::Result<Vec<(String, PathBuf)>> {
             if path.is_dir() {
                 match fs::read_dir(&path) {
                     Ok(list) => stack.push(list),
-                    Err(e) => log::warn!("Horizon: failed to list {}: {e}", path.display()),
+                    Err(e) => log::warn!("Blossom: failed to list {}: {e}", path.display()),
                 }
             } else if path.extension().is_some_and(|e| e == "json") {
                 files.push(path);
@@ -260,7 +260,7 @@ mod tests {
         fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// Under a prepared root with a `horizon-data.bin`, the folder is read
+    /// Under a prepared root with a `blossom-data.bin`, the folder is read
     /// from it: the same files, names and order as the folder's.
     #[test]
     fn a_prepared_root_reads_the_folder_from_its_data_file() {
@@ -269,7 +269,7 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
         let recipes = root.join("data/minecraft/recipe");
         fs::create_dir_all(recipes.join("crushing")).unwrap();
-        fs::write(root.join("horizon-resources.json"), b"{}").unwrap();
+        fs::write(root.join("blossom-resources.json"), b"{}").unwrap();
         fs::write(recipes.join("crushing.json"), b"{\"c\":0}").unwrap();
         fs::write(recipes.join("crushing/iron.json"), b"{\"c\":1}").unwrap();
         fs::write(recipes.join("stick.json"), b"{\"a\":1}").unwrap();
@@ -302,7 +302,7 @@ mod tests {
         let data = root.join("data");
         fs::create_dir_all(data.join("minecraft/enchantment")).unwrap();
         fs::create_dir_all(data.join("harvestmod/enchantment")).unwrap();
-        fs::write(root.join("horizon-resources.json"), b"{}").unwrap();
+        fs::write(root.join("blossom-resources.json"), b"{}").unwrap();
         fs::write(data.join("minecraft/enchantment/sharpness.json"), b"{}").unwrap();
         fs::write(data.join("harvestmod/enchantment/scythe.json"), b"{}").unwrap();
         horizon_core::prepared_files::write(&root).unwrap();

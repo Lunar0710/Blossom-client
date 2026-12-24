@@ -2067,7 +2067,7 @@ impl HudAtlas {
                 })?;
         let places: HashSet<&(u32, u32)> = placements.iter().collect();
         log::info!(
-            "Horizon: HUD atlas packing: {} images in {} places ({} repeats share one)",
+            "Blossom: HUD atlas packing: {} images in {} places ({} repeats share one)",
             images.len(),
             places.len(),
             images.len() - places.len()
@@ -4344,7 +4344,7 @@ impl HudRenderer {
         coverage: bool,
     ) -> Result<Self> {
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon HUD"),
+            label: Some("Blossom HUD"),
             source: wgpu::ShaderSource::Wgsl(include_str!("hud.wgsl").into()),
         });
 

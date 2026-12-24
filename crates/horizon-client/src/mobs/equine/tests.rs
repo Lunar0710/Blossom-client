@@ -10,7 +10,7 @@ use std::sync::Arc;
 #[test]
 fn horse_armor_draws_its_equipment_asset_texture() {
     let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.4.1");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.4.1");
     let Ok(items) = std::fs::read(root.join("items.json")) else {
         return;
     };

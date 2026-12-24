@@ -53,7 +53,7 @@ def main():
     lock,jars,_=base.verify_artifacts()
     build=lab.LOCAL/'rust-sprite-animation-parity';build.mkdir(parents=True,exist_ok=True)
     report_path=build/'report.json';report_path.unlink(missing_ok=True)
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSpriteAnimationOracle.java'
+    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSpriteAnimationOracle.java'
     helper=oracle.with_name('VanillaCuboidModelOracle.java');crate=lab.ROOT/'crates/horizon-assets'
     sources=[oracle,helper,Path(__file__),lab.ROOT/'tools/test_model_baking_parity.py',lab.ROOT/'tools/test_cuboid_model_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',crate/'Cargo.toml',*sorted(crate.rglob('*.rs'))]
     tested=base.source_hashes(sources)
@@ -76,7 +76,7 @@ def main():
     metadata=json.loads(subprocess.check_output(['cargo','metadata','--locked','--no-deps','--format-version','1'],cwd=lab.ROOT))
     binary=Path(metadata['target_directory'])/'debug/examples'/('sprite_animation_fixture.exe' if os.name=='nt' else 'sprite_animation_fixture')
     run([binary,inputs,build/'rust.jsonl'],'rust')
-    run(['java','-Xmx512M','-cp',str(classes)+os.pathsep+dependencies,'dev.horizonlab.parity.VanillaSpriteAnimationOracle',inputs,build/'client.jsonl'],'client')
+    run(['java','-Xmx512M','-cp',str(classes)+os.pathsep+dependencies,'dev.blossomlab.parity.VanillaSpriteAnimationOracle',inputs,build/'client.jsonl'],'client')
     rejected=decoding.canonicalize(build/'client.jsonl');decoding.canonicalize(build/'rust.jsonl')
     native=[json.loads(line) for line in (build/'client.jsonl').read_text().splitlines()]
     rust=[json.loads(line) for line in (build/'rust.jsonl').read_text().splitlines()]

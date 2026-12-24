@@ -37,7 +37,7 @@ def main():
         lab.LOCAL = args.lab_root.resolve()
         lab.GAME = lab.LOCAL / 'minecraft' / lab.VERSION
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaWorldSpawnPacketOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaWorldSpawnPacketOracle.java'
     sources = [Path(__file__), source, lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-client/src/game/administration/commands/mod.rs',
                lab.ROOT / 'crates/horizon-client/src/game/network/lan_actions/mod.rs',
@@ -69,7 +69,7 @@ def main():
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
              '-d', classes, source], 'javac', cwd=scratch, env=env)
         vanilla = run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-                       str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaWorldSpawnPacketOracle'],
+                       str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaWorldSpawnPacketOracle'],
                       'java', cwd=scratch, env=env)
         rows = [r for r in vanilla.read_text(encoding='utf-8').splitlines() if r.startswith('world-spawn\t')]
         assert len(rows) == 7 and len(set(rows)) == 7, 'vanilla oracle did not emit all seven cases'

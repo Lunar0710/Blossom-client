@@ -370,7 +370,7 @@ pub(super) fn prune(cache: &Path) {
     for (_, old) in overlays.into_iter().skip(KEEP) {
         if let Err(e) = remove_unused(&old) {
             log::warn!(
-                "Horizon: couldn't remove the old pack overlay {}: {e}",
+                "Blossom: couldn't remove the old pack overlay {}: {e}",
                 old.display()
             );
         }
@@ -1179,7 +1179,7 @@ mod tests {
     fn benchmark_real_resource_root() {
         use std::{hint::black_box, time::Instant};
         let vanilla = PathBuf::from(std::env::var("HORIZON_OVERLAY_BENCH_VANILLA").unwrap());
-        assert!(vanilla.join("horizon-resources.json").is_file());
+        assert!(vanilla.join("blossom-resources.json").is_file());
         let paths: Vec<PathBuf> =
             serde_json::from_str(&std::env::var("HORIZON_OVERLAY_BENCH_PACKS").unwrap()).unwrap();
         // The original resource_root selection/cache-key path, with its original builder.

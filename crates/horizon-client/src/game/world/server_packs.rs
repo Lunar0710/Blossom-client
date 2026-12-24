@@ -125,7 +125,7 @@ impl ServerPackState {
         if disconnect_reason.is_some() {
             for (id, _, _) in prompt.requests {
                 log::debug!(
-                    "Horizon: server pack {id:032x} changed status to {}",
+                    "Blossom: server pack {id:032x} changed status to {}",
                     action::DECLINED
                 );
             }
@@ -355,7 +355,7 @@ fn save_server_pack_setting(
         save_pack_setting(&mut list, &mut hidden, server_name, address, Some(accept));
     }
     if let Err(e) = servers::save_all(servers_file, &list, &hidden) {
-        log::warn!("Horizon: could not save {}: {e}", servers_file.display());
+        log::warn!("Blossom: could not save {}: {e}", servers_file.display());
     }
 }
 
@@ -574,7 +574,7 @@ impl Game<'_> {
             match download::Queue::open(dir) {
                 Ok(queue) => state.queue = Some(queue),
                 Err(e) => {
-                    log::error!("Horizon: failed to open the download queue: {e}");
+                    log::error!("Blossom: failed to open the download queue: {e}");
                     // Every request failed, as the notifier would hear it.
                     let (progress, events) = std::sync::mpsc::channel();
                     for _ in &requests {
@@ -612,13 +612,13 @@ impl Game<'_> {
             .map(|(id, path)| packs::server_pack(*id, path))
             .collect();
         let Some(server) = server else {
-            log::warn!("Horizon: invalid pack metadata in a server pack, ignoring all");
+            log::warn!("Blossom: invalid pack metadata in a server pack, ignoring all");
             self.finish_pack_reload(false);
             return;
         };
         self.server_packs.active = server;
         if let Err(e) = self.spawn_pack_reload(ReloadKind::Server) {
-            log::error!("Horizon: could not start the pack reload worker: {e}");
+            log::error!("Blossom: could not start the pack reload worker: {e}");
             self.finish_pack_reload(false);
         }
     }

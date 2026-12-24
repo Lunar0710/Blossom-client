@@ -11,7 +11,7 @@ pub(super) const MAX_BYTES: usize = 8 * 1024 * 1024;
 const HEADER: &str = r#"{
 "meta":{"version":37,"startTime":0,"shutdownTime":null,"profilingStartTime":0,
 "profilingEndTime":0,"interval":1,"stackwalk":0,"debug":0,"gcpoison":0,"asyncstack":0,
-"processType":0,"product":"Horizon aggregate mod profiler (inclusive; no samples)",
+"processType":0,"product":"Blossom aggregate mod profiler (inclusive; no samples)",
 "categories":[{"name":"Other","color":"grey","subcategories":["Other"]}],
 "markerSchema":[{"name":"HorizonModAggregate","display":["marker-chart","marker-table"],
 "tableLabel":"{marker.data.mod} / {marker.data.hook} / {marker.data.part}","data":[
@@ -26,7 +26,7 @@ const HEADER: &str = r#"{
 {"key":"droppedCalls","label":"Dropped calls in this session","format":"string"}]}]},
 "libs":[],"pages":[],"processes":[],"pausedRanges":[],
 "sources":{"schema":{"id":0,"filename":1,"startLine":2,"startColumn":3,"sourceMapURL":4},"data":[]},
-"threads":[{"name":"Mod aggregates","processType":"default","processName":"Horizon",
+"threads":[{"name":"Mod aggregates","processType":"default","processName":"Blossom",
 "pid":1,"tid":1,"registerTime":0,"unregisterTime":null,
 "stringTable":["Aggregate mod call timings (inclusive)"],
 "samples":{"schema":{"stack":0,"time":1,"eventDelay":2},"data":[]},

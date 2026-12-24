@@ -899,7 +899,7 @@ fn build_with_gameplay<G: GameplayStateSource>(
         .copied()
         .ne(FluidKind::REGISTRY.iter().map(|k| k.name()))
     {
-        return Err(fail("fluid registry order differs from Horizon's"));
+        return Err(fail("fluid registry order differs from Blossom's"));
     }
 
     let fluid_state_definitions = crate::fluid_definitions::load(behaviour, &fluids)?;

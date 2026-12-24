@@ -792,7 +792,7 @@ impl Game<'_> {
     ) -> Option<PreparedVehicleTransfer> {
         if entity_nbt::kind(&tag).as_deref() != Some(tree.name.as_str()) {
             log::warn!(
-                "Horizon: transferred vehicle type does not match its captured object state"
+                "Blossom: transferred vehicle type does not match its captured object state"
             );
             return None;
         }
@@ -802,7 +802,7 @@ impl Game<'_> {
         };
         if tags.len() != tree.passengers.len() {
             log::warn!(
-                "Horizon: transferred vehicle topology does not match its captured object state"
+                "Blossom: transferred vehicle topology does not match its captured object state"
             );
             return None;
         }

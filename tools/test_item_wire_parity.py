@@ -164,7 +164,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaItemWireOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaItemWireOracle.java'
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
 
@@ -183,7 +183,7 @@ def main():
     persistent.write_text('\n'.join(PERSISTENT) + '\n', encoding='utf-8')
     counts = build / 'persistent-vanilla.txt'
     run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars['server']), dependency_path]),
-         'dev.horizonlab.parity.VanillaItemWireOracle', fixtures, vanilla_path, persistent, counts], 'oracle')
+         'dev.blossomlab.parity.VanillaItemWireOracle', fixtures, vanilla_path, persistent, counts], 'oracle')
     run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'horizon-items', '--example',
          'persistent_item_probe', '--', persistent], 'persistent-rust')
     expected = counts.read_text(encoding='utf-8').splitlines()

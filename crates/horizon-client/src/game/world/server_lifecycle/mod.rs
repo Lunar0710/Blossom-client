@@ -358,7 +358,7 @@ impl Game<'_> {
         // next one opened on this folder.
         self.clear_failed_entity_reads();
         if let Err(error) = self.world_writes.flush() {
-            log::warn!("Horizon: an autosave's level.dat did not reach the disk: {error}");
+            log::warn!("Blossom: an autosave's level.dat did not reach the disk: {error}");
         }
         self.world_writes.clear_error();
         self.session_lock = None;

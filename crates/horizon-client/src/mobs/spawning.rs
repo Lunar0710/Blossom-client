@@ -134,7 +134,7 @@ pub(in crate::mobs) mod tests {
 
     pub(in crate::mobs) fn types() -> Option<crate::mobs::MobTypes> {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return None;
@@ -202,7 +202,7 @@ pub(in crate::mobs) mod tests {
         let mut level = LEVEL
             .get_or_init(|| {
                 let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION);
                 let defaults = horizon_world::item_defaults::read(&root).unwrap();
                 std::sync::Mutex::new(Level {

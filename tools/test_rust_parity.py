@@ -300,7 +300,7 @@ def main():
     commands = list(corpus())
     inputs = build / "inputs.txt"
     inputs.write_text("\n".join(commands) + "\n", encoding="utf-8")
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCoreOracle.java"
+    source = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCoreOracle.java"
     sources = [source, Path(__file__), *sorted((lab.ROOT / "crates/horizon-core").rglob("*.rs")),
                lab.ROOT / "crates/horizon-core/Cargo.toml", lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock"]
     tested_sources = source_hashes(sources)
@@ -320,7 +320,7 @@ def main():
     for side, jar in jars.items():
         reference = build / f"vanilla-{side}.txt"
         run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]),
-             "dev.horizonlab.parity.VanillaCoreOracle", str(inputs), str(reference)])
+             "dev.blossomlab.parity.VanillaCoreOracle", str(inputs), str(reference)])
         matched = compare(reference, candidate)
         references.append({"side": side, "jar_sha256": lab.digest(jar, "sha256"),
                            "output_sha256": lab.digest(reference, "sha256"), "matched_output_lines": matched})

@@ -194,7 +194,7 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaServerFilesOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaServerFilesOracle.java'
     sources = [Path(__file__).resolve(), oracle, lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-client/examples/probe/server_files_probe.rs',
@@ -210,7 +210,7 @@ def main():
     command = oh.build_probe(build, 'server_files_probe')
     oh.run_logged([*command, cases, build / 'rust.txt'], build, 'rust')
     oh.run_logged(['java', '-Xmx1g', '-Duser.timezone=UTC', '-Djava.awt.headless=true', '-cp',
-                   str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaServerFilesOracle',
+                   str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaServerFilesOracle',
                    cases, build / 'server.txt'], build, 'server')
     try:
         matched = base.compare(build / 'server.txt', build / 'rust.txt')

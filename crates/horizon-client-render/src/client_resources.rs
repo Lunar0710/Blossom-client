@@ -124,14 +124,14 @@ mod tests {
         let _ = fs::remove_dir_all(&base);
         let root = base.join("root");
         write(&root.join(COW), &one_pixel_png(RED));
-        write(&root.join("horizon-resources.json"), b"{}");
+        write(&root.join("blossom-resources.json"), b"{}");
         write(&base.join("secret.txt"), b"secret");
 
         let resources = ClientResources::new(root);
         assert!(resources.read(COW).is_some());
         for refused in [
-            "horizon-resources.json",
-            "assets/../horizon-resources.json",
+            "blossom-resources.json",
+            "assets/../blossom-resources.json",
             "assets/../../secret.txt",
             "assets//minecraft/textures/entity/cow/cow_temperate.png",
             "/assets/minecraft/textures/entity/cow/cow_temperate.png",

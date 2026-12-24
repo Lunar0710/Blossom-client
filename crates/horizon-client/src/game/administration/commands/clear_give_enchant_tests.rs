@@ -18,7 +18,7 @@ use std::sync::{Arc, atomic::AtomicI32, mpsc};
 /// and the test does nothing.
 fn game() -> Option<Game<'static>> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("entity-types.json").exists() {
         eprintln!("Prepared resources unavailable; the command coverage did not run");

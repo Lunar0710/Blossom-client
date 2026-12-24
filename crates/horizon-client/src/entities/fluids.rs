@@ -413,7 +413,7 @@ mod tests {
     #[ignore = "daily"]
     fn fluid_flow_runs_away_from_a_pool_and_is_zero_in_still_water() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();
@@ -463,7 +463,7 @@ mod tests {
     #[ignore = "daily"]
     fn items_follow_flowing_water_but_still_water_has_no_horizontal_push() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();
@@ -584,7 +584,7 @@ mod tests {
     #[ignore = "daily"]
     fn experience_orbs_follow_flowing_water_but_still_water_has_no_horizontal_push() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();
@@ -696,7 +696,7 @@ mod tests {
     #[ignore = "daily"]
     fn an_orb_whose_eye_dips_into_water_floats_with_its_feet_in_air() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();
@@ -770,7 +770,7 @@ mod tests {
     #[ignore = "daily"]
     fn a_boat_box_is_pushed_by_the_current_it_sits_in() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();
@@ -836,7 +836,7 @@ mod tests {
     #[ignore = "daily"]
     fn armor_stands_follow_flowing_water_but_markers_and_still_water_stay_in_place() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             crate::test_fixtures::report_missing();

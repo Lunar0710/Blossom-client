@@ -68,7 +68,7 @@ fn the_tool_checks_a_pack_with_a_tonemap_stage() {
     let dir = scratch("api-0-2");
     let files = [
         (
-            "horizon-shaders.toml",
+            "blossom-shaders.toml",
             "schema = 1\nid = \"linear\"\nname = \"Linear\"\nversion = \"1.0.0\"\napi = \"0.2\"\n\
              [[post]]\nfile = \"post.wgsl\"\n[tonemap]\nfile = \"tonemap.wgsl\"\nname = \"Curve\"\n",
         ),

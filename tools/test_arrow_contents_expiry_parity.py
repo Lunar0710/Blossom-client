@@ -71,7 +71,7 @@ def main():
     if a.phase=='fixed' and inputs.read_bytes()!=input_bytes:
         p.error('input changed since the pinned Java oracle run')
     inputs.write_bytes(input_bytes)
-    source=root/f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java'
+    source=root/f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java'
     native=root/'crates/horizon-client/src/game/items/potions.rs'
     provenance=dict(source_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
                     phase=a.phase,rows=len(rows),input_sha256=sha(input_bytes),
@@ -96,7 +96,7 @@ def main():
             env=lab.game_env(os.environ,**homes)
             env.pop('JAVA_TOOL_OPTIONS',None)
             run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-cp',cp,'-d',classes,source,source.parent/'ParityData.java'],'compile-java',env,cwd=scratch,timeout=180)
-            run(['java','-Xmx512M','-Duser.home='+scratch,'-cp',str(classes)+os.pathsep+cp,'dev.horizonlab.parity.'+ORACLE,inputs,expected],'java',env,cwd=scratch,timeout=240)
+            run(['java','-Xmx512M','-Duser.home='+scratch,'-cp',str(classes)+os.pathsep+cp,'dev.blossomlab.parity.'+ORACLE,inputs,expected],'java',env,cwd=scratch,timeout=240)
         assert expected.exists(), 'oracle did not write a fresh reference'
         observed=json.loads(expected.read_text(encoding='utf-8'))
         assert len(observed)==len(rows) and [r['id'] for r in observed]==[r['id'] for r in rows]

@@ -32,7 +32,7 @@ parked server levels and the current client level, without loading chunks or swa
 `LevelRef::respawn_data(host)` is the world spawn and the way a player appearing there faces
 (`LevelData.getRespawnData`), and `set_respawn_data(host, pos, yaw, pitch)` is `/setworldspawn`'s
 own write: the yaw wraps and the pitch clamps as `RespawnData.of` does, a player whose respawn
-point was the old world spawn follows it, and `spawn_change` fires. Horizon keeps one world spawn,
+point was the old world spawn follows it, and `spawn_change` fires. Blossom keeps one world spawn,
 in the Overworld, so only the Overworld's handle writes it.
 
 `map_data(host, id)` is a map's saved data (`MapItemSavedData`): centre, scale, dimension, the
@@ -137,7 +137,7 @@ so does a chunk whose references the level can't resolve now, in a level without
 starts the generator no longer holds. A chunk that refers to no structure there gives an empty list.
 
 `ChunkRef::watchers(host)` is `ChunkMap.getPlayers(pos, false)`: the players the chunk was sent to
-and is inside the view of, from their `chunk_watch` until they move away from it. Horizon's
+and is inside the view of, from their `chunk_watch` until they move away from it. Blossom's
 far-ring columns past the view distance are not watched, and fake players watch nothing."#]
     fn level_reads_note5();
 }

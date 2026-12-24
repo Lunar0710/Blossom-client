@@ -21,7 +21,7 @@ def main():
     if args.lab_root:
         lab.LOCAL = args.lab_root.resolve()
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMcRegionOracle.java"
+    source = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMcRegionOracle.java"
     with tempfile.TemporaryDirectory(prefix="mcregion-") as tmp:
         scratch = Path(tmp)
         env = lab.game_env()
@@ -30,7 +30,7 @@ def main():
                         "-cp", cp, "-d", scratch, source], cwd=scratch, env=env, check=True)
         output = scratch / "vanilla.txt"
         subprocess.run(["java", "-Djava.awt.headless=true", "-Duser.home=" + tmp, "-cp", cp,
-                        "dev.horizonlab.parity.VanillaMcRegionOracle", output],
+                        "dev.blossomlab.parity.VanillaMcRegionOracle", output],
                        cwd=scratch, env=env, check=True, timeout=180)
         expected = sorted(output.read_text(encoding="utf-8").splitlines())
         probe = subprocess.run(["cargo", "test", "--locked", "-p", "horizon-client-lib", "--lib",

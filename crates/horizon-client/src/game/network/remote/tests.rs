@@ -6505,7 +6505,7 @@ fn a_predicted_throw_from_a_slot_swings_the_hand() {
         stations::StationRecipes,
     };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -6614,7 +6614,7 @@ fn placement_preview_checks_obstruction_without_changing_the_level() {
 
     // As with the LAN tests, prepared game resources are optional locally.
     let resources = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !resources.join("block-behaviours.json").exists() {
         return;
@@ -6841,7 +6841,7 @@ fn a_mod_menus_equipment_slots_map_to_the_armour_and_off_hand() {
 #[test]
 fn a_rocket_used_while_gliding_ends_the_click() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         eprintln!("skipping: no prepared resources in {}", root.display());

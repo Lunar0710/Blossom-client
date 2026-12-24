@@ -1461,7 +1461,7 @@ fn resources() -> Option<(crate::assets::Assets, crate::motion::MotionResources)
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("movement-properties.nbt").exists() {

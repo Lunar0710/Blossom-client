@@ -191,7 +191,7 @@ pub fn register_face_sprite_pickers(registrations: Vec<FaceSpritePickerRegistrat
 /// Log a second publication: the first one stays for the whole process.
 fn published(ok: bool, what: &str) -> bool {
     if !ok {
-        log::warn!("Horizon: {what} already registered; keeping the first registration");
+        log::warn!("Blossom: {what} already registered; keeping the first registration");
     }
     ok
 }

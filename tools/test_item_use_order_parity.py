@@ -63,7 +63,7 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/KnockbackClient.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/KnockbackClient.java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                     '-sourcepath', lab.ROOT / 'mods/horizon/src/test/java', '-cp', dependencies,
                     '-d', classes, oracle], cwd=lab.ROOT, check=True, capture_output=True)
@@ -76,7 +76,7 @@ def main():
     vanilla_server = ['java', '-Xmx2g', '-cp', dependencies, 'net.minecraft.server.Main', 'nogui']
     horizon_server = [binary, '--resources', lab.RESOURCES, '--dedicated', '--nogui']
     client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + dependencies,
-              'dev.horizonlab.parity.KnockbackClient']
+              'dev.blossomlab.parity.KnockbackClient']
     net.PLAYERS = ('Alice',)
     net.PROPERTIES['allow-flight'] = 'true'  # the scripted client holds its airborne position
     net.SETUP = ['cmd Alice gamerule spawn_mobs false']

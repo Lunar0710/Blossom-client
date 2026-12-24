@@ -138,7 +138,7 @@ impl ParticleAsyncState {
                 match ParticleAsyncCuller::new() {
                     Ok(culler) => self.culler = Some(culler),
                     Err(error) => {
-                        log::warn!("Horizon: cannot start particle-culling worker: {error}");
+                        log::warn!("Blossom: cannot start particle-culling worker: {error}");
                         self.failed = true;
                     }
                 }

@@ -23,7 +23,7 @@ pub const INDEX: &str = "horizon-facts.json";
 const FACTS_SCHEMA: i64 = 1;
 
 /// The prepared resources' manifest.
-const MANIFEST: &str = "horizon-resources.json";
+const MANIFEST: &str = "blossom-resources.json";
 
 /// One file of a preparation, by what a facts archive does with it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,9 +82,9 @@ fn classify(relative: &str) -> Option<Kind> {
     let name = relative.rsplit('/').next().unwrap_or(relative);
     if matches!(
         relative,
-        MANIFEST | "horizon-prepare.json" | ".horizon-prepare.lock" | "horizon-sprites.cache"
-    ) || relative == "horizon-data.bin"
-        || relative.starts_with("horizon-data.bin.")
+        MANIFEST | "blossom-prepare.json" | ".blossom-prepare.lock" | "blossom-sprites.cache"
+    ) || relative == "blossom-data.bin"
+        || relative.starts_with("blossom-data.bin.")
         || relative.ends_with(".log")
         || relative.ends_with(".tmp")
         || matches!(name, ".DS_Store" | "Thumbs.db" | "desktop.ini")
@@ -209,7 +209,7 @@ pub fn pack_facts(resources: &Path, out: &Path, log: Log) -> Result<PathBuf, Str
     let minecraft = manifest
         .get("minecraft")
         .and_then(Value::as_str)
-        .ok_or("horizon-resources.json names no Minecraft version")?
+        .ok_or("blossom-resources.json names no Minecraft version")?
         .to_string();
     let stamp_path = resources.join(crate::check::STAMP);
     let stamp = crate::read_json(&stamp_path).map_err(|_| {
@@ -222,7 +222,7 @@ pub fn pack_facts(resources: &Path, out: &Path, log: Log) -> Result<PathBuf, Str
     let output_version = stamp
         .get("output_version")
         .and_then(Value::as_i64)
-        .ok_or("horizon-prepare.json names no output version")?;
+        .ok_or("blossom-prepare.json names no output version")?;
     if output_version != i64::from(crate::OUTPUT_VERSION) {
         return Err(format!(
             "the preparation is output version {output_version}, this preparer makes {}: prepare again",
@@ -558,7 +558,7 @@ mod tests {
         let root = folder(tag);
         write(&root.join(MANIFEST), manifest(client_sha256).as_bytes());
         write(
-            &root.join("horizon-prepare.json"),
+            &root.join("blossom-prepare.json"),
             format!("{{\"output_version\": {}}}", crate::OUTPUT_VERSION).as_bytes(),
         );
         // Every table a finished preparation has, and one of the preset layouts.
@@ -592,9 +592,9 @@ mod tests {
             b"\x1f\x8b",
         );
         // Run-time files: neither.
-        write(&root.join("horizon-data.bin"), b"data");
-        write(&root.join("horizon-sprites.cache"), b"cache");
-        write(&root.join(".horizon-prepare.lock"), b"");
+        write(&root.join("blossom-data.bin"), b"data");
+        write(&root.join("blossom-sprites.cache"), b"cache");
+        write(&root.join(".blossom-prepare.lock"), b"");
         write(&root.join("model-state-export.log"), b"log");
         root
     }
@@ -674,7 +674,7 @@ mod tests {
     #[test]
     fn pack_facts_refuses_an_unfinished_or_foreign_preparation() {
         let unfinished = preparation("unfinished", "c");
-        fs::remove_file(unfinished.join("horizon-prepare.json")).unwrap();
+        fs::remove_file(unfinished.join("blossom-prepare.json")).unwrap();
         let out = std::env::temp_dir().join(format!(
             "horizon-facts-unfinished-{}.zip",
             std::process::id()
@@ -684,7 +684,7 @@ mod tests {
             .contains("not a finished preparation"));
         let foreign = preparation("foreign", "c");
         write(
-            &foreign.join("horizon-prepare.json"),
+            &foreign.join("blossom-prepare.json"),
             b"{\"output_version\": 0}",
         );
         assert!(pack_facts(&foreign, &out, &empty_log)

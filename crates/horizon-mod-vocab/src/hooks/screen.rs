@@ -13,7 +13,7 @@ pub trait Hooks {
         scope = "block_entity",
         key = "block",
         host = "read",
-        neoforge = "none (Horizon declares a block's screen through hooks; NeoForge registers a Screen class per menu with RegisterMenuScreensEvent)"
+        neoforge = "none (Blossom declares a block's screen through hooks; NeoForge registers a Screen class per menu with RegisterMenuScreensEvent)"
     )]
     fn screen();
 }

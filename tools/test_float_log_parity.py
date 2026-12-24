@@ -52,7 +52,7 @@ def main():
     report_path = build / "report.json"
     report_path.unlink(missing_ok=True)
     lock, jars, libraries = test_rust_parity.verify_artifacts()
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFloatLogOracle.java"
+    source = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFloatLogOracle.java"
     sources = [source, Path(__file__), lab.ROOT / "tools/test_rust_parity.py", lab.ROOT / "tools/lab.py",
         *sorted((lab.ROOT / "crates/horizon-core").rglob("*.rs")), lab.ROOT / "crates/horizon-core/Cargo.toml",
         lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock"]
@@ -77,7 +77,7 @@ def main():
             reference = build / f"vanilla-{side}.bin"
             with reference.open("wb") as output:
                 run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]),
-                    "dev.horizonlab.parity.VanillaFloatLogOracle", str(start), str(count)], stdout=output)
+                    "dev.blossomlab.parity.VanillaFloatLogOracle", str(start), str(count)], stdout=output)
             matched = compare(reference, candidate, start, count)
             references.append({"side": side, "jar_sha256": lab.digest(jar, "sha256"),
                 # Complete byte equality above proves the same content digest;

@@ -473,7 +473,7 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaProtocolClient.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaProtocolClient.java'
     classes = build / 'classes'
     shutil.rmtree(classes, ignore_errors=True)
     classes.mkdir()
@@ -519,7 +519,7 @@ def main():
     def client(port, out):
         try:
             oh.run_logged(['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', str(classes) + os.pathsep + dependencies,
-                           'dev.horizonlab.parity.VanillaProtocolClient', '127.0.0.1', port, PLAYER, out, 'dedicated'],
+                           'dev.blossomlab.parity.VanillaProtocolClient', '127.0.0.1', port, PLAYER, out, 'dedicated'],
                           build, out.stem, timeout=300)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
             log = (build / f'{out.stem}.log').read_text(encoding='utf-8', errors='replace').splitlines()

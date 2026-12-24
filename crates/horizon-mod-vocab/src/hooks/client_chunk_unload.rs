@@ -21,7 +21,7 @@ leaves by tells it: the server's `ForgetLevelChunk` packet, a new column
 taking its cache slot, the view radius shrinking, and the client level going (a dimension
 change, a respawn into another level, leaving the server). A column that is
 already gone is not told again. NeoForge tells only the forget packet
-(`ClientChunkCache.drop`); Horizon tells every route, so a listener never keeps
+(`ClientChunkCache.drop`); Blossom tells every route, so a listener never keeps
 state for a column the client no longer holds. `dimension` is the level the
 column belonged to: on a dimension change, the old one."##]
     #[hook(

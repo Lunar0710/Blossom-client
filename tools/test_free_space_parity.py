@@ -58,7 +58,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.LOCAL/'rust-free-space-parity';build.mkdir(exist_ok=True)
     report_path = build/'report.json';report_path.unlink(missing_ok=True)
-    oracle = lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaRegistryCollisionScanOracle.java'
+    oracle = lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaRegistryCollisionScanOracle.java'
     helpers = [oracle.with_name(name+'.java') for name in
                ['VanillaHeightmapOracle', 'VanillaCollisionOracle', 'VanillaBlockStateCodecOracle', 'VanillaSuffocationOracle', 'VanillaFaceSupportOracle']]
     sources = [oracle, *helpers, Path(__file__), lab.ROOT/'tools/test_rust_parity.py',
@@ -82,7 +82,7 @@ def main():
          str(jars['server'])+os.pathsep+dependencies, '-d', classes, oracle, *helpers], 'compile-java')
     def java(side, mode):
         run(['java', '-Xmx768M', '-cp', os.pathsep.join([str(classes), str(jars[side]), dependencies]),
-             'dev.horizonlab.parity.VanillaRegistryCollisionScanOracle', mode, build], side+'-'+mode)
+             'dev.blossomlab.parity.VanillaRegistryCollisionScanOracle', mode, build], side+'-'+mode)
     java('server', 'export')
     facts = json.loads((build/'facts.json').read_text())
     if len(facts['states']) != 37840:raise AssertionError('Incomplete pinned registry')

@@ -35,7 +35,7 @@ def main():
         lab.LOCAL = args.lab_root.resolve()
         lab.GAME = lab.LOCAL / 'minecraft' / lab.VERSION
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaGatewayReplacementOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaGatewayReplacementOracle.java'
     sources = [Path(__file__), source, source.parent / 'ParityData.java', lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-client/src/game.rs',
                lab.ROOT / 'crates/horizon-client/src/game/blocks/block_entity_anims.rs',
@@ -63,7 +63,7 @@ def main():
         vanilla = build / 'vanilla.txt'
         vanilla.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaGatewayReplacementOracle',
+             str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaGatewayReplacementOracle',
              vanilla], 'java', cwd=scratch, env=env)
         assert vanilla.read_text().splitlines() == [
             'fresh false', 'entered true', 'removed true', 'replacement false', 'untouched true',

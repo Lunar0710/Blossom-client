@@ -448,7 +448,7 @@ mod tests {
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| {
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         let types = horizon_client::mobs::MobTypes::load(&root).unwrap();
@@ -498,7 +498,7 @@ mod tests {
         use std::sync::Arc;
 
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let types = horizon_client::mobs::MobTypes::load(&root).unwrap();
         let mob = |id, name: &str, max_absorption: Option<f32>| {

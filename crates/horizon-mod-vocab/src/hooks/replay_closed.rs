@@ -12,7 +12,7 @@ pub trait Hooks {
     #[hook(
         side = "client",
         contract = "listen",
-        neoforge = "none (Horizon's replays; NeoForge has no replay playback)"
+        neoforge = "none (Blossom's replays; NeoForge has no replay playback)"
     )]
     fn replay_closed();
 }

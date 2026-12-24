@@ -100,13 +100,13 @@ mod tests {
             .map(std::path::PathBuf::from)
             .or_else(|| {
                 let candidate = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION);
                 if candidate.exists() {
                     Some(candidate)
                 } else {
                     let main_candidate = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                        .join("../../../horizon/.local/horizon-client")
+                        .join("../../../horizon/.local/blossom")
                         .join(horizon_core::VANILLA_VERSION);
                     main_candidate.exists().then_some(main_candidate)
                 }

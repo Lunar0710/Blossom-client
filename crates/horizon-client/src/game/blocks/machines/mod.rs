@@ -3608,7 +3608,7 @@ mod capacity_tests {
     #[test]
     fn a_full_one_item_slot_still_has_room_for_a_replacement() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("block-behaviours.json").exists() {
             return;

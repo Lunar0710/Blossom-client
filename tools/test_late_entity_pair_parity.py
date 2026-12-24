@@ -39,7 +39,7 @@ def main():
         'crates/horizon-protocol/src/buf.rs',
         'crates/horizon-client/examples/probe/main.rs',
         'crates/horizon-client/examples/probe/late_entity_pair_fixture.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaLateEntityPairOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaLateEntityPairOracle.java',
     ]
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
@@ -52,7 +52,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='late-pair-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.horizonlab.parity.VanillaLateEntityPairOracle', build / 'client.txt'],
+                      'dev.blossomlab.parity.VanillaLateEntityPairOracle', build / 'client.txt'],
                      build, 'client', env=env)
         native_type = (build / 'client.txt').read_text(encoding='utf-8').splitlines()[0].removeprefix('type ')
         int(native_type)

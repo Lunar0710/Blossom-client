@@ -180,8 +180,8 @@ class PublicationTests(unittest.TestCase):
                      "fixtures/26.3/horizon-data.bin"]:
             self.assertTrue(check_public_tree.prohibited(path), path)
         for path in ["tools/lab.py", "crates/horizon-core/src/lib.rs", "Cargo.lock", "docs/analysis.md",
-                     "mods/horizon/src/main/java/dev/horizonlab/HorizonLab.java",
-                     "mods/horizon-lab/src/main/java/dev/horizonlab/HorizonLab.java"]:
+                     "mods/horizon/src/main/java/dev/blossomlab/HorizonLab.java",
+                     "mods/horizon-lab/src/main/java/dev/blossomlab/HorizonLab.java"]:
             self.assertFalse(check_public_tree.prohibited(path), path)
         self.assertTrue(check_public_tree.prohibited("mods/horizon/src/main/java/net/minecraft/Client.java"))
         for path in ["tools/JfrSummary.java", "tests/java/JfrFixture.java"]:

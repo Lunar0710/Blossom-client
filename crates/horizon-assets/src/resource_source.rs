@@ -1244,7 +1244,7 @@ mod tests {
     #[test]
     fn prepared_resource_presence_uses_the_same_bytes_as_reads_and_keeps_disk_sounds() {
         let fixture = Fixture::new();
-        fs::write(fixture.0.join("horizon-resources.json"), b"{}").unwrap();
+        fs::write(fixture.0.join("blossom-resources.json"), b"{}").unwrap();
         let image = "assets/demo/textures/image.png";
         let sound = "assets/demo/sounds/sound.ogg";
         for (name, bytes) in [(image, b"image".as_slice()), (sound, b"sound")] {

@@ -886,7 +886,7 @@ impl Game<'_> {
         }
         // Enderman.hurtServer's teleport, refused hit or not, before the command returns.
         if let Err(e) = self.settle_hurt_teleports() {
-            log::warn!("Horizon: /damage: enderman teleport: {e}");
+            log::warn!("Blossom: /damage: enderman teleport: {e}");
         }
         hurt
     }
@@ -2935,7 +2935,7 @@ mod allay_owner_damage_tests {
     #[ignore = "daily"]
     fn allay_owner_adapters_compare_the_actual_player_uuid() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             eprintln!("Prepared resources unavailable; Allay Game damage coverage did not run");

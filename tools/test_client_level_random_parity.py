@@ -30,8 +30,8 @@ def main():
     sources = [lab.ROOT / path for path in (
         'tools/test_client_level_random_parity.py', 'tools/oracle_harness.py', 'tools/lab.py',
         'tools/test_model_baking_parity.py', 'tools/test_rust_parity.py',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSoundRig.java',
+        f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSoundRig.java',
         'crates/horizon-client/src/game.rs',
         'crates/horizon-client/src/game/blocks/level_access.rs',
         'crates/horizon-client/src/game/native_hooks/level_world.rs',

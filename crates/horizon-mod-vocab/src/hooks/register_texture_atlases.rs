@@ -12,7 +12,7 @@ pub trait Hooks {
 `assets/mymod/atlases/icons.json`). The definition is a `sources` list like
 vanilla's atlas definitions, and resource packs change it the same way.
 
-Horizon packs vanilla's atlases into two, so a registered atlas's sprites are
+Blossom packs vanilla's atlases into two, so a registered atlas's sprites are
 stitched into the GUI atlas, each under `TextureAtlasRegistration::sprite_name`:
 sprite `mymod:heart` of `mymod:icons` is `mymod:gui/atlases/icons/mymod/heart`.
 Look it up with `gui_sprite` in `texture_atlas_stitched` for `TextureAtlas::Gui`

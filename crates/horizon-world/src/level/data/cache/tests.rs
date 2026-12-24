@@ -101,7 +101,7 @@ fn resolved_snapshot_roundtrips_all_fields() {
 fn resolved_hot_tag_predicates_match_named_queries_on_fresh_and_cached_loads() {
     let root = fixture();
     let registry = super::super::load_registry(&root.0).unwrap();
-    let dir = root.0.join("game/.horizon-cache");
+    let dir = root.0.join("game/.blossom-cache");
     let bindings = [
         ("minecraft:fire", "minecraft:fire"),
         ("minecraft:blocks_lava_fire_spread", "minecraft:stone"),
@@ -219,7 +219,7 @@ fn an_item_tag_change_changes_the_sources_digest() {
 fn cache_invalidates_sources_and_recovers_from_corruption() {
     let root = fixture();
     // The game's cache folder, apart from the resources.
-    let dir = root.0.join("game/.horizon-cache");
+    let dir = root.0.join("game/.blossom-cache");
     let registry = super::super::load_registry(&root.0).unwrap();
     // What `data::load` does once `set_dir` gave it a folder.
     let load_or_build = || {
@@ -359,7 +359,7 @@ fn registry_snapshot_roundtrips_and_recovers_from_corruption() {
     )
     .unwrap();
     // The game's cache folder, apart from the resources.
-    let dir = root.0.join("game/.horizon-cache");
+    let dir = root.0.join("game/.blossom-cache");
     assert!(load_registry_from(&dir, &root.0).is_none());
     write_registry(&dir, &root.0, &registry, &flags).unwrap();
     assert!(

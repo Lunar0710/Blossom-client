@@ -9,7 +9,7 @@ pub trait Hooks {
         side = "client",
         contract = "listen",
         target = "mod_render::render::world_view_drawn",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn world_view_drawn();
 }

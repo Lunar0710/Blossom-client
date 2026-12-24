@@ -1455,7 +1455,7 @@ fn upgrade_player_json(text: &str, ty: Ty) -> Option<String> {
     match std::panic::catch_unwind(|| upgraded_json(&parsed, ty, CURRENT)) {
         Ok(out) => Some(out),
         Err(_) => {
-            log::warn!("Horizon: upgrading an older {ty:?} file failed; it is read as saved");
+            log::warn!("Blossom: upgrading an older {ty:?} file failed; it is read as saved");
             None
         }
     }
@@ -1748,7 +1748,7 @@ mod upgrade_tests {
             upgrade_world_data(&base).unwrap_err(),
             upgrade_band(&base, horizon_core::version::DATA_VERSION).unwrap_err(),
         ] {
-            assert!(error.to_string().contains("native Horizon chunk storage"));
+            assert!(error.to_string().contains("native Blossom chunk storage"));
         }
         assert_eq!(fs::read(&guard).unwrap(), bytes);
         fs::remove_dir_all(&base).unwrap();

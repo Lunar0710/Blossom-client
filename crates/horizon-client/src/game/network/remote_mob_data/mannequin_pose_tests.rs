@@ -162,7 +162,7 @@ fn a_servers_mannequin_pose_reaches_its_drawn_state() {
 /// prepared resources).
 fn modelled() -> Option<Mob> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let types = horizon_client::mobs::MobTypes::load(&root).ok()?;
     let kind = std::sync::Arc::new(types.types.get("minecraft:mannequin")?.clone());

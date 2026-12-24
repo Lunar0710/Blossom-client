@@ -57,11 +57,11 @@ def main():
                lab.ROOT / 'crates/horizon-client/src/arrows_client_tests.rs',
                lab.ROOT / 'crates/horizon-client/src/game/network/remote_projectiles.rs',
                lab.ROOT / 'crates/horizon-client/src/motion/fluids.rs',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaClientArrowOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaArrowOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaRegistryCollisionScanOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSceneCollisionOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java']
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaClientArrowOracle.java',
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaArrowOracle.java',
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaRegistryCollisionScanOracle.java',
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSceneCollisionOracle.java',
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'

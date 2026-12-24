@@ -170,7 +170,7 @@ fn a_buffer_starts_from_its_file() {
     let missing = pack(&table, None).unwrap_err();
     assert_eq!(
         missing,
-        "data/table.bin: named in horizon-shaders.toml but missing"
+        "data/table.bin: named in blossom-shaders.toml but missing"
     );
     let unnamed = pack(RES, Some(bytes)).unwrap_err();
     assert!(unnamed.contains("its [[resource]] files"), "{unnamed}");

@@ -47,12 +47,12 @@ fn parse_variant(id: &str, v: &serde_json::Value) -> Option<Variant> {
     // narrowing so out-of-range pack sizes (e.g. 4294967297) cannot wrap.
     let (Some(raw_width), Some(raw_height)) = (json_int(v.get("width")), json_int(v.get("height")))
     else {
-        log::warn!("Horizon: painting_variant {id} is missing integer width/height, skipped");
+        log::warn!("Blossom: painting_variant {id} is missing integer width/height, skipped");
         return None;
     };
     if !(1..=16).contains(&raw_width) || !(1..=16).contains(&raw_height) {
         log::warn!(
-            "Horizon: painting_variant {id} has out-of-range size {raw_width}x{raw_height}, skipped"
+            "Blossom: painting_variant {id} has out-of-range size {raw_width}x{raw_height}, skipped"
         );
         return None;
     }
@@ -173,7 +173,7 @@ impl PaintingVariants {
                     raw_variants.insert(id.to_owned(), v);
                 }
                 Err(e) => {
-                    log::warn!("Horizon: data pack painting_variant {id} skipped: {e}");
+                    log::warn!("Blossom: data pack painting_variant {id} skipped: {e}");
                 }
             }
         }
@@ -223,7 +223,7 @@ impl PaintingVariants {
                         }
                     }
                     Err(e) => {
-                        log::warn!("Horizon: tag {id} from a data pack skipped: {e}");
+                        log::warn!("Blossom: tag {id} from a data pack skipped: {e}");
                     }
                 }
             }

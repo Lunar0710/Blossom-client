@@ -136,7 +136,7 @@ impl Game<'_> {
     ) -> Result<()> {
         let saves = std::env::current_dir()?.join("saves");
         if refuses_missing_save(&saves, folder, existing_only) {
-            log::warn!("Horizon: \"{folder}\" is no longer a save; nothing opened");
+            log::warn!("Blossom: \"{folder}\" is no longer a save; nothing opened");
             return Ok(());
         }
         // openWorldLoadLevelData: an existing world whose level data does not read opens
@@ -171,7 +171,7 @@ impl Game<'_> {
                         return Ok(());
                     }
                     for m in &problems {
-                        log::warn!("Horizon: {}", level_mods::describe(m));
+                        log::warn!("Blossom: {}", level_mods::describe(m));
                     }
                 }
             }
@@ -182,7 +182,7 @@ impl Game<'_> {
             let world = std::env::current_dir()?.join("saves").join(folder);
             // The selection is the new level's `DataPacks` (`prepare_world`).
             if let Err(e) = horizon_client::datapack::install(dir, &world) {
-                log::warn!("Horizon: data packs for {folder}: {e}");
+                log::warn!("Blossom: data packs for {folder}: {e}");
             }
             let _ = std::fs::remove_dir_all(dir);
         }
@@ -191,7 +191,7 @@ impl Game<'_> {
             let game_dir = std::env::current_dir()?;
             let world = game_dir.join("saves").join(folder);
             if let Err(e) = horizon_client::datapack::install_new_world_packs(&game_dir, &world) {
-                log::warn!("Horizon: data packs for {folder}: {e}");
+                log::warn!("Blossom: data packs for {folder}: {e}");
             }
         }
         // IntegratedServer.initServer's line, which other launchers read in `latest.log` to

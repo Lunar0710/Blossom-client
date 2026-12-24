@@ -55,10 +55,10 @@ def main():
     inputs = out / "cases.json"
     inputs.write_text(json.dumps(cases, sort_keys=True) + "\n", encoding="utf-8")
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMapSavedDataOracle.java"
+    source = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMapSavedDataOracle.java"
     tested_sources = base.source_hashes([
         Path(__file__), source,
-        lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java",
+        lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java",
         lab.ROOT / "crates/horizon-client/src/game/blocks/maps/mod.rs",
         lab.ROOT / "crates/horizon-client/src/game/blocks/maps/save_tests.rs",
         lab.ROOT / "crates/horizon-client/Cargo.toml",
@@ -76,7 +76,7 @@ def main():
          "-d", classes, source], "compile-java")
     java = out / "java.txt"
     run(["java", "-Xmx1G", "-cp", str(classes) + os.pathsep + classpath,
-         "dev.horizonlab.parity.VanillaMapSavedDataOracle", inputs, java], "java")
+         "dev.blossomlab.parity.VanillaMapSavedDataOracle", inputs, java], "java")
     reference = java.read_text(encoding="utf-8").splitlines()
     assert len(reference) == len(cases)
     assert [line.split(" ", 1)[0] for line in reference] == [case["name"] for case in cases]

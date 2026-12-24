@@ -462,7 +462,7 @@ fn state_light_from_native_declarations_invalidates_the_content_cache() {
         "state-light-cache",
         &[r#"{"template":"minecraft:test","state_light":{"default":8}}"#],
     );
-    fs::write(base.join("horizon-resources.json"), b"{}").unwrap();
+    fs::write(base.join("blossom-resources.json"), b"{}").unwrap();
     let initial = stamp(&base, &base.join("jars"), &mods, &fixture_inventory(&mods)).unwrap();
     let declaration = &mut mods[0].content.blocks[0];
     declaration.state_light.as_mut().unwrap().default = Some(15);
@@ -1876,8 +1876,8 @@ fn prepared() -> Option<PathBuf> {
     }
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     [
-        manifest.join("../../.local/horizon-client/26.4.1"),
-        manifest.join("../../../../.local/horizon-client/26.4.1"),
+        manifest.join("../../.local/blossom/26.4.1"),
+        manifest.join("../../../../.local/blossom/26.4.1"),
     ]
     .into_iter()
     .find(|root| root.join("gameplay-facts.json").exists())
@@ -3307,7 +3307,7 @@ fn content_mod_trims_keep_their_wire_ids_and_resolve_both_draw_paths() {
     })
     .to_string();
     for (name, text) in [
-        ("horizon-resources.json", "{}"),
+        ("blossom-resources.json", "{}"),
         (
             "facts.json",
             r#"{"states":[["minecraft:stone"]],"defaults":{"minecraft:stone":0}}"#,

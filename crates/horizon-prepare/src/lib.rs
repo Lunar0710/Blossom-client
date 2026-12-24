@@ -1,9 +1,9 @@
 //! Prepares Horizon's resources from the player's own Minecraft Java Edition: imports the pinned
 //! client jar, libraries and version JSON from their official launcher install and the server
 //! jar they downloaded (each checked against research-lock.json), copies the game's assets and
-//! data, and runs the vanilla exporters (mods/horizon/src/test/java/dev/horizonlab/parity), which
+//! data, and runs the vanilla exporters (mods/horizon/src/test/java/dev/blossomlab/parity), which
 //! call Mojang's own code and so stay Java. The result, `.local/horizon-client/<version>` with its
-//! `horizon-resources.json` manifest, is what the game's `--resources` and the launcher read.
+//! `blossom-resources.json` manifest, is what the game's `--resources` and the launcher read.
 //!
 //! This is the Rust port of the Python preparer (tools/prepare_native_client.py and the helpers
 //! it imported); its files are byte for byte the ones the script wrote (tools/compare_prepare.py
@@ -120,7 +120,7 @@ pub struct Options {
 pub fn resources_dir(root: &Path, version: &str, output: Option<&Path>) -> PathBuf {
     match output {
         Some(output) => output.to_path_buf(),
-        None => root.join(".local/horizon-client").join(version),
+        None => root.join(".local/blossom").join(version),
     }
 }
 
@@ -165,7 +165,7 @@ fn mkdir(path: &Path) -> Result<(), String> {
 }
 
 /// The lock file each preparation holds in the folders it writes (`LOCK`).
-pub const LOCK: &str = ".horizon-prepare.lock";
+pub const LOCK: &str = ".blossom-prepare.lock";
 
 pub(crate) struct PreparationLock(fs::File);
 
@@ -463,7 +463,7 @@ struct Run<'a> {
     inputs: artifacts::Inputs,
 }
 
-const PARITY: &str = "mods/horizon/src/test/java/dev/horizonlab/parity";
+const PARITY: &str = "mods/blossom/src/test/java/dev/blossomlab/parity";
 
 impl Run<'_> {
     /// Opens the next stage of `steps`.
@@ -518,7 +518,7 @@ impl Run<'_> {
         fs::File::create(path).map_err(|e| format!("{}: {e}", path.display()))
     }
 
-    /// `java -Xmx<heap> -cp <classes>:<classpath> dev.horizonlab.parity.<main> <args>`, or the
+    /// `java -Xmx<heap> -cp <classes>:<classpath> dev.blossomlab.parity.<main> <args>`, or the
     /// same task on exporter JVM `worker`.
     fn run(
         &self,
@@ -553,7 +553,7 @@ impl Run<'_> {
             format!("-Xmx{heap}"),
             "-cp".into(),
             format!("{}{separator}{classpath}", classes.display()),
-            format!("dev.horizonlab.parity.{main}"),
+            format!("dev.blossomlab.parity.{main}"),
         ];
         all.extend_from_slice(args);
         // Vanilla's code in the exporters logs relative to the working directory (logs/): keep
@@ -680,7 +680,7 @@ fn prepare_impl(
     } else {
         Some(hold_lock(&resources, log)?)
     };
-    let manifest_path = resources.join("horizon-resources.json");
+    let manifest_path = resources.join("blossom-resources.json");
     let oracle = root.join(PARITY).join("VanillaHeightmapOracle.java");
     let jar_hashes = pool::map(&[&found.jars["client"], &found.jars["server"]], |jar| {
         digest(jar, "sha256")
@@ -745,7 +745,7 @@ fn prepare_impl(
     if !compile_only {
         progress(1.0);
         log(&format!(
-            "Prepared Horizon native-client resources: {}",
+            "Prepared Blossom native-client resources: {}",
             result.display()
         ));
     }
@@ -917,7 +917,7 @@ fn steps(
             && run.previous("block_tags_sha256") == Some(&run.file_hash("block-tags.json")?)
             && run.files_unchanged("motion_files_sha256", &motion_files)?)
         {
-            let export = run.local.join("horizon-client-motion");
+            let export = run.local.join("blossom-motion");
             mkdir(&export)?;
             write_json(&export.join("tags.json"), tags)?;
             run.export(
@@ -946,7 +946,7 @@ fn steps(
             && run.same("server_sha256")
             && run.files_unchanged("health_files_sha256", &health_files)?)
         {
-            let export = run.local.join("horizon-client-health");
+            let export = run.local.join("blossom-health");
             mkdir(&export)?;
             let mut server = open_zip(&run.server)?;
             let mut client = open_zip(&run.client)?;
@@ -987,7 +987,7 @@ fn steps(
             && collision_file.exists()
             && run.previous("collision_sha256") == Some(&run.file_hash("cached-collision.nbt")?))
         {
-            let export = run.local.join("horizon-client-collision");
+            let export = run.local.join("blossom-collision");
             mkdir(&export)?;
             run.export(
                 SERVER_SIDE,
@@ -1008,7 +1008,7 @@ fn steps(
             && run.previous("block_tags_sha256") == Some(&run.file_hash("block-tags.json")?)
             && run.files_unchanged("render_files_sha256", &render_files)?)
         {
-            let export = run.local.join("horizon-client-render");
+            let export = run.local.join("blossom-render");
             mkdir(&export)?;
             write_json(&export.join("tags.json"), tags)?;
             run.export(
@@ -1339,7 +1339,7 @@ fn steps(
         ("resource_files".into(), entry("resource_files")),
     ]);
     write_json(
-        &root.join("horizon-resources.json"),
+        &root.join("blossom-resources.json"),
         &Value::Object(manifest),
     )
 }
@@ -1566,7 +1566,7 @@ fn worldgen_blocks(run: &Run, worker: usize) -> Result<(), String> {
     let inputs = stamp_inputs(run)?;
     let mut behavior = local.join("rust-simple-block-parity");
     if !all_present(&behavior) {
-        behavior = local.join("horizon-client-block-behavior");
+        behavior = local.join("blossom-block-behavior");
         let outputs: Vec<PathBuf> = BLOCK_BEHAVIOR_FILES
             .iter()
             .map(|n| behavior.join(n))
@@ -1581,7 +1581,7 @@ fn worldgen_blocks(run: &Run, worker: usize) -> Result<(), String> {
     for name in BLOCK_BEHAVIOR_FILES {
         copy(&behavior.join(name), &blocks.join(name))?;
     }
-    let structures = local.join("horizon-client-structures");
+    let structures = local.join("blossom-structures");
     let output = blocks.join("structure-blocks.json");
     let stamp = structures.join("stamp.json");
     if !stamp_matches(&stamp, &inputs, std::slice::from_ref(&output)) {
@@ -1763,7 +1763,7 @@ mod tests {
         let dir =
             std::env::temp_dir().join(format!("horizon-prepare-manifest-{}", std::process::id()));
         mkdir(&dir).unwrap();
-        let path = dir.join("horizon-resources.json");
+        let path = dir.join("blossom-resources.json");
         // Absent, empty, or cut: the next prepare starts every step again
         // instead of failing at the read for good.
         assert_eq!(previous_manifest(&path), Value::Object(Vec::new()));

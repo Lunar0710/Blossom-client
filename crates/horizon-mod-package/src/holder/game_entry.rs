@@ -31,9 +31,9 @@ pub fn acquire(selection: &LaunchArguments) -> Option<Capture> {
         })();
         if let Err(error) = result {
             if is_refusal(&error) {
-                eprintln!("Horizon: {error}");
+                eprintln!("Blossom: {error}");
             } else {
-                eprintln!("Horizon: cannot acquire launcher cache leases: {error}");
+                eprintln!("Blossom: cannot acquire launcher cache leases: {error}");
             }
             std::process::exit(78);
         }
@@ -69,7 +69,7 @@ pub fn acquire(selection: &LaunchArguments) -> Option<Capture> {
     match result {
         Ok(capture) => Some(capture),
         Err(error) => {
-            eprintln!("Horizon: {error}");
+            eprintln!("Blossom: {error}");
             std::process::exit(78);
         }
     }
@@ -140,7 +140,7 @@ fn canonical_candidate(path: &Path) -> io::Result<PathBuf> {
 /// Snapshot capture requires the returned installation's `.installed` marker.
 #[cfg(target_os = "macos")]
 fn installation(folder: &Path) -> &Path {
-    if folder.ends_with("Horizon.app/Contents/MacOS") {
+    if folder.ends_with("Blossom.app/Contents/MacOS") {
         folder.ancestors().nth(3).unwrap_or(folder)
     } else {
         folder
@@ -322,7 +322,7 @@ mod tests {
         let stderr = String::from_utf8_lossy(&output.stderr);
         let line = stderr
             .lines()
-            .find(|line| line.starts_with("Horizon: "))
+            .find(|line| line.starts_with("Blossom: "))
             .unwrap_or_else(|| panic!("{stderr}"));
         // The registry it read, and the fix for the usual cause: a launcher too old to
         // register the folder it starts the game from (#21353). A current launcher can meet
@@ -335,7 +335,7 @@ mod tests {
         assert!(
             line.ends_with(
                 "If your launcher isn't the newest, install it from \
-                 https://playhorizon.dev/download, then start Horizon with its Play button."
+                 https://playhorizon.dev/download, then start Blossom with its Play button."
             ),
             "{stderr}"
         );
@@ -404,7 +404,7 @@ mod tests {
         let root_path = root.path().canonicalize().unwrap();
         let data = root_path.join("launcher");
         let install = data.join("versions/game");
-        let programs = install.join("Horizon.app/Contents/MacOS");
+        let programs = install.join("Blossom.app/Contents/MacOS");
         let game = root_path.join("instance");
         for directory in [&programs, &game] {
             std::fs::create_dir_all(directory).unwrap();
@@ -437,10 +437,10 @@ mod tests {
         let mut layouts = vec![
             "flat",
             "Other.app/Contents/MacOS",
-            "Horizon.app/Contents/extra/MacOS",
+            "Blossom.app/Contents/extra/MacOS",
         ];
         if !cfg!(target_os = "macos") {
-            layouts.push("Horizon.app/Contents/MacOS");
+            layouts.push("Blossom.app/Contents/MacOS");
         }
         for layout in layouts {
             let version = data.join("versions").join(layout.replace('/', "-"));
@@ -516,7 +516,7 @@ mod tests {
         assert!(is_refusal(&error));
         assert!(
             error.to_string().ends_with(
-                "game is being cleaned up by the launcher. Wait for it to finish, then start Horizon again."
+                "game is being cleaned up by the launcher. Wait for it to finish, then start Blossom again."
             ),
             "{error}"
         );
@@ -707,29 +707,29 @@ mod tests {
 
     #[test]
     fn refusals_name_the_folder_as_the_player_knows_it() {
-        let folder = Path::new(r"\\?\C:\Horizon\versions\nightly");
+        let folder = Path::new(r"\\?\C:\Blossom\versions\nightly");
         assert_eq!(
             unregistered(
                 folder,
-                Path::new(r"\\?\C:\Horizon"),
+                Path::new(r"\\?\C:\Blossom"),
                 Some("https://playhorizon.dev/download")
             ),
             format!(
-                r"C:\Horizon\versions\nightly isn't registered in C:\Horizon{}run-leases. If your launcher isn't the newest, install it from https://playhorizon.dev/download, then start Horizon with its Play button.",
+                r"C:\Blossom\versions\nightly isn't registered in C:\Blossom{}run-leases. If your launcher isn't the newest, install it from https://playhorizon.dev/download, then start Blossom with its Play button.",
                 std::path::MAIN_SEPARATOR
             )
         );
         // A build that gives no page names no site.
         assert_eq!(
-            unregistered(folder, Path::new(r"\\?\C:\Horizon"), None),
+            unregistered(folder, Path::new(r"\\?\C:\Blossom"), None),
             format!(
-                r"C:\Horizon\versions\nightly isn't registered in C:\Horizon{}run-leases. If your launcher isn't the newest, update it, then start Horizon with its Play button.",
+                r"C:\Blossom\versions\nightly isn't registered in C:\Blossom{}run-leases. If your launcher isn't the newest, update it, then start Blossom with its Play button.",
                 std::path::MAIN_SEPARATOR
             )
         );
         assert_eq!(
             busy(Some(Path::new(r"\\?\UNC\server\share\game"))),
-            r"\\server\share\game is being cleaned up by the launcher. Wait for it to finish, then start Horizon again."
+            r"\\server\share\game is being cleaned up by the launcher. Wait for it to finish, then start Blossom again."
         );
         assert!(is_refusal(&lease_error(crate::runtime_leases::Error::Busy)));
         assert!(!is_refusal(&io::ErrorKind::NotFound.into()));

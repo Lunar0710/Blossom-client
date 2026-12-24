@@ -119,7 +119,7 @@ mod tests {
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| {
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client/26.4.1")
+                    .join("../../.local/blossom/26.4.1")
             });
         let assets = Arc::new(Assets::load(&root).unwrap());
         let resources = ResourceRoot::directory(root.clone());

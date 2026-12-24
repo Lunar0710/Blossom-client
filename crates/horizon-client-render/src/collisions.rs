@@ -1206,7 +1206,7 @@ mod section_tests {
     #[test]
     fn cells_without_collision_leave_the_movement_as_resolving_does() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("cached-collision.nbt").exists() {
             eprintln!("no prepared resources: skipped");

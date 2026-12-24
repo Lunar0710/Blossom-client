@@ -355,7 +355,7 @@ impl Oit {
             early_z,
         );
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency"),
+            label: Some("Blossom improved transparency"),
             source: wgpu::ShaderSource::Wgsl(
                 (super::terrain_shader() + include_str!("../oit.wgsl") + &world_source).into(),
             ),
@@ -558,7 +558,7 @@ impl Oit {
             early_z,
         );
         let cloud_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon improved transparency clouds"),
+            label: Some("Blossom improved transparency clouds"),
             source: wgpu::ShaderSource::Wgsl(
                 (super::entity_shader() + include_str!("../oit.wgsl") + &cloud_source).into(),
             ),

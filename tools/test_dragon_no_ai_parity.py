@@ -148,8 +148,8 @@ def main():
     source = lab.ROOT / 'mods/horizon/src/test/java'
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/horizonlab/parity/VanillaProtocolClient.java'], check=True)
-    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaProtocolClient']
+                    source / 'dev/blossomlab/parity/VanillaProtocolClient.java'], check=True)
+    client = ['java', '-Xmx1g', '-cp', str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaProtocolClient']
     results = {label: run_side(label, command, client, out) for label, command in commands.items()}
     lab.write_json(out / 'records.json', results)
     for label, result in results.items():

@@ -816,7 +816,7 @@ mod tests {
         use crate::{assets::Assets, motion::MotionResources, world::World};
         use horizon_world::loot::PackOverlay;
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let assets = Assets::load(&root).unwrap();
         let render = assets
@@ -902,7 +902,7 @@ mod tests {
         use crate::{assets::Assets, motion::MotionResources, world::World};
         use horizon_core::random::{LegacyRandom, LevelRandom};
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let assets = Assets::load(&root).unwrap();
         let render = assets

@@ -388,7 +388,7 @@ fn main() -> Result<(), Error> {
         Some(root) => root,
         None => std::env::var_os("HORIZON_TEST_RESOURCES")
             .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from(".local/horizon-client/26.3")),
+            .unwrap_or_else(|| PathBuf::from(".local/blossom/26.3")),
     };
     if !root.join("items.json").exists() {
         return Err(format!(

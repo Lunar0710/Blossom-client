@@ -86,7 +86,7 @@ def run_vanilla(classpath, world, out, target=None):
     log = out.parent / (out.name + '.log')
     with log.open('w') as f:
         result = subprocess.run(['java', '-Xmx3g', '-Djava.awt.headless=true', '-cp', classpath,
-                                 'dev.horizonlab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
+                                 'dev.blossomlab.parity.VanillaDataFixOracle', str(world), str(out), *([str(target)] if target else [])],
                                 stdout=f, stderr=subprocess.STDOUT)
     if result.returncode:
         # The traceback of a failed check names the command, not why the JVM stopped: show its exit and last output.

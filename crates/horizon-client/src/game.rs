@@ -6865,7 +6865,7 @@ impl Game<'_> {
         self.server_loot.set(None);
         self.set_server_items(None);
         if let Err(error) = self.world_writes.flush() {
-            log::warn!("Horizon: an autosave's level.dat did not reach the disk: {error}");
+            log::warn!("Blossom: an autosave's level.dat did not reach the disk: {error}");
         }
         self.world_writes.clear_error();
         // Every write is finished: a failed guest file or a deferred "saved" of this world must
@@ -7850,7 +7850,7 @@ impl Game<'_> {
             .window
             .clone()
             .ok_or("no window for graphics recovery")?;
-        log::warn!("Horizon: rebuilding the renderer after graphics device loss");
+        log::warn!("Blossom: rebuilding the renderer after graphics device loss");
         // Drop the old surface and device before opening another on this window.
         let mut old = self
             .renderer
@@ -7860,7 +7860,7 @@ impl Game<'_> {
         // offer GPU culling, until Horizon restarts (`graphics::lose_gpu_culling`).
         if old.gpu_frame() {
             log::warn!(
-                "Horizon: GPU culling off until the next start: the graphics device was lost in one of its frames"
+                "Blossom: GPU culling off until the next start: the graphics device was lost in one of its frames"
             );
             horizon_client::graphics::lose_gpu_culling();
         }
@@ -7905,7 +7905,7 @@ impl Game<'_> {
         self.gui.atlas.dynamic_sprites.clear();
         self.adopt_renderer(renderer);
         self.safe_start_proof.recovered(Instant::now());
-        log::info!("Horizon: graphics device recovered; rebuilding world meshes");
+        log::info!("Blossom: graphics device recovered; rebuilding world meshes");
         Ok(())
     }
     /// ServerPlayer.startSleepInBed: in reach, not obstructed, night or thunder,
@@ -8496,7 +8496,7 @@ impl Game<'_> {
                 ) {
                     Ok(_) => true,
                     Err(e) => {
-                        log::warn!("Horizon: failed to save changed chunks: {e}");
+                        log::warn!("Blossom: failed to save changed chunks: {e}");
                         false
                     }
                 }
@@ -11600,7 +11600,7 @@ impl Game<'_> {
                         if self.frames == 0 {
                             // The launcher times Play to this line (launcher/src/perf.rs).
                             log::info!(
-                                "Horizon: first frame after {} ms",
+                                "Blossom: first frame after {} ms",
                                 self.started.elapsed().as_millis()
                             );
                         }
@@ -12690,7 +12690,7 @@ pub(crate) fn run_with(
         // launcher: a window says where to get it. Scripts and servers get
         // the error.
         if !options.offscreen && !synchronous_startup(&options) {
-            log::error!("Horizon: {error}");
+            log::error!("Blossom: {error}");
             let settings = Settings::load(&Game::options_path());
             return no_resources::show(&vanilla_root, &settings);
         }
@@ -12791,7 +12791,7 @@ pub(crate) fn run_with(
     // Only the caches: before the start's own marks in options.txt, so the player's first
     // launch still is one.
     if options.prepare_caches {
-        let cache_dir = std::env::current_dir()?.join(".horizon-cache");
+        let cache_dir = std::env::current_dir()?.join(".blossom-cache");
         horizon_client::lan::recipe_snapshot::set_cache_dir(cache_dir.clone());
         Behaviours::set_cache_dir(cache_dir);
         let settings = Settings::load(&Game::options_path());
@@ -12831,7 +12831,7 @@ pub(crate) fn run_with(
     activity::client_started(&options);
     // Snapshots of derived tables live in the game folder, never beside the
     // shared resources.
-    let cache_dir = std::env::current_dir()?.join(".horizon-cache");
+    let cache_dir = std::env::current_dir()?.join(".blossom-cache");
     horizon_client::lan::recipe_snapshot::set_cache_dir(cache_dir.clone());
     horizon_client::hud::decode_cache::set_cache_dir(&cache_dir);
     Behaviours::set_cache_dir(cache_dir);
@@ -12846,7 +12846,7 @@ pub(crate) fn run_with(
         &options.mods,
     )
     .or_else(|e| {
-        log::warn!("Horizon: resource packs not applied: {e}");
+        log::warn!("Blossom: resource packs not applied: {e}");
         pack_error = Some(e.to_string());
         mods::content_root(&vanilla_root, &options.mods)
     })?;
@@ -13499,7 +13499,7 @@ where
     for attempt in 0..total {
         if attempt > 0 {
             log::warn!(
-                "Horizon: retrying {} after graphics device loss (attempt {}/{})",
+                "Blossom: retrying {} after graphics device loss (attempt {}/{})",
                 primary.name(),
                 attempt + 1,
                 total
@@ -13529,7 +13529,7 @@ where
     }
     if fallback != primary {
         log::warn!(
-            "Horizon: {} did not recover; falling back to {}",
+            "Blossom: {} did not recover; falling back to {}",
             primary.name(),
             fallback.name()
         );

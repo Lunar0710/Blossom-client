@@ -129,8 +129,8 @@ def execute(name, cases, args, facts, origin_of=None):
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     java_root = lab.ROOT / 'mods/horizon/src/test/java'
     run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-sourcepath', str(java_root), '-nowarn',
-                    '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/horizonlab/parity/VanillaBlockUpdateOracle.java')])
-    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaBlockUpdateOracle',
+                    '-cp', dependencies, '-d', str(classes), str(java_root / 'dev/blossomlab/parity/VanillaBlockUpdateOracle.java')])
+    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaBlockUpdateOracle',
                     str(resources), str(work / 'cases.jsonl'), str(work / 'native.txt')])
     run(['cargo', 'run', '-q', '--profile', 'fast', '-p', 'horizon-world', '--example', 'world_probe', '--',
                     'block_update_fixture', str(resources), str(work / 'cases.jsonl'), str(work / 'rust.txt')], cwd=lab.ROOT, env={**os.environ, 'CARGO_BUILD_JOBS': '3'})

@@ -406,7 +406,7 @@ commits) since the commit the published Nightly was built on:
 
 - A pull request counts when it changed what players run: `crates/` (not `examples/`, `tests/`, `benches/`),
   `xtask/`, `packaging/`, `Cargo.toml`, `Cargo.lock`, `research-lock.json`, or an exporter `horizon-prepare`
-  compiles (the `mods/horizon/src/test/java/dev/horizonlab/parity/*.java` files its sources name). Markdown never
+  compiles (the `mods/horizon/src/test/java/dev/blossomlab/parity/*.java` files its sources name). Markdown never
   counts.
 - It goes in batches, so players get a few Nightlies a day rather than one per merge: once 5 pull requests count
   and the newest of them merged at least 5 minutes ago (a wave of merges becomes one Nightly), or once the oldest has

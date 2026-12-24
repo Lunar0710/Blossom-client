@@ -72,7 +72,7 @@ def main():
     biomes=biome_resources(jars['server'])
     if not biomes or biomes!=biome_resources(jars['client']):raise ValueError('client/server biome resources differ')
     (build/'biomes.json').write_text(json.dumps(biomes,separators=(',',':')),encoding='utf-8')
-    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBiomeTemperatureOracle.java"
+    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/blossomlab/parity/VanillaBiomeTemperatureOracle.java"
     sources=[oracle,Path(__file__),lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",lab.ROOT/"crates/horizon-core/Cargo.toml",lab.ROOT/"crates/horizon-world/Cargo.toml",
              *sorted((lab.ROOT/"crates/horizon-core/src").rglob("*.rs")),*sorted((lab.ROOT/"crates/horizon-world/src").rglob("*.rs")),lab.ROOT/"crates/horizon-world/examples/probe/biome_temperature_fixture.rs"]
     tested_sources=base.source_hashes(sources)
@@ -89,7 +89,7 @@ def main():
     references=[]
     for side,jar in jars.items():
         reference=build/f"{side}.txt"
-        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaBiomeTemperatureOracle",side,build],side)
+        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaBiomeTemperatureOracle",side,build],side)
         matched=base.compare(reference,build/"rust.txt")
         references.append({"side":side,"jar_sha256":lab.digest(jar,"sha256"),"output_sha256":lab.digest(reference,"sha256"),"matched_output_lines":matched})
         print(f"{side}: {matched:,} biome-temperature output lines match Rust",flush=True)

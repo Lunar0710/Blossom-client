@@ -180,7 +180,7 @@ def main():
     classes, dependencies, _ = oracle_harness.compile_oracle(out, 'VanillaEntitySoundPacketOracle',
         jars, libraries, lock['minecraft']['java_major'])
     decoder = ['java', '-Xmx1g', '-cp', str(classes)+os.pathsep+dependencies,
-               'dev.horizonlab.parity.VanillaEntitySoundPacketOracle']
+               'dev.blossomlab.parity.VanillaEntitySoundPacketOracle']
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     reference = args.reference_dir.resolve() if args.reference_dir else out
     if not args.reference_dir:

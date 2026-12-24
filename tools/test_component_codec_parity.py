@@ -49,7 +49,7 @@ def main():
     inputs.write_text(''.join(label + '\t'
                               + f'{{id:"minecraft:stone",count:1,components:{patch}}}\n'
                               for label, patch in cases()), encoding='utf-8')
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaComponentCodecOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaComponentCodecOracle.java'
     sources = [Path(__file__), source, source.parent / 'ParityData.java', inputs, lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-items/src/item_data.rs', lab.ROOT / 'crates/horizon-items/src/item_nbt.rs',
                lab.ROOT / 'crates/horizon-items/examples/component_codec_probe.rs']
@@ -79,7 +79,7 @@ def main():
         expected.unlink(missing_ok=True)
         observed.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaComponentCodecOracle',
+             str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaComponentCodecOracle',
              inputs, expected], 'java', cwd=scratch, env=env)
         compiled = run(['cargo', 'build', '--locked', '-p', 'horizon-items', '--example',
                         'component_codec_probe', '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)

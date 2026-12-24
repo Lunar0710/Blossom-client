@@ -317,7 +317,7 @@ def main():
         return {"minecraft:"+name[len(prefix):-5]:text for name,text in resources.items()}
     bundle = build/"registries.json"
     named_settings = named(settings,"noise_settings")
-    source = lab.ROOT/"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaWorldgenOracle.java"
+    source = lab.ROOT/"mods/horizon/src/test/java/dev/blossomlab/parity/VanillaWorldgenOracle.java"
     exporter = source.with_name("VanillaBiomeExport.java")
     tag_exporter = source.with_name("VanillaTagExport.java")
     sources = [source,exporter,tag_exporter,Path(__file__),lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/lab.py",
@@ -332,7 +332,7 @@ def main():
     preset_tables = None
     for side,jar in jars.items():
         exported = build/f"biome-presets-{side}.json"
-        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaBiomeExport",str(exported)])
+        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaBiomeExport",str(exported)])
         tables = json.loads(exported.read_text(encoding="utf-8"))
         if not tables: raise ValueError("built-in biome parameter tables are empty")
         if preset_tables is not None and tables != preset_tables: raise ValueError("client/server built-in biome parameter tables differ")
@@ -342,7 +342,7 @@ def main():
     tag_export_files = {}
     for side,jar in jars.items():
         exported = build/f"blocks-{side}.json"
-        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaTagExport",str(exported)])
+        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaTagExport",str(exported)])
         elements = json.loads(exported.read_text(encoding="utf-8"))
         if not elements: raise ValueError("block identifiers are empty")
         if block_elements is not None and elements != block_elements: raise ValueError("client/server block identifiers differ")
@@ -384,7 +384,7 @@ def main():
     references = []
     for side,jar in jars.items():
         reference = build/f"vanilla-{side}.txt"
-        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaWorldgenOracle",str(inputs),str(reference)])
+        base.run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaWorldgenOracle",str(inputs),str(reference)])
         matched = base.compare(reference,candidate)
         references.append({"side":side,"jar_sha256":lab.digest(jar,"sha256"),"output_sha256":lab.digest(reference,"sha256"),"matched_output_lines":matched,"biome_export_sha256":lab.digest(preset_files[side],"sha256"),"block_export_sha256":lab.digest(tag_export_files[side],"sha256")})
         print(f"{side}: {matched:,} world-generation codec output lines match Rust",flush=True)

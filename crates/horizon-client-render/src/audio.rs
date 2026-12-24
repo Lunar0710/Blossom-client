@@ -258,7 +258,7 @@ impl Mixer {
         };
         if lost > self.lost {
             if lost == Some(Lost::Stream) {
-                log::warn!("Horizon: the audio stream stopped; opening it again");
+                log::warn!("Blossom: the audio stream stopped; opening it again");
             }
             self.lost = lost;
         }
@@ -2296,7 +2296,7 @@ pub fn play_once(
 ) {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
     if let Some(why) = output_disabled(|k| std::env::var_os(k)) {
-        log::info!("Horizon: boot sound skipped, {why}");
+        log::info!("Blossom: boot sound skipped, {why}");
         return;
     }
     std::thread::spawn(move || {
@@ -2304,7 +2304,7 @@ pub fn play_once(
         let Some((samples, rate, channels)) =
             decode(&source, path, DecodeLimits::STATIC, None, || false)
         else {
-            log::info!("Horizon: boot sound skipped, {path} is not prepared yet");
+            log::info!("Blossom: boot sound skipped, {path} is not prepared yet");
             return;
         };
         let host = cpal::default_host();
@@ -2356,7 +2356,7 @@ pub fn play_once(
                         *out = T::from_sample(*s);
                     }
                 },
-                |e| log::warn!("Horizon: boot sound stream error: {e}"),
+                |e| log::warn!("Blossom: boot sound stream error: {e}"),
                 None,
             )
         }
@@ -2372,7 +2372,7 @@ pub fn play_once(
             F::U32 => open::<u32>(&device, &stream_config, fill),
             F::U8 => open::<u8>(&device, &stream_config, fill),
             other => {
-                log::info!("Horizon: boot sound skipped, sample format {other}");
+                log::info!("Blossom: boot sound skipped, sample format {other}");
                 return;
             }
         };
@@ -2466,7 +2466,7 @@ fn open_device(device: &cpal::Device, mixer: Arc<Mutex<Mixer>>) -> Result<Opened
     let short = audio_stream_config(&config, steps);
     if steps > 0 {
         log::info!(
-            "Horizon: audio buffer {:?} (the stream stopped on underruns)",
+            "Blossom: audio buffer {:?} (the stream stopped on underruns)",
             short.buffer_size
         );
     }
@@ -2474,7 +2474,7 @@ fn open_device(device: &cpal::Device, mixer: Arc<Mutex<Mixer>>) -> Result<Opened
         Ok(stream) => stream,
         // A device that refuses the short fixed buffer still plays with cpal's default one.
         Err(e) if short != config.config() => {
-            log::info!("Horizon: audio output refused a short buffer ({e}); using the default");
+            log::info!("Blossom: audio output refused a short buffer ({e}); using the default");
             build(&config.config())?
         }
         Err(e) => return Err(e),
@@ -2509,7 +2509,7 @@ fn try_open_device(
         Ok(stream) => {
             let output = &stream.output;
             log::info!(
-                "Horizon: audio output {name} ({} Hz, {} channels, {})",
+                "Blossom: audio output {name} ({} Hz, {} channels, {})",
                 output.sample_rate,
                 output.channels,
                 output.sample_format
@@ -2654,7 +2654,7 @@ fn build_stream<T: cpal::SizedSample + cpal::FromSample<f32>>(
             }
         },
         move |e| {
-            log::warn!("Horizon: audio stream error: {e}");
+            log::warn!("Blossom: audio stream error: {e}");
             if let Ok(mut m) = on_error.lock() {
                 let gone = matches!(e, cpal::StreamError::DeviceNotAvailable);
                 if m.stream_token
@@ -2749,7 +2749,7 @@ impl Audio {
         if output && registry.is_empty() {
             // The game then plays nothing on a working output (#1035, #1076).
             log::warn!(
-                "Horizon: no sounds in the active resources; prepare the game again in the \
+                "Blossom: no sounds in the active resources; prepare the game again in the \
                  launcher (or run horizon-prepare sounds)"
             );
         }
@@ -2767,7 +2767,7 @@ impl Audio {
             Ok(v) => (Some(v), true),
             Err(e) => {
                 if output {
-                    log::warn!("Horizon: no sound: {e}");
+                    log::warn!("Blossom: no sound: {e}");
                 }
                 (None, false)
             }
@@ -2907,7 +2907,7 @@ impl Audio {
                         Ok(stream) => {
                             let output = &stream.output;
                             log::info!(
-                                "Horizon: audio output {name} ({} Hz, {} channels, {})",
+                                "Blossom: audio output {name} ({} Hz, {} channels, {})",
                                 output.sample_rate,
                                 output.channels,
                                 output.sample_format
@@ -2916,7 +2916,7 @@ impl Audio {
                         }
                         Err(e) => {
                             log::warn!(
-                                "Horizon: could not open audio device '{target}': {e}; falling back to default"
+                                "Blossom: could not open audio device '{target}': {e}; falling back to default"
                             );
                         }
                     }
@@ -3134,7 +3134,7 @@ impl Audio {
     /// Records that the current output device was lost and refreshes the seen device lists.
     #[cfg(feature = "audio")]
     fn note_lost_device(&mut self) {
-        log::info!("Horizon: audio device was lost");
+        log::info!("Blossom: audio device was lost");
         self.device_probe = None;
         self.default_seen = default_output_name();
         self.cards_seen = card_fingerprint();
@@ -3196,7 +3196,7 @@ impl Audio {
             });
         match started {
             Ok(_) => self.device_probe = Some(pending),
-            Err(e) => log::warn!("Horizon: could not look at the audio devices: {e}"),
+            Err(e) => log::warn!("Blossom: could not look at the audio devices: {e}"),
         }
         false
     }
@@ -3225,13 +3225,13 @@ impl Audio {
         if wanted.is_empty() {
             let changed = default.as_deref().is_some_and(|d| d != current);
             if changed {
-                log::info!("Horizon: system default audio device has changed");
+                log::info!("Blossom: system default audio device has changed");
             }
             return changed;
         }
         let changed = current != wanted && available;
         if changed {
-            log::info!("Horizon: preferred audio device has become available");
+            log::info!("Blossom: preferred audio device has become available");
         }
         changed
     }
@@ -3255,7 +3255,7 @@ impl Audio {
         match self.set_device(&device) {
             Ok(()) => {
                 if retrying {
-                    log::info!("Horizon: the audio output is back");
+                    log::info!("Blossom: the audio output is back");
                 }
                 self.reopen = Reopen::default();
                 self.mod_streams
@@ -3265,7 +3265,7 @@ impl Audio {
                 true
             }
             Err(e) if self.reopen.failed(retrying) => {
-                log::warn!("Horizon: could not reopen the audio output ({e}); trying again soon");
+                log::warn!("Blossom: could not reopen the audio output ({e}); trying again soon");
                 self.mod_streams
                     .lock()
                     .unwrap_or_else(|e| e.into_inner())
@@ -3275,7 +3275,7 @@ impl Audio {
                 false
             }
             Err(e) => {
-                log::warn!("Horizon: could not reopen the audio output ({e}); it stays off");
+                log::warn!("Blossom: could not reopen the audio output ({e}); it stays off");
                 self.mod_streams
                     .lock()
                     .unwrap_or_else(|e| e.into_inner())

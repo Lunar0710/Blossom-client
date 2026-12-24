@@ -48,7 +48,7 @@ START_CENSUS = [
     ('origin', (-8, -8, 8, 8)),
 ]
 RESOURCES = lab.RESOURCES
-ORACLE = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaChunkGenerationOracle.java'
+ORACLE = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaChunkGenerationOracle.java'
 
 
 def build_dir():
@@ -70,7 +70,7 @@ class Oracle:
 
     def run(self, out, args):
         result = subprocess.run(['java', '-Xmx8G', '-cp', str(self.classes) + os.pathsep + self.dependencies,
-                                 'dev.horizonlab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
+                                 'dev.blossomlab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
                                 capture_output=True, text=True, env=dict(os.environ))
         if result.returncode:
             output = (result.stdout + result.stderr).splitlines()

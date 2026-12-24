@@ -123,7 +123,7 @@ pub(super) fn log_configured(config: &wgpu::SurfaceConfiguration, start: Option<
     );
     match start {
         Some(lead) => startup_step(format_args!("{lead}{line}")),
-        None => log::info!("Horizon renderer: {line}"),
+        None => log::info!("Blossom renderer: {line}"),
     }
 }
 /// What `pick_adapter` knows of one of a backend's adapters.
@@ -266,7 +266,7 @@ pub(super) async fn open_adapter(
         limits.max_texture_array_layers,
     ));
     let desc = wgpu::DeviceDescriptor {
-        label: Some("Horizon device"),
+        label: Some("Blossom device"),
         required_features: features,
         required_limits: limits,
         memory_hints: MEMORY_HINTS,
@@ -301,7 +301,7 @@ pub(super) async fn open_adapter(
         if reason == wgpu::DeviceLostReason::Destroyed {
             return;
         }
-        log::warn!("Horizon renderer: the graphics device was lost ({reason:?}: {message})");
+        log::warn!("Blossom renderer: the graphics device was lost ({reason:?}: {message})");
         lost.store(true, std::sync::atomic::Ordering::Relaxed);
     });
     let configured = match (surface, caps) {
@@ -333,11 +333,11 @@ pub(super) async fn open_adapter(
 pub(super) fn log_sprite_split(info: &wgpu::AdapterInfo, split: u32, layers: u32) {
     if info.backend == wgpu::Backend::Metal && split > 512 {
         log::warn!(
-            "Horizon: {split}-layer Metal sprite arrays for {layers} on {}",
+            "Blossom: {split}-layer Metal sprite arrays for {layers} on {}",
             info.name
         );
     } else if split < super::sprite_split() {
-        log::info!("Horizon: {split} block textures per array (the GPU's limit)");
+        log::info!("Blossom: {split} block textures per array (the GPU's limit)");
     }
 }
 #[cfg(test)]

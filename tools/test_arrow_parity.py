@@ -280,7 +280,7 @@ def main():
     report.unlink(missing_ok=True)
     resources = lab.LOCAL / 'horizon-client' / lock['minecraft']['version']
     resource_hash = client.resource_fingerprint(resources)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaArrowOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaArrowOracle.java'
     helpers = [oracle.with_name(name + '.java') for name in ['VanillaSceneCollisionOracle', 'VanillaRegistryCollisionScanOracle',
         'VanillaHeightmapOracle', 'VanillaCollisionOracle', 'VanillaBlockStateCodecOracle', 'VanillaSuffocationOracle',
         'VanillaFaceSupportOracle', 'VanillaEntityAttributeOracle', 'VanillaBlockLandingOracle', 'VanillaMovementRegistryOracle', 'VanillaDamageSourceOracle']]
@@ -309,7 +309,7 @@ def main():
     references = []
     for side, jar in jars.items():
         run(['java', '-Xmx768M', '-cp', os.pathsep.join([str(classes), str(jar), dependencies]),
-             'dev.horizonlab.parity.VanillaArrowOracle', side, build, resources], side)
+             'dev.blossomlab.parity.VanillaArrowOracle', side, build, resources], side)
         run([binary, 'arrow_probe',resources, build, side], 'rust-' + side)
         matched = base.compare(build / (side + '.txt'), build / ('rust-' + side + '.txt'))
         if matched != expected:

@@ -244,9 +244,9 @@ impl Assets {
             data_version: i64,
         }
         let manifest: Manifest =
-            horizon_world::json_file::read(&root.join("horizon-resources.json"))?;
+            horizon_world::json_file::read(&root.join("blossom-resources.json"))?;
         if manifest.data_version != i64::from(DATA_VERSION) {
-            return Err(invalid("resources do not match Horizon's pinned data version").into());
+            return Err(invalid("resources do not match Blossom's pinned data version").into());
         }
         let (registry, flags) = horizon_world::level::data::load_registry_with_flags(root)?;
         // Parse the bundle straight into its string map instead of a `Value`
@@ -722,7 +722,7 @@ mod tests {
     #[test]
     fn always_edible_and_consume_effects_loaded() {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client/26.4.1");
+            .join("../../.local/blossom/26.4.1");
         if !root.join("items.json").exists() {
             return;
         }

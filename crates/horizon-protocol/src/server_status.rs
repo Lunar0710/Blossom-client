@@ -267,7 +267,7 @@ mod tests {
             let mut got = vec![0; expected.len()];
             socket.read_exact(&mut got).unwrap();
             assert_eq!(got, expected);
-            let json = r#"{"version":{"name":"26.3","protocol":777},"players":{"max":100,"online":12,"sample":[]},"description":{"text":"Horizon"}}"#;
+            let json = r#"{"version":{"name":"26.3","protocol":777},"players":{"max":100,"online":12,"sample":[]},"description":{"text":"Blossom"}}"#;
             socket.write_all(&answer(json)).unwrap();
         });
         let players = players(&format!("127.0.0.1:{port}"), Duration::from_secs(2)).unwrap();

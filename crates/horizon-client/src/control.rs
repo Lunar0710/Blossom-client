@@ -185,7 +185,7 @@ pub fn default_path() -> PathBuf {
         return path.into();
     }
     if !cfg!(unix) {
-        return std::env::temp_dir().join("horizon-control.json");
+        return std::env::temp_dir().join("blossom-control.json");
     }
     let dir = std::env::var_os("XDG_RUNTIME_DIR")
         .map(PathBuf::from)

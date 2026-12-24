@@ -81,12 +81,12 @@ fn the_list_has_the_built_in_entries_and_follows_the_search_and_the_sort() {
     let atlas = atlas();
     let m = Measure(&atlas.font);
     let mut screen = ModsScreen::new(427, 240, false, &mods(&[installed("zoom", "Zoom", None)]));
-    assert_eq!(names(&screen), ["Horizon", "Minecraft", "Zoom"]);
+    assert_eq!(names(&screen), ["Blossom", "Minecraft", "Zoom"]);
     // The sort button reverses the order.
     let (action, sound) =
         screen.click(&m, centre(screen.geo().sort).0, centre(screen.geo().sort).1);
     assert_eq!((action, sound), (Action::None, true));
-    assert_eq!(names(&screen), ["Zoom", "Minecraft", "Horizon"]);
+    assert_eq!(names(&screen), ["Zoom", "Minecraft", "Blossom"]);
     // The search keeps the names that contain it, in any case.
     let (x, y) = centre(screen.geo().search);
     screen.click(&m, x, y);
@@ -343,7 +343,7 @@ fn the_arrow_keys_walk_the_list_and_scroll_it() {
         .collect();
     let mut screen = ModsScreen::new(427, 240, false, &mods(&list));
     screen.step(1);
-    assert_eq!(screen.current().map(|e| e.name.as_str()), Some("Horizon"));
+    assert_eq!(screen.current().map(|e| e.name.as_str()), Some("Blossom"));
     for _ in 0..21 {
         screen.step(1);
     }
@@ -352,7 +352,7 @@ fn the_arrow_keys_walk_the_list_and_scroll_it() {
     screen.step(1);
     assert_eq!(screen.current().map(|e| e.name.as_str()), Some("Mod 19"));
     screen.step(-30);
-    assert_eq!(screen.current().map(|e| e.name.as_str()), Some("Horizon"));
+    assert_eq!(screen.current().map(|e| e.name.as_str()), Some("Blossom"));
     assert_eq!(screen.list.amount, 0.0);
 }
 
@@ -389,7 +389,7 @@ fn a_controller_focuses_the_rows_in_view_and_the_focus_selects_one() {
     // Six 28 px rows have their middle in the 169 px the list shows at this size.
     let rows = drawn_rows(&screen, &m, 1);
     let first_six = [
-        "Horizon",
+        "Blossom",
         "Minecraft",
         "Mod 00",
         "Mod 01",
@@ -442,7 +442,7 @@ fn a_list_that_fits_registers_its_rows_and_nothing_to_scroll() {
     let m = Measure(&atlas.font);
     let screen = ModsScreen::new(427, 240, false, &ModList::default());
     let rows = drawn_rows(&screen, &m, 1);
-    assert_eq!(row_names(&rows), ["Horizon", "Minecraft"]);
+    assert_eq!(row_names(&rows), ["Blossom", "Minecraft"]);
     assert!(crate::widgets::last_scroll_areas().is_empty());
 }
 

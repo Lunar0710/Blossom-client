@@ -104,7 +104,7 @@ class AreaTests(unittest.TestCase):
 
     def test_no_area(self):
         for path in ("tools/parity.py", "crates/horizon-client/src/game.rs", "Cargo.lock", "docs/README.md",
-                     "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMobOracle.java",
+                     "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMobOracle.java",
                      "crates/horizon-client/examples/mob_ai_probe.rs"):
             self.assertIsNone(pl.area_of(path), path)
 

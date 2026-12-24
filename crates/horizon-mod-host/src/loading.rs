@@ -108,7 +108,7 @@ pub fn main_with(
     install_native_profile_spans();
     // Platform instrumentation must precede registration and the first mod guard.
     if let Err(error) = mod_api::__private::initialize() {
-        eprintln!("Horizon: refusing startup because mod instrumentation is unavailable: {error}");
+        eprintln!("Blossom: refusing startup because mod instrumentation is unavailable: {error}");
         std::process::exit(1);
     }
     if let Err(error) = horizon_engine_slots::install_platform(horizon_engine_slots::Platform {
@@ -125,7 +125,7 @@ pub fn main_with(
         profiler_trace_take: mod_api::__private::profiler::trace_take,
         profiler_set_turn: mod_api::__private::profiler::set_turn,
     }) {
-        eprintln!("Horizon: {error}");
+        eprintln!("Blossom: {error}");
         std::process::exit(1);
     }
     let exe = std::env::current_exe();
@@ -138,7 +138,7 @@ pub fn main_with(
     let mut native = match native {
         Ok(native) => native,
         Err(error) => {
-            eprintln!("Horizon: {error}");
+            eprintln!("Blossom: {error}");
             std::process::exit(1);
         }
     };
@@ -154,7 +154,7 @@ pub fn main_with(
             }
             Err(error) => {
                 eprintln!(
-                    "Horizon: built-in mod {} manifest invalid: {error}",
+                    "Blossom: built-in mod {} manifest invalid: {error}",
                     builtin.built.id
                 );
                 std::process::exit(1);
@@ -182,7 +182,7 @@ pub fn main_with(
                 &builtin_manifests,
                 &builtins,
             ) {
-                eprintln!("Horizon: cannot migrate built-in mod preferences: {error}");
+                eprintln!("Blossom: cannot migrate built-in mod preferences: {error}");
                 std::process::exit(1);
             }
             let (mut wasm, packages) =
@@ -258,12 +258,12 @@ pub fn main_with(
                 Ok(resolution)
             })
             .unwrap_or_else(|error| {
-                eprintln!("Horizon: mod load refused: {error}");
+                eprintln!("Blossom: mod load refused: {error}");
                 horizon_client::logging::flush();
                 std::process::exit(1);
             });
             for warning in &order.warnings {
-                log::warn!("Horizon: {warning}");
+                log::warn!("Blossom: {warning}");
             }
             // What every level.dat this game saves records (`fml.LoadingModList`), and the
             // built-in client mods it leaves out, which stay loaded for the missing-mod check.
@@ -334,7 +334,7 @@ pub fn main_with(
                     horizon_mod_wasm::Refusal::CompileUnavailable { member, budget, why } => {
                         Text::translate_with_fallback(
                             "horizon.wasm.compile_unavailable",
-                            "%s: cannot enforce the %s second compilation budget: %s. Restore a private writable .horizon-cache/wasm directory and a working compiler executable.",
+                            "%s: cannot enforce the %s second compilation budget: %s. Restore a private writable .blossom-cache/wasm directory and a working compiler executable.",
                             &[Text::literal(member), Text::literal(budget.limit.as_secs_f64().to_string()), Text::literal(why)],
                         ).plain()
                     }
@@ -399,7 +399,7 @@ mod tests {
     fn unrecorded_code_mod_ids_skips_builtin_client_mods_only() {
         let parse = |text: &str| horizon_mod_package::Manifest::parse(text).unwrap();
         let inventory = parse(
-            "id = 'horizon_inventory'\nname = 'Horizon Inventory'\nversion = '0.1.0'\napi = '0.2'\nside = 'client'\ncapabilities = ['registries']\nbuiltin = true\ndefault_enabled = false\n",
+            "id = 'horizon_inventory'\nname = 'Blossom Inventory'\nversion = '0.1.0'\napi = '0.2'\nside = 'client'\ncapabilities = ['registries']\nbuiltin = true\ndefault_enabled = false\n",
         );
         let user = parse(
             "id = 'user_mod'\nname = 'User Mod'\nversion = '1.2.0'\napi = '0.2'\ncapabilities = ['registries']\n",
@@ -417,7 +417,7 @@ mod tests {
     #[test]
     fn carry_legacy_builtin_opt_ins_respects_fresh_install_explicit_disable_and_persists_once() {
         let manifest = horizon_mod_package::Manifest::parse(
-            "id = 'horizon_inventory'\nname = 'Horizon Inventory'\nversion = '0.1.0'\napi = '0.2'\nside = 'client'\ncapabilities = ['registries']\nbuiltin = true\ndefault_enabled = false\nlegacy_enabled_from = [{ file = 'horizon-extras.txt', key = 'mouseTweaks' }, { file = 'horizon-extras.txt', key = 'sort' }]\n",
+            "id = 'horizon_inventory'\nname = 'Blossom Inventory'\nversion = '0.1.0'\napi = '0.2'\nside = 'client'\ncapabilities = ['registries']\nbuiltin = true\ndefault_enabled = false\nlegacy_enabled_from = [{ file = 'blossom-extras.txt', key = 'mouseTweaks' }, { file = 'blossom-extras.txt', key = 'sort' }]\n",
         )
         .unwrap();
         let manifests = [&manifest];
@@ -438,14 +438,14 @@ mod tests {
         let player = legacy.join("player");
         std::fs::create_dir_all(&player).unwrap();
         std::fs::write(
-            player.join("horizon-extras.txt"),
+            player.join("blossom-extras.txt"),
             "sort:true\nsort:false\nsort:invalid\n",
         )
         .unwrap();
         super::carry_legacy_builtin_opt_ins(&legacy, &player, &manifests, &[]).unwrap();
         assert!(!legacy.join(horizon_mod_package::mod_list::FILE).exists());
         std::fs::write(
-            player.join("horizon-extras.txt"),
+            player.join("blossom-extras.txt"),
             "mouseTweaks:true\nsort:false\n",
         )
         .unwrap();

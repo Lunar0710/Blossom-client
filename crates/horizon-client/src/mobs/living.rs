@@ -2971,7 +2971,7 @@ mod tests {
     #[test]
     fn a_negative_age_is_a_baby_only_where_can_be_a_baby_allows_it() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -3101,7 +3101,7 @@ mod tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let Some(resources) = TestResources::load(&root) else {
             return;
@@ -3209,7 +3209,7 @@ mod tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let Some(resources) = TestResources::load(&root) else {
             return;
@@ -3291,7 +3291,7 @@ mod tests {
     #[test]
     fn a_falling_mob_lands_on_a_shulker_or_a_held_happy_ghast() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let Some(resources) = TestResources::load(&root) else {
             return;

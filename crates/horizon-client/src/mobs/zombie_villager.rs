@@ -396,7 +396,7 @@ mod tests {
     #[test]
     fn a_no_ai_zombie_villager_still_cures() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists()
             || !root.join("movement-properties.nbt").exists()

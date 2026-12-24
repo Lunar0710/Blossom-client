@@ -11,7 +11,7 @@ impl Fixture {
         let _ = fs::remove_dir_all(&root);
         let base = root.join("base");
         small_base(&base);
-        fs::write(base.join("horizon-resources.json"), "{}").unwrap();
+        fs::write(base.join("blossom-resources.json"), "{}").unwrap();
         fs::write(
             base.join("facts.json"),
             r#"{"states":[["minecraft:stone"]],"defaults":{"minecraft:stone":0}}"#,

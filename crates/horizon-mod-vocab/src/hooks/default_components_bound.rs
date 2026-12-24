@@ -41,7 +41,7 @@ player is ticked with them. The read helpers (`item_default_component`,
 itself is not replayed by reloads: a reader that must follow a reload rebuilds
 here, which is why the notice also fires again after `/reload`.
 
-Unlike NeoForge's client, Horizon's client does not rebind component defaults
+Unlike NeoForge's client, Blossom's client does not rebind component defaults
 on a tag packet: its defaults come from its own load. The client-side notice
 therefore marks the applied tags' arrival rather than a rebinding; how often
 it should fire, and its exact order against the client's component binding,

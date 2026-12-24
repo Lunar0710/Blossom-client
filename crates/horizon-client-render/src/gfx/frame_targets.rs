@@ -129,7 +129,7 @@ pub(crate) fn made<T>(device: &wgpu::Device, kind: Kind, make: impl FnOnce() -> 
     let bit = 1 << kind as u32;
     if WARNED.fetch_or(bit, Ordering::Relaxed) & bit == 0 {
         log::warn!(
-            "Horizon renderer: video memory is full; {} ({error})",
+            "Blossom renderer: video memory is full; {} ({error})",
             kind.consequence()
         );
     }
@@ -172,7 +172,7 @@ pub(super) fn frame_lost(memory: Option<wgpu::Error>, validation: Option<wgpu::E
 /// commands were finished), warned of once.
 pub(super) fn warn_frame_lost(error: &wgpu::Error) {
     if !FRAME_WARNED.swap(true, Ordering::Relaxed) {
-        log::warn!("Horizon renderer: video memory is full; a frame is skipped ({error})");
+        log::warn!("Blossom renderer: video memory is full; a frame is skipped ({error})");
     }
 }
 
@@ -247,7 +247,7 @@ impl super::Renderer {
         let mut encoder = encoder.unwrap_or_else(|| {
             self.device
                 .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                    label: Some("Horizon frame given up"),
+                    label: Some("Blossom frame given up"),
                 })
         });
         if let Some(surface) = &frame.surface {

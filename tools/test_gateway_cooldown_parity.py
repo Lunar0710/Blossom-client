@@ -31,7 +31,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaGatewayCooldownOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaGatewayCooldownOracle.java'
     reference = build / 'reference.json'
     dependency_path = os.pathsep.join(map(str, [jars['server'], *libraries]))
     def run(command, name, env=None):
@@ -41,7 +41,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none',
          '-cp', dependency_path, '-d', classes, source], 'compile-java')
     run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependency_path,
-         'dev.horizonlab.parity.VanillaGatewayCooldownOracle', reference], 'java')
+         'dev.blossomlab.parity.VanillaGatewayCooldownOracle', reference], 'java')
     observed = json.loads(reference.read_text())
     if len(observed['contact']) != 5 or any(len(row) != 4 for row in observed['contact']):
         raise SystemExit('actual vanilla reference shape failed')

@@ -290,7 +290,7 @@ mod tests {
     /// The screen in English, every key it asks for there.
     fn screen(get: Option<GetTheGame>) -> NoResources {
         let (screen, missed) = lang::scoped(lang::Language::load(&[], "en_us"), || {
-            NoResources::new(std::path::Path::new(".local/horizon-client/26.3"), get)
+            NoResources::new(std::path::Path::new(".local/blossom/26.3"), get)
         });
         assert_eq!(missed, Vec::<String>::new());
         screen
@@ -318,7 +318,7 @@ mod tests {
     #[test]
     fn a_hook_gives_the_text_and_the_page() {
         let screen = screen(Some(GET));
-        assert_eq!(screen.title, "Start Horizon from the launcher");
+        assert_eq!(screen.title, "Start Blossom from the launcher");
         assert_eq!(
             screen.paragraphs[2],
             "Download the launcher at example.org/get, then press Play there."

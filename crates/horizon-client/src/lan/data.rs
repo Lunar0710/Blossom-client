@@ -98,7 +98,7 @@ pub fn client_biomes(
         return None;
     }
     log::info!(
-        "Horizon: the server has {} biomes the game lacks or changes",
+        "Blossom: the server has {} biomes the game lacks or changes",
         files.len()
     );
     Some(known.with_packs(files.iter().map(|(n, v)| (*n, v))))
@@ -2065,7 +2065,7 @@ mod tests {
     fn datapack_damage_registry_reload_keeps_wire_ids_and_reloads_tags_before_future_join() {
         use horizon_world::loot::PackOverlay;
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let files = vec![
             ("damage_type/demo:heat".into(), vec![br#"{"message_id":"heat","scaling":"never","exhaustion":0.1,"effects":"burning"}"#.to_vec()]),

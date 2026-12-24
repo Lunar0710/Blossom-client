@@ -117,7 +117,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPistonPushOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaPistonPushOracle.java'
     helpers = [oracle.with_name(name + '.java')
                for name in ['VanillaCollisionOracle', 'VanillaBlockStateCodecOracle', 'VanillaFaceSupportOracle']]
     sources = [oracle, *helpers, Path(__file__), lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
@@ -142,7 +142,7 @@ def main():
 
     def java(side, mode, path):
         run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jars[side]), dependency_path]),
-             'dev.horizonlab.parity.VanillaPistonPushOracle', mode, path], side + '-' + mode)
+             'dev.blossomlab.parity.VanillaPistonPushOracle', mode, path], side + '-' + mode)
 
     fixtures = list(corpus())
     inputs = build / 'inputs.txt'

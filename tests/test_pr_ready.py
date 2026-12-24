@@ -669,7 +669,7 @@ class PrReadyTests(unittest.TestCase):
 
     def test_scope_warns_on_size_and_mixed_areas(self):
         self.assertEqual(pr_ready.scope_warnings({"crates/horizon-client/src/game.rs", "tools/test_food_parity.py",
-                                                  "mods/horizon/src/test/java/dev/horizonlab/parity/X.java",
+                                                  "mods/horizon/src/test/java/dev/blossomlab/parity/X.java",
                                                   "docs/native-client.md"}, 120), [])
         self.assertEqual(pr_ready.scope_warnings({"crates/horizon-theme/src/lib.rs", "launcher/src/theme.rs"}, 10), [])
         warnings = pr_ready.scope_warnings({"crates/horizon-client/src/game.rs", "launcher/src/main.rs",
@@ -827,7 +827,7 @@ class PrReadyTests(unittest.TestCase):
         self.assertFalse(pr_ready.runs_parity(code))
         for path in ("tools/test_food_parity.py", "tools/parity.py", "tools/lab.py", "tools/parity_hosts.json",
                      "tools/parity_differences.py", "tools/differences/known-failing-crafter.json",
-                     "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFoodOracle.java",
+                     "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFoodOracle.java",
                      "crates/horizon-world/examples/food_probe.rs", "crates/horizon-client/src/game/sculk_fixture.rs",
                      ".github/workflows/parity-main.yml"):
             with self.subTest(path=path):

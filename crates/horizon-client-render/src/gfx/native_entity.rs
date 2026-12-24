@@ -243,7 +243,7 @@ override horizon_entity_overlay: bool = false;
 struct horizon_entity_out {
     @builtin(position) clip: vec4<f32>,
     @location(0) uv: vec2<f32>,
-    // The next four are entity.wgsl's own for a quad Horizon draws itself. For a quad the
+    // The next four are entity.wgsl's own for a quad Blossom draws itself. For a quad the
     // stage lights they hold, in order: the vertex colour without vanilla's shade; that shade
     // on the front (x) and on the back (y); block (x) and sky (y) light, 16 per level, the
     // dynamic lights' in it; the position (xyz).
@@ -258,8 +258,8 @@ struct horizon_entity_out {
     @location(9) glint_uv: vec2<f32>,
     // Bit 0: back faces are dropped (entity.wgsl's `cull`). Bit 1: the vertex has full light.
     // Bit 2: drawn with blending (`OIT_ENTITY`, or a translucent item). Bits 3 to 5: what the stage lights the
-    // quad as, `EntityInput.kind` + 1, or 0 for one Horizon draws itself. Bit 6: a retained
-    // block entity's, which Horizon draws without HDR's mark. From bit 8: entity.wgsl's `tier`.
+    // quad as, `EntityInput.kind` + 1, or 0 for one Blossom draws itself. Bit 6: a retained
+    // block entity's, which Blossom draws without HDR's mark. From bit 8: entity.wgsl's `tier`.
     @location(10) @interpolate(flat) flags: u32,
     // The vertex's clip position, for `screen` where the pass isn't the world's size.
     @location(11) screen_clip: vec4<f32>,
@@ -268,7 +268,7 @@ fn horizon_entity_vertex(position: vec3<f32>, uv: vec2<f32>, layer: u32, color: 
     light: vec4<u32>, normal: vec4<f32>, glint_uv: vec2<f32>, kind: u32) -> horizon_entity_out {
     let v = horizon_vanilla_entity_vertex(position, uv, layer & 0xffffu, color, light, normal);
     // entity.wgsl's `unlit`: beacon beams, End portals and gateways aren't a texture times a
-    // tint under a light, so they stay Horizon's, whatever they are part of.
+    // tint under a light, so they stay Blossom's, whatever they are part of.
     let o = horizon_vanilla_out_overlay(v);
     let unlit = o == 2u || o == 4u || o == 6u || o == 9u || o == 10u || o == 11u || o == 12u;
     let staged = select(kind, 0u, unlit);
@@ -329,7 +329,7 @@ fn horizon_entity_vertex(position: vec3<f32>, uv: vec2<f32>, layer: u32, color: 
     out.flags |= 64u;
     return out;
 }
-// A quad Horizon draws itself, as `entity_vertex` hands it to entity.wgsl's fragment.
+// A quad Blossom draws itself, as `entity_vertex` hands it to entity.wgsl's fragment.
 fn horizon_entity_own(in: horizon_entity_out) -> horizon_vanilla_Out {
     var out: horizon_vanilla_Out;
     out.clip = in.clip;
@@ -363,7 +363,7 @@ fn horizon_entity_own(in: horizon_entity_out) -> horizon_vanilla_Out {
     let albedo = textureSample(horizon_vanilla_atlas, horizon_vanilla_atlas_sampler, in.uv);
     var tint = in.color;
     if o == 38u {
-        // The dissolve mask's discard is Horizon's (`entity_color`).
+        // The dissolve mask's discard is Blossom's (`entity_color`).
         let mask = textureSampleLevel(horizon_vanilla_atlas, horizon_vanilla_atlas_sampler,
             in.glint_uv, 0.0);
         if tint.a < mask.a { discard; }

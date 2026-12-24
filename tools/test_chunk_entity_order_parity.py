@@ -46,7 +46,7 @@ def vanilla():
         lock['minecraft']['java_major'])
     return subprocess.check_output([
         'java', '-cp', str(classes) + os.pathsep + dependencies,
-        'dev.horizonlab.parity.VanillaChunkEntityOrderOracle'], text=True)
+        'dev.blossomlab.parity.VanillaChunkEntityOrderOracle'], text=True)
 
 
 def engine():

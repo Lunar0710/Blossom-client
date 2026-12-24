@@ -9,7 +9,7 @@ pub trait Hooks {
         contract = "collect",
         out = "needs",
         target = "mod_render::render::render_needs",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn render_needs();
 }

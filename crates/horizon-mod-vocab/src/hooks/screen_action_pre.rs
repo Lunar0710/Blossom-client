@@ -19,7 +19,7 @@ pub trait Hooks {
         contract = "cancel",
         cancellable = true,
         out = "canceled",
-        neoforge = "none (Horizon semantic screen input)",
+        neoforge = "none (Blossom semantic screen input)",
         target = "horizon_client::game::native_hooks::screen_action_pre::Game<'_>::native_screen_action_pre"
     )]
     fn screen_action_pre();

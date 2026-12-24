@@ -418,12 +418,12 @@ fn main() {
         .or_else(|| std::env::var_os("HORIZON_TEST_RESOURCES").map(std::path::PathBuf::from))
         .unwrap_or_else(|| {
             let home = std::env::var_os("HOME").map(std::path::PathBuf::from);
-            let home_path = home.unwrap_or_default().join(".local/horizon-client/26.3");
+            let home_path = home.unwrap_or_default().join(".local/blossom/26.3");
             if home_path.exists() {
                 home_path
             } else {
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client/26.3")
+                    .join("../../.local/blossom/26.3")
             }
         });
     if !root.exists() {

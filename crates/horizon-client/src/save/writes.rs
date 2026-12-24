@@ -488,7 +488,7 @@ impl SaveDir {
                             .map(|s| (*s).to_owned())
                             .or_else(|| payload.downcast_ref::<String>().cloned())
                             .unwrap_or_default();
-                        log::warn!("Horizon: region write completion callback panicked: {message}");
+                        log::warn!("Blossom: region write completion callback panicked: {message}");
                     }
                 }
                 let storage_failed = backend
@@ -499,7 +499,7 @@ impl SaveDir {
                     if let Some(error) = outcome.batch {
                         let message = format!("failed to write {} files: {error}", folder.name());
                         if !storage_failed {
-                            log::warn!("Horizon: {message}");
+                            log::warn!("Blossom: {message}");
                         }
                         *outstanding.error.lock().unwrap() = Some(message);
                     }

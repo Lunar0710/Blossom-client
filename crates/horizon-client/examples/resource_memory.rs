@@ -85,7 +85,7 @@ fn main() -> Result<()> {
     );
     let game_dir = std::env::args_os().nth(2).map(PathBuf::from);
     if let Some(dir) = &game_dir {
-        let cache = dir.join(".horizon-cache");
+        let cache = dir.join(".blossom-cache");
         horizon_client::lan::recipe_snapshot::set_cache_dir(cache.clone());
         horizon_world::level::Behaviours::set_cache_dir(cache);
     }

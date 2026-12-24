@@ -54,7 +54,7 @@ def main():
     report_path=build/'report.json';report_path.unlink(missing_ok=True)
     if args.prepare:lab.prepare()
     lock,jars,libraries=base.verify_artifacts()
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaRuleTestOracle.java'
+    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaRuleTestOracle.java'
     helpers=[oracle.with_name('VanillaBlockStateCodecOracle.java'),oracle.with_name('VanillaHeightmapOracle.java')]
     tags=worldgen.tag_resources(jars['server'])
     if not tags or tags!=worldgen.tag_resources(jars['client']):raise ValueError('client/server tags differ')
@@ -67,7 +67,7 @@ def main():
     dependency_path=os.pathsep.join(map(str,libraries))
     run(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',str(lab.ROOT/'mods/horizon/src/test/java'),'-cp',str(jars['server'])+os.pathsep+dependency_path,'-d',classes,oracle,*helpers],'compile-java')
     def java(side,mode,path):
-        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jars[side]),dependency_path]),'dev.horizonlab.parity.VanillaRuleTestOracle',mode,path],side+'-'+mode)
+        run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jars[side]),dependency_path]),'dev.blossomlab.parity.VanillaRuleTestOracle',mode,path],side+'-'+mode)
     for side in jars:java(side,'export',build/f'facts-{side}.json')
     facts=json.loads((build/'facts-server.json').read_text())
     if facts!=json.loads((build/'facts-client.json').read_text()):raise ValueError('client/server registry metadata differs')

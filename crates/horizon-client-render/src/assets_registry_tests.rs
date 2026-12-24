@@ -22,7 +22,7 @@ fn root() -> tempfile::TempDir {
         .map(|name| serde_json::json!(["", false, false, "", name]))
         .collect();
     std::fs::write(
-        root.path().join("horizon-resources.json"),
+        root.path().join("blossom-resources.json"),
         serde_json::json!({"data_version": horizon_world::DATA_VERSION}).to_string(),
     )
     .unwrap();

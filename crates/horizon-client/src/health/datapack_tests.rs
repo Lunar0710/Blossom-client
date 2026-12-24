@@ -5,7 +5,7 @@ use super::*;
 fn datapack_damage_new_world_drops_a_removed_resource_root_definition() {
     use horizon_world::loot::PackOverlay;
     let prepared = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let root = std::env::temp_dir().join(format!("horizon-damage-root-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -47,7 +47,7 @@ fn datapack_damage_new_world_drops_a_removed_resource_root_definition() {
 #[ignore = "daily"]
 fn datapack_damage_initial_snapshot_uses_the_prepared_worlds_features() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let world =
         std::env::temp_dir().join(format!("horizon-damage-features-{}", std::process::id()));
@@ -104,7 +104,7 @@ fn datapack_damage_initial_snapshot_uses_the_prepared_worlds_features() {
 fn datapack_damage_uses_custom_identity_armor_fire_and_reloaded_tags() {
     use horizon_world::loot::PackOverlay;
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let assets = crate::assets::Assets::load(&root).unwrap();
     let resources = crate::motion::MotionResources::load(&root, &assets).unwrap();
@@ -182,7 +182,7 @@ fn a_hit_borrowing_the_status_flags_lands_as_one_owning_them() {
     use crate::health::OWN_STATUS;
     use horizon_world::loot::PackOverlay;
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let assets = crate::assets::Assets::load(&root).unwrap();
     let resources = crate::motion::MotionResources::load(&root, &assets).unwrap();

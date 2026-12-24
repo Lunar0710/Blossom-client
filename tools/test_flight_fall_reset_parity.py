@@ -35,7 +35,7 @@ def main(argv=None):
     build = lab.LOCAL / 'flight-fall-reset-parity'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java'
+    oracle = lab.ROOT / f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java'
     sources = [Path(__file__), oracle,
                lab.ROOT / 'crates/horizon-client/src/motion.rs',
                lab.ROOT / 'crates/horizon-client/src/motion/tests.rs',
@@ -52,7 +52,7 @@ def main(argv=None):
                     '-cp', cp, '-d', str(classes), str(oracle)], cwd=scratch, env=env, check=True)
     expected = build / 'vanilla.txt'
     subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + cp,
-                    f'dev.horizonlab.parity.{ORACLE}', str(expected)],
+                    f'dev.blossomlab.parity.{ORACLE}', str(expected)],
                    cwd=scratch, env=env, check=True)
     rows = expected.read_text(encoding='utf-8').splitlines()
     if [line.split()[0] for line in rows] != ['flying_passenger', 'flying_nonpassenger']:

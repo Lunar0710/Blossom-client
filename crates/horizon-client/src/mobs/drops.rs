@@ -981,7 +981,7 @@ mod death_loot_table_tests {
     #[test]
     fn a_mob_drops_its_own_death_loot_table() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("data").exists() {
             return;
@@ -1271,7 +1271,7 @@ mod death_loot_table_tests {
     #[test]
     fn a_chosen_equipment_drop_chance_replaces_the_roll_only() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("data").exists() {
             return;

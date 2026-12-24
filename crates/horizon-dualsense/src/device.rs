@@ -60,7 +60,7 @@ impl DualSense {
             None if bluetooth_allowed() => wireless.first()?,
             None => {
                 if !wireless.is_empty() && !SKIPPED.swap(true, Ordering::Relaxed) {
-                    log::info!("Horizon: no DualSense output over Bluetooth on this system");
+                    log::info!("Blossom: no DualSense output over Bluetooth on this system");
                 }
                 return None;
             }
@@ -162,7 +162,7 @@ impl Link {
         let thread = std::thread::Builder::new()
             .name("dualsense".into())
             .spawn(move || Writer::new(shown).run(rx))
-            .map_err(|e| log::warn!("Horizon: DualSense output: {e}"))
+            .map_err(|e| log::warn!("Blossom: DualSense output: {e}"))
             .ok();
         Link {
             tx: Some(tx),
@@ -386,7 +386,7 @@ impl Writer {
         let found = match api {
             Ok(api) => DualSense::open(api),
             Err(e) => {
-                log::warn!("Horizon: DualSense output: {e}");
+                log::warn!("Blossom: DualSense output: {e}");
                 None
             }
         };
@@ -409,7 +409,7 @@ impl Writer {
             }
             Some(Err(e)) => {
                 // No access (Linux without a udev rule): vibration stays with gilrs.
-                log::info!("Horizon: the DualSense can't be opened for output: {e}");
+                log::info!("Blossom: the DualSense can't be opened for output: {e}");
                 self.scans_left = 0;
             }
             None => {}
@@ -568,7 +568,7 @@ impl Writer {
         } else {
             self.scans_left = 0;
             log::warn!(
-                "Horizon: the DualSense opens for output and fails at once; \
+                "Blossom: the DualSense opens for output and fails at once; \
                  it is left alone until a controller comes or goes"
             );
         }

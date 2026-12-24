@@ -12103,7 +12103,7 @@ mod knockback_tests {
     #[test]
     fn the_native_knockback_hook_changes_or_cancels_a_players_push() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             return;
@@ -12176,7 +12176,7 @@ mod dye_mix_tests {
     #[test]
     fn two_dyes_mix_by_their_crafting_recipe() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("data/minecraft/recipe").is_dir() {
             return;

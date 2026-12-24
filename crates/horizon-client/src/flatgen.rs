@@ -116,7 +116,7 @@ impl FlatTerrain {
         .any(|f| f == "minecraft:void_start_platform")
         {
             FeatureBlocks::from_registry(registry)
-                .inspect_err(|e| log::warn!("Horizon: no void_start_platform: {e}"))
+                .inspect_err(|e| log::warn!("Blossom: no void_start_platform: {e}"))
                 .ok()
         } else {
             None
@@ -427,7 +427,7 @@ impl ChunkGenerator for FlatTerrain {
                 origin,
                 blocks,
             ) {
-                log::warn!("Horizon: placing void_start_platform failed: {e}");
+                log::warn!("Blossom: placing void_start_platform failed: {e}");
             }
         }
         for s in &mut chunk.sections {
@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn the_void_preset_places_the_start_platform() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             return;

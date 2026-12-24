@@ -20,7 +20,7 @@ def main():
     build.mkdir(parents=True, exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMobDiscardOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMobDiscardOracle.java'
     sources = [source, Path(__file__).resolve(),
                lab.ROOT / 'crates/horizon-client/src/game/mobs/mob_discard_tests.rs',
                lab.ROOT / 'crates/horizon-client/src/game/administration/commands/mod.rs',
@@ -55,7 +55,7 @@ def main():
         output = build / (side + '.json')
         output.unlink(missing_ok=True)
         cp = os.pathsep.join(map(str, [build, jar, *libraries]))
-        run(side, [java, '-cp', cp, 'dev.horizonlab.parity.VanillaMobDiscardOracle', output])
+        run(side, [java, '-cp', cp, 'dev.blossomlab.parity.VanillaMobDiscardOracle', output])
         expected = json.loads(output.read_text())
         assert expected == actual, (side, expected, actual)
     assert hashes() == tested, 'tested source changed during the comparison'

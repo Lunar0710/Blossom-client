@@ -102,12 +102,12 @@ fn resources(opts: &Opts) -> Result<PathBuf, String> {
         }
     }
     if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
-        let p = PathBuf::from(home).join(".local/horizon-client/26.3");
+        let p = PathBuf::from(home).join(".local/blossom/26.3");
         if p.exists() {
             return Ok(p);
         }
     }
-    Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.3"))
+    Ok(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.3"))
 }
 
 /// splitmix64 of the seed + cell coordinates: the same cell gets the same

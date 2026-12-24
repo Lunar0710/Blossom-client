@@ -63,7 +63,7 @@ def main():
              'crates/horizon-core/src/nbt.rs', 'crates/horizon-core/src/java_number.rs',
              'crates/horizon-world/examples/probe/main.rs',
              'crates/horizon-world/examples/probe/float_text_fixture.rs',
-             'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFloatTextOracle.java',
+             'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFloatTextOracle.java',
              'tools/test_float_text_parity.py']
     sources = [lab.ROOT / path for path in paths]
     hashes = base.source_hashes(sources)

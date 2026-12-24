@@ -22,7 +22,7 @@ SCENES = [('nether-player', 'the_nether', 8.5), ('overworld-player', 'overworld'
           ('console', 'overworld', 16.5)]
 HELPERS = ['tools/net_capture.py', 'tools/test_locator_bar_parity.py',
            'tools/test_hostile_sound_categories_parity.py', 'tools/test_dedicated_server_parity.py',
-           'mods/horizon/src/test/java/dev/horizonlab/parity/LocatorBarClient.java']
+           'mods/horizon/src/test/java/dev/blossomlab/parity/LocatorBarClient.java']
 
 
 def keys(value):

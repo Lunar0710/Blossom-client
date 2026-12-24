@@ -9662,7 +9662,7 @@ mod tests {
             .find(|w| {
                 matches!(&w.kind, WKind::Button { act, .. } if *act == Act::Push(Page::ModBrowser))
             })
-            .expect("Browse Mods... on the Horizon page");
+            .expect("Browse Mods... on the Blossom page");
         let events = ui.click(
             &mut s,
             &atlas,

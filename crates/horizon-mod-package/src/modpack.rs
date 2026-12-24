@@ -19,7 +19,7 @@ const OVERRIDES: &str = "overrides/";
 const MAX_OVERRIDE: u64 = 64 << 20;
 const MAX_OVERRIDES: u64 = 256 << 20;
 /// The settings files an override may replace.
-const SETTINGS: [&str; 3] = ["options.txt", "horizon-graphics.txt", "horizon-extras.txt"];
+const SETTINGS: [&str; 3] = ["options.txt", "blossom-graphics.txt", "blossom-extras.txt"];
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -70,7 +70,7 @@ impl Manifest {
         let m: Manifest = toml::from_str(text).map_err(|e| format!("{MANIFEST}: {e}"))?;
         if m.format != FORMAT {
             return Err(format!(
-                "{MANIFEST}: format {}; this Horizon reads {FORMAT}",
+                "{MANIFEST}: format {}; this Blossom reads {FORMAT}",
                 m.format
             ));
         }
@@ -434,13 +434,13 @@ sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
             &dir,
             PACK,
             &[
-                ("overrides/horizon-graphics.txt", b"small"),
+                ("overrides/blossom-graphics.txt", b"small"),
                 ("overrides/options.txt", &[b'x'; 64]),
             ],
         );
         let home = dir.join("home");
         assert!(Modpack::extract_overrides_with_limits(&path, &home, 16, 128).is_err());
-        assert!(!home.join("horizon-graphics.txt").exists());
+        assert!(!home.join("blossom-graphics.txt").exists());
         assert!(!home.join("options.txt").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -456,7 +456,7 @@ sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
             zip.start_file(MANIFEST, deflated).unwrap();
             zip.write_all(PACK.as_bytes()).unwrap();
             // Sorted order extracts `horizon-graphics.txt` first, then `options.txt`.
-            zip.start_file("overrides/horizon-graphics.txt", deflated)
+            zip.start_file("overrides/blossom-graphics.txt", deflated)
                 .unwrap();
             zip.write_all(b"ok\n").unwrap();
             zip.start_file("overrides/options.txt", deflated).unwrap();
@@ -476,7 +476,7 @@ sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
 
         let home = dir.join("home");
         assert!(Modpack::extract_overrides(&path, &home).is_err());
-        assert!(!home.join("horizon-graphics.txt").exists());
+        assert!(!home.join("blossom-graphics.txt").exists());
         assert!(!home.join("options.txt").exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }

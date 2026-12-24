@@ -859,7 +859,7 @@ const MATERIAL: &str =
 const ENTITY: &str = "fn entity(input: EntityInput) -> Surface { return Surface(input.albedo); }\n";
 
 fn refused(problems: &[Problem], name: &str) -> Vec<(String, usize)> {
-    let needle = format!("constructs `{name}`: it is Horizon's and may gain fields");
+    let needle = format!("constructs `{name}`: it is Blossom's and may gain fields");
     problems
         .iter()
         .filter(|p| p.message.contains(&needle))

@@ -106,7 +106,7 @@ fn real_main() -> Result<ExitCode, String> {
                         .map(|v| v.to_string_lossy().into_owned())
                 })
                 .or_else(|| {
-                    let local = PathBuf::from(".local/horizon-client/26.3");
+                    let local = PathBuf::from(".local/blossom/26.3");
                     local.is_dir().then(|| local.to_string_lossy().into_owned())
                 })
         })

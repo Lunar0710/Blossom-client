@@ -102,7 +102,7 @@ fn private(dir: &Path) -> Result<(), String> {
         let me = unsafe { libc::geteuid() };
         if !meta.is_dir() || meta.uid() != me || meta.permissions().mode() & 0o022 != 0 {
             return Err(format!(
-                "{0} could be changed by another account, so Horizon's signed lists can't be kept \
+                "{0} could be changed by another account, so Blossom's signed lists can't be kept \
                  there: make it a folder of your own that only you can write (`chmod 700 {0}`)",
                 dir.display()
             ));
@@ -223,11 +223,11 @@ impl Snapshot {
         match (record, refused) {
             (Some(Record::Current(list)), _) => Ok(list),
             (None, None) => Err(format!(
-                "no verified {} list yet: Horizon's download hosts haven't answered",
+                "no verified {} list yet: Blossom's download hosts haven't answered",
                 kind.name()
             )),
             (None, Some(why)) => Err(format!(
-                "Horizon's {} list arrived but was refused: {why}",
+                "Blossom's {} list arrived but was refused: {why}",
                 kind.name()
             )),
             (Some(Record::Superseded { epoch }), None) => Err(format!(

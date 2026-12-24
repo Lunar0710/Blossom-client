@@ -14,7 +14,7 @@ pub trait Hooks {
         side = "server",
         contract = "collect",
         out = "links",
-        neoforge = "none (Horizon mod menus expose linked container slots)",
+        neoforge = "none (Blossom mod menus expose linked container slots)",
         cancellable = false
     )]
     fn menu_links();

@@ -34,7 +34,7 @@ fn horizon_material_fogged(color: vec4<f32>, spherical: f32, cylindrical: f32) -
     return color;
 }
 // The manifest's `[material] coverage`: true for `pack`, where the stage's returned
-// alpha cuts the holes; else the texture's own alpha does, as on Horizon's terrain, and the
+// alpha cuts the holes; else the texture's own alpha does, as on Blossom's terrain, and the
 // returned alpha is only translucent terrain's opacity.
 override horizon_material_coverage_pack: bool = false;
 override horizon_material_translucent_coverage_pack: bool = false;
@@ -779,7 +779,7 @@ const LIT_MARKS: [(&str, &str); 8] = [
         "@lit_fn@",
         "
 // The vertex colour `color` lit at a corner as terrain.wgsl's `terrain_vertex` lights it, in
-// vanilla's gamma: by the lightmap at its `light` (sky, block, 16 per level) and Horizon's
+// vanilla's gamma: by the lightmap at its `light` (sky, block, 16 per level) and Blossom's
 // dynamic block light, and by the coloured lights at `pos` under it.
 fn horizon_material_lit(pos: vec3<f32>, color: vec3<f32>, light: vec2<f32>) -> vec3<f32> {
     let block = max(light.y, horizon_terrain_dynamic_block_light(pos));

@@ -125,7 +125,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let root = directory.path();
         fs::write(
-            root.join("horizon-resources.json"),
+            root.join("blossom-resources.json"),
             format!(
                 r#"{{"data_version":{}}}"#,
                 horizon_core::version::DATA_VERSION

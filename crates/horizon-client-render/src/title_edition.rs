@@ -1502,7 +1502,7 @@ mod tests {
     #[test]
     fn prepared_vanilla_edition() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION)
             .join("assets/minecraft/textures/gui/title/edition.png");
         let Ok((w, h, pixels)) = crate::hud::decode(&path) else {

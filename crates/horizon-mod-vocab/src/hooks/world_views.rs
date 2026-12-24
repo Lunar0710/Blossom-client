@@ -77,7 +77,7 @@ that a clip plane leaves out what is behind it and that a child's picture is thi
         contract = "collect",
         out = "views",
         target = "mod_render::render::world_views",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn world_views();
 }

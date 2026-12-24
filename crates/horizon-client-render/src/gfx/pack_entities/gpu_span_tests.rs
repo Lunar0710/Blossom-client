@@ -263,7 +263,7 @@ fn a_boats_water_patch_draws_depth_only() {
     no_entities[ENTITY] = false;
     let (draws, _) = prepare(no_entities, &mut rest);
     assert!(draws.iter().all(|d| !d.2), "{draws:?}");
-    assert_eq!(rest.len(), 8, "the boat and its patch stay Horizon's");
+    assert_eq!(rest.len(), 8, "the boat and its patch stay Blossom's");
 }
 
 /// A beacon beam's opaque core and translucent glow (`RenderTypes.beaconBeam(false|true)`)
@@ -454,7 +454,7 @@ fn posed_and_cpu_draws_keep_offsets_uniforms_and_special_fallbacks() {
         Some(&skin),
         (&[], &[]),
     );
-    assert_eq!(rest.len(), 4, "untagged CPU prefix stays in Horizon's draw");
+    assert_eq!(rest.len(), 4, "untagged CPU prefix stays in Blossom's draw");
     assert_eq!(geometry.scratch.len(), 4, "only CPU geometry is uploaded");
     assert_eq!(
         geometry

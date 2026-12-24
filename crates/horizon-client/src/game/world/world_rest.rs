@@ -174,11 +174,11 @@ pub(super) fn load_world_rest(
             match (types.types.get_mut(&declaration.id), row) {
                 (Some(kind), Some(row)) => kind.take_attribute_row(row, catalog),
                 (Some(_), None) => log::warn!(
-                    "Horizon: mod entity attributes of {} never reached the catalog; ignored",
+                    "Blossom: mod entity attributes of {} never reached the catalog; ignored",
                     declaration.id
                 ),
                 (None, _) => log::warn!(
-                    "Horizon: mod entity attributes of {} name no loaded entity type; ignored",
+                    "Blossom: mod entity attributes of {} name no loaded entity type; ignored",
                     declaration.id
                 ),
             }
@@ -360,7 +360,7 @@ pub(super) fn load_world_rest(
     let nether_environment = nether_environment?;
     let end_environment = end_environment?;
     log::info!(
-        "Horizon: resources loaded in {:.1}s; {} block states, {} items, {} biomes; {} worker threads",
+        "Blossom: resources loaded in {:.1}s; {} block states, {} items, {} biomes; {} worker threads",
         started.elapsed().as_secs_f32(),
         facts.states.len(),
         items.items.len(),

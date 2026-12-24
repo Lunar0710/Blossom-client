@@ -8,7 +8,7 @@ use super::*;
 fn a_guest_hovering_in_cave_air_is_kicked_for_flying() {
     // The prepared 26.3 data: the real cave_air state, its facts and collision shapes.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("cached-collision.nbt").exists() {
         return; // CI has no vanilla data.

@@ -609,7 +609,7 @@ fn an_idle_brewing_stand_tick_changes_nothing() {
 #[test]
 fn effect_lines_read_the_selected_language() {
     let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("assets/minecraft/lang/ru_ru.json").exists() {
         return;

@@ -114,7 +114,7 @@ fn pack_files(count: usize) -> BTreeMap<String, Vec<u8>> {
     let shared: Vec<String> = (0..count - 2).map(|i| format!("\"f{i}.wgsl\"")).collect();
     let manifest = format!(
         "schema = 1\nid = \"limits\"\nname = \"Limits\"\nversion = \"1.0.0\"\napi = \"0.2\"\n\
-         description = \"Limits\"\nauthors = [\"Horizon\"]\nshared = [{}]\n[sky]\nfile = \"sky.wgsl\"\n",
+         description = \"Limits\"\nauthors = [\"Blossom\"]\nshared = [{}]\n[sky]\nfile = \"sky.wgsl\"\n",
         shared.join(", ")
     );
     let mut files = BTreeMap::new();

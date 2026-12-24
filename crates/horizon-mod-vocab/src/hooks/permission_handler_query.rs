@@ -19,7 +19,7 @@ pub trait Hooks {
         out = "answer",
         answered_by = "mod",
         owner = "provider",
-        neoforge = "none (no NeoForge counterpart; permission nodes are a Horizon service)"
+        neoforge = "none (no NeoForge counterpart; permission nodes are a Blossom service)"
     )]
     fn permission_handler_query(
         handler: &str,

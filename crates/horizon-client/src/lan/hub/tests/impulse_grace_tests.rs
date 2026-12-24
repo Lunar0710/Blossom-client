@@ -8,7 +8,7 @@ use super::*;
 #[test]
 fn a_wind_charged_guest_is_not_sent_back_for_moving_wrongly() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("cached-collision.nbt").exists() {
         return; // CI has no vanilla data.

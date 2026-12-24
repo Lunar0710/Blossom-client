@@ -482,7 +482,7 @@ mod tests {
     #[test]
     fn prepared_dye_component() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -505,7 +505,7 @@ mod tests {
     #[test]
     fn prepared_pattern_component_presence() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -525,7 +525,7 @@ mod tests {
     #[test]
     fn prepared_pattern_component_selection() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;

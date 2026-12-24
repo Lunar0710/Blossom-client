@@ -34,7 +34,7 @@ class FingerprintInputs(unittest.TestCase):
         write(root, "tools/command_exec_groups/setup.py", "group v1")
         write(root, "tools/parity_hosts.json", "{}")
         write(root, "tools/lab.py", "lab")
-        write(root, "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaOracle.java", "oracle")
+        write(root, "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaOracle.java", "oracle")
         write(root, "crates/horizon-world/src/lib.rs", "rust v1")
         write(root, "crates/horizon-world/examples/probe/food_fixture.rs", "probe v1")
         write(root, "crates/horizon-world/Cargo.toml", "[package]\nname = \"horizon-world\"\n")
@@ -51,7 +51,7 @@ class FingerprintInputs(unittest.TestCase):
                              "tools/parity_hosts.json", "crates/horizon-world/src/lib.rs",
                              "crates/horizon-world/examples/probe/food_fixture.rs",
                              "crates/horizon-world/Cargo.toml", "Cargo.lock",
-                             "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaOracle.java"):
+                             "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaOracle.java"):
                 self.assertIn(expected, paths)
             before = coverage.fingerprint({}, root=root)
             for relative, text in (("crates/horizon-world/examples/probe/food_fixture.rs", "probe v2"),

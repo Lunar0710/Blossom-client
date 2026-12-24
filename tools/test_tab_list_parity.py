@@ -35,7 +35,7 @@ try:
 except ImportError:
     import lab, test_rust_parity as base, test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
 COLORS = ['black', 'dark_blue', 'dark_green', 'dark_aqua', 'dark_red', 'dark_purple', 'gold', 'gray', 'dark_gray',
           'blue', 'green', 'aqua', 'red', 'light_purple', 'yellow', 'white']
 WORDS = ['Welcome', 'to', 'the', 'server', 'Horizon', 'players', 'online', 'mc.example.net', 'Have', 'fun!',
@@ -245,7 +245,7 @@ def main():
             print((build / (name + '.log')).read_text()[-4000:]); sys.exit(f'{name} failed')
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn', '-cp', dependencies, '-d', classes,
          *(PARITY / f'{n}.java' for n in ('ParityData', 'ParityFont', 'VanillaTabListOracle', 'VanillaSkinImageOracle'))], 'compile-java')
-    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaTabListOracle',
+    run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaTabListOracle',
          inputs, build / 'vanilla.jsonl', resources / 'assets'], 'vanilla')
     run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe', '--',
          'tab_list_fixture', resources, inputs, build / 'rust.jsonl'], 'rust')
@@ -256,14 +256,14 @@ def main():
         oinputs = build / 'inputs-override.jsonl'
         oinputs.write_text(''.join(json.dumps(c) + '\n' for c in chosen[:args.override_cases]))
         props = ['MC_DEBUG_ENABLED=true', 'MC_DEBUG_DEFAULT_SKIN_OVERRIDE=true']
-        run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaTabListOracle',
+        run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaTabListOracle',
              oinputs, build / 'vanilla-override.jsonl', resources / 'assets'], 'vanilla-override', java_props=props)
         env = dict(os.environ)
         env.update({'MC_DEBUG_ENABLED': 'true', 'MC_DEBUG_DEFAULT_SKIN_OVERRIDE': 'true'})
         run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe', '--',
              'tab_list_fixture', resources, oinputs, build / 'rust-override.jsonl'], 'rust-override', env=env)
     images = build / 'skins.txt'; images.write_text(''.join(i + '\n' for i in skin_images(args.images)))
-    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaSkinImageOracle',
+    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaSkinImageOracle',
          images, build / 'vanilla-skins.txt'], 'vanilla-skins')
     run(['cargo', 'run', '--quiet', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe', '--',
          'skin_image_fixture', images, build / 'rust-skins.txt'], 'rust-skins')

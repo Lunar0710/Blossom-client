@@ -18,7 +18,7 @@ class RustTimeLimitTests(unittest.TestCase):
 
         def run(command, **kwargs):
             calls.append((command, kwargs.get("timeout")))
-            if "dev.horizonlab.parity.VanillaCommandExecOracle" in command:
+            if "dev.blossomlab.parity.VanillaCommandExecOracle" in command:
                 Path(command[-2]).write_text(json.dumps(cases))
             elif command[:2] == ["cargo", "test"] and "--no-run" not in command:
                 Path(kwargs["env"]["HORIZON_DRAGON_CONTACT_OUTPUT"]).write_text(json.dumps(cases))

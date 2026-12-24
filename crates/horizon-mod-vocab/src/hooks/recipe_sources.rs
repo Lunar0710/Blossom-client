@@ -15,7 +15,7 @@ pub trait Hooks {
         side = "server",
         contract = "collect",
         out = "sources",
-        neoforge = "none (Horizon mod crafting menus lend ingredient containers)",
+        neoforge = "none (Blossom mod crafting menus lend ingredient containers)",
         cancellable = false
     )]
     fn recipe_sources();

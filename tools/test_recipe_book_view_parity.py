@@ -123,7 +123,7 @@ def main():
         cases.append({'type': kind, 'grid': 2 if menu == 'inventory' else 3, 'history': history, 'inventory': inventory,
                       'slots': slots, 'filtering': rng.random() < 0.5, 'search': query() if rng.random() < 0.7 else ''})
     (work / 'cases.jsonl').write_text(''.join(json.dumps(c) + '\n' for c in cases))
-    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.horizonlab.parity.VanillaRecipeBookViewOracle',
+    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.blossomlab.parity.VanillaRecipeBookViewOracle',
                           str(work / 'cases.jsonl'), str(work / 'native.txt')], capture_output=True, text=True)
     if run.returncode:
         print(run.stderr[-4000:])

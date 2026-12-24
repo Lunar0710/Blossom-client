@@ -8,7 +8,7 @@ pub trait Hooks {
         side = "client",
         contract = "listen",
         version = 2,
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn panel_event();
 }

@@ -5,8 +5,8 @@ use super::*;
 #[test]
 fn terrain_particles_use_the_particle_sprite_and_vanilla_tint_sources() {
     let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.4.1");
-    if !root.join("horizon-resources.json").exists() {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.4.1");
+    if !root.join("blossom-resources.json").exists() {
         return;
     }
     let assets = Assets::load(&root).unwrap();
@@ -69,8 +69,8 @@ fn terrain_particles_use_the_particle_sprite_and_vanilla_tint_sources() {
 #[test]
 fn block_tints_match_the_chunk_mesh_for_grass_blocks() {
     let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.4.1");
-    if !root.join("horizon-resources.json").exists() {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.4.1");
+    if !root.join("blossom-resources.json").exists() {
         return;
     }
     let assets = Assets::load(&root).unwrap();

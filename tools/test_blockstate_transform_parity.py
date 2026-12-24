@@ -54,7 +54,7 @@ def main():
     lock, jars, _ = base.verify_artifacts()
     build = lab.LOCAL / 'rust-blockstate-transform-parity'; build.mkdir(parents=True, exist_ok=True)
     report_path = build / 'report.json'; report_path.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaModelBakingOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaModelBakingOracle.java'
     helper = oracle.with_name('VanillaCuboidModelOracle.java'); crate = lab.ROOT / 'crates/horizon-assets'
     sources = [oracle, helper, Path(__file__), lab.ROOT/'tools/test_model_baking_parity.py',
                lab.ROOT/'tools/test_cuboid_model_parity.py', lab.ROOT/'tools/test_model_resolution_parity.py',
@@ -74,7 +74,7 @@ def main():
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory'])/'debug/examples'/('model_baking_fixture.exe' if os.name == 'nt' else 'model_baking_fixture')
     run([binary, inputs, build/'rust.jsonl'], 'rust')
-    run(['java', '-Xmx768M', '-cp', str(classes)+os.pathsep+dependencies, 'dev.horizonlab.parity.VanillaModelBakingOracle', inputs, build/'client.jsonl'], 'client')
+    run(['java', '-Xmx768M', '-cp', str(classes)+os.pathsep+dependencies, 'dev.blossomlab.parity.VanillaModelBakingOracle', inputs, build/'client.jsonl'], 'client')
     rejected = decoding.canonicalize(build/'client.jsonl'); decoding.canonicalize(build/'rust.jsonl')
     matched = base.compare(build/'client.jsonl', build/'rust.jsonl')
     base.ensure_sources_unchanged(sources, tested); base.ensure_sources_unchanged([inputs], fixtures)

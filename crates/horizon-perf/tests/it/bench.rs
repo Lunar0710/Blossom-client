@@ -139,7 +139,7 @@ fn a_bare_report_answers_meta_and_summary_like_a_capture() {
     };
     run(&args, &env, &mut out).unwrap();
     let text = String::from_utf8(out).unwrap();
-    assert!(text.contains("bench   village · Horizon 26.3.1"), "{text}");
+    assert!(text.contains("bench   village · Blossom 26.3.1"), "{text}");
     assert!(
         text.contains("bench   village: p50 8.00 ms · p95 10.00 ms"),
         "{text}"

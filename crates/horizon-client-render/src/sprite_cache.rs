@@ -10,7 +10,7 @@ const MAGIC: &[u8; 4] = b"HSPR";
 /// Bump when `Decoded` or the decoding in `Sprites::decode` changes. (4: a sprite of more than
 /// `MAX_SPRITE_FRAMES` frames is refused, so older files may hold entries decoding no longer takes.)
 const VERSION: u32 = 4;
-const FILE: &str = "horizon-sprites.cache";
+const FILE: &str = "blossom-sprites.cache";
 /// A startup accelerator only: keep decoded blocks even when not used this load, but
 /// bound their aggregate memory (and the serialized file).
 const CACHE_BYTES: usize = 64 << 20;

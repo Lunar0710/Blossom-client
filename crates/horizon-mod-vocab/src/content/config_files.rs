@@ -333,7 +333,7 @@ pub(crate) fn own_configs(
             configs.push(config);
         } else if !previous.contains(&config) {
             log::warn!(
-                "Horizon: mod {owner} registered config {:?} as mod {}'s; skipped",
+                "Blossom: mod {owner} registered config {:?} as mod {}'s; skipped",
                 config.file,
                 config.mod_id
             );

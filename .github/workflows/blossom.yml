@@ -36,15 +36,15 @@ jobs:
           shared-key: blossom-windows
           cache-on-failure: true
       - name: Build
-        run: cargo build --locked --profile release --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare -p horizon-ctl --bin horizon-ctl
+        run: cargo build --locked --profile release --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare
       - name: Every program starts
         run: |
           set -euo pipefail
           target/release/horizon-client.exe --help | grep -q -- '--resources'
           target/release/horizon-client.exe --launch-api
           target/release/horizon-prepare.exe --help > /dev/null
-          mkdir dist && cp target/release/horizon-{prepare,ctl}.exe research-lock.json LICENSE THIRD_PARTY_NOTICES.md dist/
-          cp target/release/horizon-client.exe "dist/Blossom Game.exe"
+          mkdir dist && cp research-lock.json LICENSE THIRD_PARTY_NOTICES.md dist/
+          cp target/release/horizon-client.exe "dist/Blossom Game.exe" && cp target/release/horizon-prepare.exe "dist/Blossom Setup.exe"
           cp -r blossom/defaults dist/defaults && mkdir dist/defaults/shaderpacks && cp -r crates/horizon-shader-api/packs/blossom_light dist/defaults/shaderpacks/
       - uses: actions/upload-artifact@v4
         with:

@@ -63,7 +63,7 @@ def main():
     report = root/'report.json'; report.unlink(missing_ok=True)
     resources = lab.LOCAL/'horizon-client'/lock['minecraft']['version']
     resources_before = client.resource_fingerprint(resources)
-    oracle = lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSceneCollisionOracle.java'
+    oracle = lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSceneCollisionOracle.java'
     helpers = [oracle.with_name(name+'.java') for name in [
         'VanillaRegistryCollisionScanOracle', 'VanillaHeightmapOracle', 'VanillaCollisionOracle',
         'VanillaBlockStateCodecOracle', 'VanillaSuffocationOracle', 'VanillaFaceSupportOracle']]
@@ -96,7 +96,7 @@ def main():
         references = []
         for side, jar in jars.items():
             run(['java', '-Xmx768M', '-cp', os.pathsep.join([str(classes), str(jar), dependencies]),
-                 'dev.horizonlab.parity.VanillaSceneCollisionOracle', side, build, resources], f'{side}-{radius}')
+                 'dev.blossomlab.parity.VanillaSceneCollisionOracle', side, build, resources], f'{side}-{radius}')
             matched = base.compare(build/(side+'.txt'), build/'rust.txt')
             if matched != len(fixtures): raise AssertionError('Incomplete collision output')
             references.append({'side': side, 'jar_sha256': lab.digest(jar, 'sha256'),

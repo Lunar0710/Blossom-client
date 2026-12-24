@@ -75,7 +75,7 @@ fn shown(facts: &BlockFacts) -> String {
 #[test]
 fn snapshot_restores_the_loaded_facts_and_misses_on_changed_sources() {
     let base = fixture_dir("");
-    let (root, cache) = (base.0.join("resources"), base.0.join(".horizon-cache"));
+    let (root, cache) = (base.0.join("resources"), base.0.join(".blossom-cache"));
     let (registry, behaviours) = fixture(&root);
     let stamps_before = stamps(&root);
     let fresh = BlockFacts::load_with_behaviour_json(&root, &registry, &behaviours).unwrap();
@@ -107,7 +107,7 @@ fn snapshot_restores_the_loaded_facts_and_misses_on_changed_sources() {
 #[test]
 fn snapshot_store_skips_the_write_when_sources_changed_since_the_load() {
     let base = fixture_dir("changed");
-    let (root, cache) = (base.0.join("resources"), base.0.join(".horizon-cache"));
+    let (root, cache) = (base.0.join("resources"), base.0.join(".blossom-cache"));
     let (registry, behaviours) = fixture(&root);
     let stamps_before = stamps(&root);
     let fresh = BlockFacts::load_with_behaviour_json(&root, &registry, &behaviours).unwrap();
@@ -120,7 +120,7 @@ fn snapshot_store_skips_the_write_when_sources_changed_since_the_load() {
 #[test]
 fn background_snapshot_is_written_once_writes_are_awaited() {
     let base = fixture_dir("background");
-    let (root, cache) = (base.0.join("resources"), base.0.join(".horizon-cache"));
+    let (root, cache) = (base.0.join("resources"), base.0.join(".blossom-cache"));
     let (registry, behaviours) = fixture(&root);
     let registry: &'static BlockRegistry = Box::leak(Box::new(registry));
     let stamps_before = stamps(&root);

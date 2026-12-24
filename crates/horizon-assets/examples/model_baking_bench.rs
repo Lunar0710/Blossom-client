@@ -93,7 +93,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .or_else(|| std::env::var_os("HORIZON_TEST_RESOURCES").map(PathBuf::from))
         .unwrap_or_else(|| {
             PathBuf::from(std::env::var_os("HOME").unwrap_or_default())
-                .join(".local/horizon-client/26.3")
+                .join(".local/blossom/26.3")
         });
     let reps = reps.unwrap_or(20);
     if reps == 0 {

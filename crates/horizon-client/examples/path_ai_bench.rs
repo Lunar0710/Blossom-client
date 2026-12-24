@@ -823,7 +823,7 @@ fn real_main() -> Result<std::process::ExitCode, String> {
             .or_else(|| {
                 std::env::var_os("HORIZON_TEST_RESOURCES").map(|v| v.to_string_lossy().into_owned())
             })
-            .unwrap_or_else(|| ".local/horizon-client/26.3".to_owned()),
+            .unwrap_or_else(|| ".local/blossom/26.3".to_owned()),
     };
     let repeats_explicit = args.iter().any(|a| a == "--repeats");
     let default_repeats = if small && !repeats_explicit { 1 } else { 7 };

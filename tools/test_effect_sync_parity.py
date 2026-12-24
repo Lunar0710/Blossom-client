@@ -91,7 +91,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaEffectSyncOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaEffectSyncOracle.java'
     helper = oracle.with_name('VanillaEffectParticlesOracle.java')
     sources = [oracle, helper, Path(__file__),
                lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
@@ -114,7 +114,7 @@ def main():
 
     def java(side, mode):
         run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jars[side]), dependency_path]),
-             'dev.horizonlab.parity.VanillaEffectSyncOracle', mode, build], mode)
+             'dev.blossomlab.parity.VanillaEffectSyncOracle', mode, build], mode)
 
     for side in jars:
         java(side, 'export-' + side)

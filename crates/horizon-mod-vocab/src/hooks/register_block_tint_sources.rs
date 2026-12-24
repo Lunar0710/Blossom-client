@@ -23,7 +23,7 @@ once at start, and a model face with `tintindex` i is multiplied by layer i. A l
 - `color_as_terrain_particle(state, metadata, level, pos)`: the bits the block breaks into; it defaults to
   `color_in_world`;
 - `relevant_properties()`: the properties the colour depends on. Vanilla groups states for shared baked models
-  by them; Horizon bakes every state and does not read it.
+  by them; Blossom bakes every state and does not read it.
 
 ```rust,ignore
 struct Dyed;

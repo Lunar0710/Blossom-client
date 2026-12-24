@@ -52,9 +52,9 @@ def main():
         'crates/horizon-client/src/game/entities/explosion.rs',
         'crates/horizon-client/src/game.rs',
         'crates/horizon-client/src/game/modding/native_entity_refs.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaVehicleContainerOracle.java',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaExplosionItemsOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaVehicleContainerOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaExplosionItemsOracle.java',
         'tools/test_explosion_items_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     try:
@@ -68,7 +68,7 @@ def main():
         classes = work / 'classes'
         classes.mkdir(exist_ok=True)
         sources = lab.ROOT / 'mods/horizon/src/test/java'
-        package = sources / 'dev/horizonlab/parity'
+        package = sources / 'dev/blossomlab/parity'
         dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
         def run(command, name):
@@ -80,7 +80,7 @@ def main():
         run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-nowarn',
              '-sourcepath', sources, '-cp', dependencies, '-d', classes,
              *(package / f'{name}.java' for name in ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaExplosionItemsOracle'))], 'compile-java')
-        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaExplosionItemsOracle',
+        run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaExplosionItemsOracle',
              work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
         binary = args.test_binary
         if binary is None:

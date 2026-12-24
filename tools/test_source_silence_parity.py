@@ -29,7 +29,7 @@ def main():
     if not (resources / 'movement-properties.nbt').is_file():
         raise RuntimeError('Prepared resources required: set HORIZON_TEST_RESOURCES')
     sources = [Path(__file__).resolve(),
-        lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSourceSilenceOracle.java',
+        lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSourceSilenceOracle.java',
         *[lab.ROOT / 'crates/horizon-client/src' / p for p in (
             'game.rs', 'mobs.rs', 'mobs/hostile.rs', 'mobs/wither.rs', 'mobs/sulfur_cube.rs',
             'game/entities/explosion.rs', 'game/entities/tnt.rs', 'game/items/potions.rs', 'game/world/persist.rs',
@@ -51,7 +51,7 @@ def main():
         rust.write_text(''.join((Path(scratch) / f'{name}.txt').read_text()
             for name in ('explosion', 'potions', 'bottles')), encoding='utf-8')
         h.run_logged(['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp',
-            str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaSourceSilenceOracle',
+            str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaSourceSilenceOracle',
             build / 'client.txt'], build, 'client', env=env)
     matched = h.compare(build / 'client.txt', rust, 21)
     h.base.ensure_sources_unchanged(sources, hashes)

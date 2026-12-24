@@ -620,10 +620,10 @@ mod tests {
         }
         assert!(cases > 1000);
         // No limit at all.
-        let encoded = Compression::Zlib.encode(b"Horizon").unwrap();
+        let encoded = Compression::Zlib.encode(b"Blossom").unwrap();
         assert_eq!(
             Compression::Zlib.decode(&encoded, usize::MAX).unwrap(),
-            b"Horizon"
+            b"Blossom"
         );
     }
 
@@ -656,7 +656,7 @@ mod tests {
     #[test]
     fn checksums_reject_corruption() {
         for codec in [Compression::Gzip, Compression::Zlib, Compression::Lz4] {
-            let mut encoded = codec.encode(b"Horizon world data").unwrap();
+            let mut encoded = codec.encode(b"Blossom world data").unwrap();
             let i = if codec == Compression::Lz4 {
                 17
             } else {

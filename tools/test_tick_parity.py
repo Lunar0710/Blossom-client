@@ -143,7 +143,7 @@ def main():
     commands = list(corpus())
     inputs = base / "inputs.txt"
     inputs.write_text("\n".join(commands) + "\n", encoding="utf-8")
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTickOracle.java"
+    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTickOracle.java"
     data_oracle = oracle.with_name("VanillaTickDataOracle.java")
     sources = [oracle, data_oracle, Path(__file__).resolve(), lab.ROOT / "tools/test_rust_parity.py", lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock", lab.ROOT / "crates/horizon-core/Cargo.toml", lab.ROOT / "crates/horizon-world/Cargo.toml", *sorted((lab.ROOT / "crates/horizon-core/src").rglob("*.rs")), *sorted((lab.ROOT / "crates/horizon-world/src").rglob("*.rs")), lab.ROOT / "crates/horizon-world/examples/probe/tick_fixture.rs"]
     tested_sources = test_rust_parity.source_hashes(sources)
@@ -158,7 +158,7 @@ def main():
     with inputs.open("rb") as stdin, candidate.open("wb") as stdout:
         test_rust_parity.run([str(binary)], stdin=stdin, stdout=stdout)
     def data_java(side, mode):
-        completed = subprocess.run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jars[side]), dependency_path]), "dev.horizonlab.parity.VanillaTickDataOracle", mode, str(base)], cwd=lab.ROOT, capture_output=True, text=True, timeout=300)
+        completed = subprocess.run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jars[side]), dependency_path]), "dev.blossomlab.parity.VanillaTickDataOracle", mode, str(base)], cwd=lab.ROOT, capture_output=True, text=True, timeout=300)
         (base / f"data-{side}-{mode}.log").write_text(completed.stdout + completed.stderr, encoding="utf-8")
         completed.check_returncode()
         return completed.stdout
@@ -170,7 +170,7 @@ def main():
     for side, jar in jars.items():
         reference = base / f"vanilla-{side}.txt"
         with (base / f"vanilla-{side}.log").open("wb") as log:
-            test_rust_parity.run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.horizonlab.parity.VanillaTickOracle", str(inputs), str(reference)], stdout=log, stderr=subprocess.STDOUT)
+            test_rust_parity.run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.blossomlab.parity.VanillaTickOracle", str(inputs), str(reference)], stdout=log, stderr=subprocess.STDOUT)
         matched = test_rust_parity.compare(reference, candidate)
         output = data_java(side, "verify")
         marker = "HORIZON_TICK_DATA_RESULT "

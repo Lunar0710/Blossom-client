@@ -2297,7 +2297,7 @@ impl Game<'_> {
         };
         self.pad.menu.steam_keyboard = None;
         if failed {
-            log::warn!("Controllers: Steam's keyboard didn't open; Horizon's opens instead");
+            log::warn!("Controllers: Steam's keyboard didn't open; Blossom's opens instead");
             if self.screen == screen && self.pad.menu.osk.is_none() {
                 self.pad_open_horizon_keyboard();
             }
@@ -2405,7 +2405,7 @@ impl Game<'_> {
             Some(EditorOverlay::Sign) => self.close_sign_editor(),
             Some(EditorOverlay::Book) => {
                 if let Err(e) = self.book_control(Some("done")) {
-                    log::warn!("Horizon: on-screen keyboard: {e}");
+                    log::warn!("Blossom: on-screen keyboard: {e}");
                 }
             }
             None => {}

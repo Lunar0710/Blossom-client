@@ -1,4 +1,4 @@
-//! `horizon-data.bin`: the prepared folder's small files in one file.
+//! `blossom-data.bin`: the prepared folder's small files in one file.
 //!
 //! A start reads about 22,000 files of the prepared folder (recipes, tags,
 //! models, textures...). Each costs a path lookup and an open, a seek on a hard
@@ -10,7 +10,7 @@
 //! A reader asks it first and falls back to the folder for what it doesn't hold
 //! (sounds, the top-level tables), and for everything when it is missing,
 //! written for another root (a resource pack's or a content mod's mirror of
-//! this one), from another preparation (its copy of `horizon-resources.json`
+//! this one), from another preparation (its copy of `blossom-resources.json`
 //! differs), or damaged. `HORIZON_NO_DATA_FILE=1` turns it off.
 //!
 //! Small reads go through a few cached blocks (`BLOCK`) rather than one read
@@ -20,8 +20,8 @@
 //!
 //! Layout, little-endian, every part 8-aligned:
 //! - `HZDATA\0\0`, the version (u32), the file count (u32), the lengths (u64)
-//!   of the root's path, of `horizon-resources.json` and of the name pool;
-//! - the root's canonical path and the bytes of `horizon-resources.json`;
+//!   of the root's path, of `blossom-resources.json` and of the name pool;
+//! - the root's canonical path and the bytes of `blossom-resources.json`;
 //! - the entries, in name order: name offset (u32) and length (u32) in the
 //!   pool, data offset (u64, from the start of the file) and length (u64);
 //! - the name pool: `/`-separated paths from the root;
@@ -37,9 +37,9 @@ use std::{
 };
 
 /// The file, in the prepared folder's root.
-pub const FILE_NAME: &str = "horizon-data.bin";
+pub const FILE_NAME: &str = "blossom-data.bin";
 /// The file it checks its preparation against.
-const SOURCE: &str = "horizon-resources.json";
+const SOURCE: &str = "blossom-resources.json";
 /// The folders it holds, with their subfolders: the resources, and the
 /// structure templates world generation loads one by one.
 const FOLDERS: [&str; 3] = ["data", "assets", "worldgen/structure"];
@@ -74,7 +74,7 @@ struct Entry {
     data: (u64, u64),
 }
 
-/// An open `horizon-data.bin`.
+/// An open `blossom-data.bin`.
 pub struct PreparedFiles {
     file: File,
     names: Box<str>,
@@ -293,7 +293,7 @@ pub fn open(root: &Path) -> Option<Arc<PreparedFiles>> {
             Ok(files) => files.map(Arc::new),
             Err(e) if e.kind() == io::ErrorKind::NotFound => None,
             Err(e) => {
-                eprintln!("Horizon: {} not used: {e}", root.join(FILE_NAME).display());
+                eprintln!("Blossom: {} not used: {e}", root.join(FILE_NAME).display());
                 None
             }
         }
@@ -364,7 +364,7 @@ pub fn read_to_string(path: &Path) -> io::Result<String> {
 
 /// Write `root`'s file from its folders: through a temporary file renamed
 /// into place, so a reader sees the old file or the new one. Nothing is
-/// written for a root without `horizon-resources.json`.
+/// written for a root without `blossom-resources.json`.
 pub fn write(root: &Path) -> io::Result<()> {
     write_with_readers(root, 1)
 }
@@ -752,7 +752,7 @@ mod tests {
 
         write(&root).unwrap();
         // A mirror of the root (a resource pack's, a content mod's) holding a
-        // copy of its file and its horizon-resources.json.
+        // copy of its file and its blossom-resources.json.
         let mirror =
             std::env::temp_dir().join(format!("hz-prepared-mirror-{}", std::process::id()));
         let _ = fs::remove_dir_all(&mirror);

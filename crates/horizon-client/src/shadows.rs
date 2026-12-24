@@ -294,7 +294,7 @@ mod tests {
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         if !root.join("gameplay-facts.json").exists() {
@@ -373,7 +373,7 @@ mod tests {
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         if !root.join("gameplay-facts.json").exists() {

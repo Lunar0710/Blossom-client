@@ -746,7 +746,7 @@ pub(super) fn load_resources_with_source(
                      source: &horizon_assets::resource_source::ResourceSource| {
         if menu {
             log::info!(
-                "Horizon: UI bundle ready after {} ms",
+                "Blossom: UI bundle ready after {} ms",
                 started.elapsed().as_millis()
             );
             publish(ui, root, source);
@@ -791,7 +791,7 @@ pub(super) fn load_resources_with_source(
             (Err(e), Ok(Ok(_))) => return Err(e),
         };
         log::warn!(
-            "Horizon: resource packs failed to load ({failure}); using the default resources"
+            "Blossom: resource packs failed to load ({failure}); using the default resources"
         );
         pack_error = Some(failure);
         can_rollback = false;
@@ -955,7 +955,7 @@ pub(super) fn load_resources_with_source(
     let resources = Arc::new(resources);
     if menu {
         log::info!(
-            "Horizon: core-ready after {} ms",
+            "Blossom: core-ready after {} ms",
             started.elapsed().as_millis()
         );
     }
@@ -992,7 +992,7 @@ pub(super) fn load_resources_with_source(
                     .map_err(|_| "world resources already loaded".to_owned())?;
                 progress.set(9);
                 log::info!(
-                    "Horizon: rest-ready after {} ms",
+                    "Blossom: rest-ready after {} ms",
                     started.elapsed().as_millis()
                 );
                 write_prepared_files(vanilla_root);
@@ -1051,7 +1051,7 @@ pub(super) fn load_resources_with_source(
             }
         };
         log::info!(
-            "Horizon: handoff CPU resources prepared on worker in {} ms",
+            "Blossom: handoff CPU resources prepared on worker in {} ms",
             prepared_at.elapsed().as_millis()
         );
         (Some(game_cpu), renderer_cpu)
@@ -1073,7 +1073,7 @@ pub(super) fn load_resources_with_source(
         ) {
             Ok(steps) => steps,
             Err(error) => {
-                log::warn!("Horizon: resource reload failed: {error}");
+                log::warn!("Blossom: resource reload failed: {error}");
                 Vec::new()
             }
         }
@@ -1092,13 +1092,13 @@ pub(super) fn load_resources_with_source(
     })
 }
 
-/// Write the prepared folder's `horizon-data.bin` when it has none the game
+/// Write the prepared folder's `blossom-data.bin` when it has none the game
 /// can use: on a thread of its own, at idle priority, once the start is done.
 /// This start has just read the folder's files (they are in the disk cache);
 /// the next starts read them from one file (arismoko/horizon#1961).
 pub(super) fn write_prepared_files(root: PathBuf) {
     use horizon_core::prepared_files;
-    if prepared_files::open(&root).is_some() || !root.join("horizon-resources.json").is_file() {
+    if prepared_files::open(&root).is_some() || !root.join("blossom-resources.json").is_file() {
         return;
     }
     let pending = horizon_core::background_writes::begin();
@@ -1110,16 +1110,16 @@ pub(super) fn write_prepared_files(root: PathBuf) {
             let started = Instant::now();
             match prepared_files::write(&root) {
                 Ok(()) => log::info!(
-                    "Horizon: wrote {} in {} ms",
+                    "Blossom: wrote {} in {} ms",
                     prepared_files::FILE_NAME,
                     started.elapsed().as_millis()
                 ),
-                Err(e) => log::info!("Horizon: {} not written: {e}", prepared_files::FILE_NAME),
+                Err(e) => log::info!("Blossom: {} not written: {e}", prepared_files::FILE_NAME),
             }
         });
     if let Err(e) = spawned {
         log::info!(
-            "Horizon: {} not written: {e}",
+            "Blossom: {} not written: {e}",
             horizon_core::prepared_files::FILE_NAME
         );
     }
@@ -1127,7 +1127,7 @@ pub(super) fn write_prepared_files(root: PathBuf) {
 
 /// `--warm-cache`: the loads a start does that keep a snapshot in the game folder's
 /// `.horizon-cache` (the behaviours, the registry, the block facts, the network recipes and
-/// `horizon-data.bin`), then wait for the writers that run beside them. A snapshot that is
+/// `blossom-data.bin`), then wait for the writers that run beside them. A snapshot that is
 /// valid for this build and these sources is read, not written again.
 pub(super) fn prepare_caches(
     options: &Options,
@@ -1151,7 +1151,7 @@ pub(super) fn prepare_caches(
         &mut |_, _| {},
     )?;
     // Finish the data file first: `sync_data` fingerprints the resources root for the
-    // recipe snapshot's key, top-level files included, so a `horizon-data.bin` created
+    // recipe snapshot's key, top-level files included, so a `blossom-data.bin` created
     // afterwards would invalidate the snapshot just written and the next start would
     // build it again. An existing file skips the write, as on an ordinary start.
     write_prepared_files(vanilla_root);

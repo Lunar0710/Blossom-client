@@ -106,7 +106,7 @@ fn read_from(cache: &Path, dir: &Path, registry: &'static BlockRegistry) -> Opti
     match snapshot.restore(registry) {
         Ok(tables) => Some(tables),
         Err(e) => {
-            log::warn!("Horizon: worldgen block table snapshot unusable, reading the tables: {e}");
+            log::warn!("Blossom: worldgen block table snapshot unusable, reading the tables: {e}");
             None
         }
     }
@@ -127,11 +127,11 @@ pub(super) fn store(dir: &Path, registry: &'static BlockRegistry, tables: &Table
         .spawn(move || {
             let _pending = pending;
             if let Err(e) = write_to(cache, &dir, registry, &snapshot) {
-                log::debug!("Horizon: worldgen block table snapshot not written: {e}");
+                log::debug!("Blossom: worldgen block table snapshot not written: {e}");
             }
         });
     if let Err(e) = spawned {
-        log::debug!("Horizon: worldgen block table snapshot not written: {e}");
+        log::debug!("Blossom: worldgen block table snapshot not written: {e}");
     }
 }
 

@@ -196,7 +196,7 @@ impl Retained {
                 // and waits for room.
                 if !std::mem::replace(&mut self.full_logged, true) {
                     log::warn!(
-                        "Horizon renderer: the ray tracing scene's retained block entities fill \
+                        "Blossom renderer: the ray tracing scene's retained block entities fill \
                          their store ({} vertices); some wait for room",
                         self.slots.capacity
                     );

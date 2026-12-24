@@ -37,7 +37,7 @@ def main():
     lock,jars,_=base.verify_artifacts();libraries=baking.client_libraries()
     build=lab.LOCAL/'rust-sprint-input';build.mkdir(exist_ok=True)
     report=build/'report.json';report.unlink(missing_ok=True)
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSprintInputOracle.java'
+    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSprintInputOracle.java'
     sources=[Path(__file__),lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/test_model_baking_parity.py',lab.ROOT/'tools/lab.py',oracle,lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock',lab.ROOT/'crates/horizon-client/Cargo.toml',lab.ROOT/'crates/horizon-client-input/src/input.rs',lab.ROOT/'crates/horizon-client/src/sprint.rs',lab.ROOT/'crates/horizon-client/src/lib.rs',lab.ROOT/'crates/horizon-client/examples/probe/sprint_probe.rs']
     tested=base.source_hashes(sources)
     def run(command,name):
@@ -51,7 +51,7 @@ def main():
     metadata=json.loads(subprocess.check_output(['cargo','metadata','--locked','--no-deps','--format-version','1'],cwd=lab.ROOT))
     binary=Path(metadata['target_directory'])/'debug/examples'/('client_probe.exe' if os.name=='nt' else 'client_probe')
     run([binary,'sprint_probe',inputs,build/'rust.txt'],'rust')
-    run(['java','-Xmx768M','-cp',str(classes)+os.pathsep+dependencies,'dev.horizonlab.parity.VanillaSprintInputOracle',inputs,build/'client.txt'],'client')
+    run(['java','-Xmx768M','-cp',str(classes)+os.pathsep+dependencies,'dev.blossomlab.parity.VanillaSprintInputOracle',inputs,build/'client.txt'],'client')
     matched=base.compare(build/'client.txt',build/'rust.txt')
     if matched!=operations+len(fixtures):raise AssertionError('Incomplete input output')
     base.ensure_sources_unchanged(sources,tested)

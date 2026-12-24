@@ -97,7 +97,7 @@ impl Page {
             Page::Display => "Frame timing, the resolution and the HUD.",
             Page::Quality => "The sky, lighting, plants, water, textures and effects.",
             Page::Performance => "Power use, distant terrain, chunk loading and culling.",
-            Page::Shaders => "Shader packs, Horizon's and shaders/ folder ones, and their options.",
+            Page::Shaders => "Shader packs, Blossom's and shaders/ folder ones, and their options.",
             Page::Advanced => "The graphics API, how terrain is drawn and block entity caches.",
             Page::Hdr => "Brighter-than-white output on an HDR display.",
             Page::Benchmark => benchmark::ABOUT,
@@ -621,7 +621,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                     h(
                         H::ShaderPacks,
                         High,
-                        "Picks a shader pack, Horizon's or a shaders/ folder one, and sets its options.",
+                        "Picks a shader pack, Blossom's or a shaders/ folder one, and sets its options.",
                     ),
                     h(
                         H::ShadowCache,
@@ -750,7 +750,7 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                         h(
                             H::HdrLook,
                             None,
-                            "Horizon: light sources and the sun shine past white. Vanilla: just as SDR.",
+                            "Blossom: light sources and the sun shine past white. Vanilla: just as SDR.",
                         ),
                     ],
                 ),
@@ -1152,7 +1152,7 @@ impl H {
                     _ if out.pack_lights => (s.running_pack.as_deref())
                         .unwrap_or_else(|| crate::shader_ui::pack_name(s))
                         .to_owned(),
-                    HdrLook::Horizon => lang::get_or("horizon.hdr.look.horizon", "Horizon"),
+                    HdrLook::Horizon => lang::get_or("horizon.hdr.look.horizon", "Blossom"),
                     HdrLook::Vanilla => lang::get_or("horizon.hdr.look.vanilla", "Vanilla"),
                 }),
             ),
@@ -1450,7 +1450,7 @@ fn graphics_key_item(key: &str) -> Option<H> {
 pub fn set_key(s: &mut Settings, key: &str, value: &str) -> Result<(), String> {
     let invalid = || {
         format!(
-            "unknown option {key}, or a value horizon-graphics.txt doesn't take; options-get lists options.txt's"
+            "unknown option {key}, or a value blossom-graphics.txt doesn't take; options-get lists options.txt's"
         )
     };
     // A `:` or a line break would make the line below another key's (`safeStart:x y` sets
@@ -1545,7 +1545,7 @@ impl Item {
     /// picture, the HUD in it, at paper white.
     pub(crate) fn blocked(self, s: &Settings, out: &EffectiveOutput) -> Option<&'static str> {
         if !self.available() {
-            return Some("This feature is not yet available in Horizon.");
+            return Some("This feature is not yet available in Blossom.");
         }
         match self {
             Item::Horizon(H::GreedyMeshing) if s.smooth_lighting || s.biome_blend != 0 => {

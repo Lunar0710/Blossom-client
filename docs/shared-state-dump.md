@@ -1,7 +1,7 @@
 # Shared state dump
 
 One canonical JSONL format that vanilla (through the test agent
-`mods/horizon/src/test/java/dev/horizonlab/parity/StateDumpAgent.java`) and a
+`mods/horizon/src/test/java/dev/blossomlab/parity/StateDumpAgent.java`) and a
 `state-digest` Horizon server (`HORIZON_STATE_DUMP=<file>`, see
 [`crates/horizon-client/src/game/world/state_digest.rs`](../crates/horizon-client/src/game/world/state_digest.rs))
 both write, one line per level tick. `tools/state_dump.py` runs the same small

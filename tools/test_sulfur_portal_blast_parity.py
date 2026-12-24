@@ -68,7 +68,7 @@ def main(rust_filters=("portal_blast_sulfur_cube_", "portal_arrival_effects_"), 
     build.mkdir(parents=True, exist_ok=True)
     report = build / "report.json"
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSulfurPortalBlastOracle.java"
+    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSulfurPortalBlastOracle.java"
     sources = [Path(__file__), oracle, lab.ROOT / "tools/lab.py", lab.ROOT / "tools/test_rust_parity.py",
                lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock", lab.ROOT / "crates/horizon-client/Cargo.toml",
                lab.ROOT / "crates/horizon-client/src/lib.rs",
@@ -84,7 +84,7 @@ def main(rust_filters=("portal_blast_sulfur_cube_", "portal_arrival_effects_"), 
         with (build / "vanilla.log").open("w", encoding="utf-8") as log:
             subprocess.run(["java", "-Xmx512M", "-Djava.awt.headless=true", "-cp",
                             str(classes) + os.pathsep + dependencies,
-                            "dev.horizonlab.parity.VanillaSulfurPortalBlastOracle"],
+                            "dev.blossomlab.parity.VanillaSulfurPortalBlastOracle"],
                            cwd=scratch, env=child_env(scratch), check=True,
                            stdout=log, stderr=subprocess.STDOUT)
     if (build / "vanilla.log").read_text(encoding="utf-8").count("Block{minecraft:") != 6:
@@ -122,7 +122,7 @@ def main(rust_filters=("portal_blast_sulfur_cube_", "portal_arrival_effects_"), 
     base.ensure_sources_unchanged(sources, hashes)
     lab.write_json(report, {"minecraft": lab.VERSION, "sources_sha256": hashes,
                            "server_jar_sha256": lab.digest(jars["server"], "sha256"),
-                           "oracle_class_sha256": lab.digest(classes / "dev/horizonlab/parity/VanillaSulfurPortalBlastOracle.class", "sha256"),
+                           "oracle_class_sha256": lab.digest(classes / "dev/blossomlab/parity/VanillaSulfurPortalBlastOracle.class", "sha256"),
                            "rust_binary_sha256": binary_hash,
                            "vanilla_log_sha256": lab.digest(build / "vanilla.log", "sha256"),
                            "rust_log_sha256": lab.digest(build / "rust.log", "sha256"),

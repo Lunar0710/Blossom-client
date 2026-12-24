@@ -8,7 +8,7 @@ use horizon_client_render::{
 use std::time::Instant;
 
 fn main() {
-    println!("=== Horizon Audio Attenuation & Mixing Benchmark ===");
+    println!("=== Blossom Audio Attenuation & Mixing Benchmark ===");
 
     let mut audio = Audio::silent(&ResourceSource::indexed(Default::default()));
     audio.engine.loaded = true;

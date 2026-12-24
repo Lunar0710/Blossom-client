@@ -101,7 +101,7 @@ pub fn systemd_unit(program: &Path, dir: &Path, user: Option<&str>) -> String {
     };
     format!(
         "[Unit]
-Description=Horizon server in {dir}
+Description=Blossom server in {dir}
 Documentation=https://github.com/horizon-rust/horizon/blob/main/docs/server.md
 Wants=network-online.target
 After=network-online.target
@@ -187,7 +187,7 @@ pub fn windows_task_xml(user: &str, program: &Path, dir: &Path) -> String {
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Horizon server in {dir}</Description>
+    <Description>Blossom server in {dir}</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

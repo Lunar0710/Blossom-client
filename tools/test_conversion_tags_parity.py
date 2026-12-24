@@ -23,7 +23,7 @@ def main():
              'crates/horizon-client/src/nether_portal.rs',
              'crates/horizon-client/src/game/mobs/creatures/mod.rs',
              'crates/horizon-client/examples/probe/conversion_tags_fixture.rs',
-             'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaConversionTagsOracle.java',
+             'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaConversionTagsOracle.java',
              'tools/test_conversion_tags_parity.py']
     sources = [lab.ROOT / p for p in paths]
     hashes = base.source_hashes(sources)

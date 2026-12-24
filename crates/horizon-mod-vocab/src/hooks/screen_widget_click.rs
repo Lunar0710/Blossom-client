@@ -10,7 +10,7 @@ pub trait Hooks {
         out = "handled",
         answered_by = "mod",
         owner = "owner",
-        neoforge = "none (Horizon screen widget hook)"
+        neoforge = "none (Blossom screen widget hook)"
     )]
     fn screen_widget_click();
 }

@@ -26,7 +26,7 @@ def main():
     classes.mkdir(exist_ok=True, parents=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    java = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBodySupportOracle.java'
+    java = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaBodySupportOracle.java'
     sources = [Path(__file__), java, lab.ROOT / 'tools/oracle_harness.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/lab.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
@@ -42,7 +42,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='horizon-body-support-') as scratch:
         expected, actual = Path(scratch) / 'server.txt', Path(scratch) / 'rust.txt'
         harness.run_logged(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + dependencies,
-                            'dev.horizonlab.parity.VanillaBodySupportOracle', expected], build, 'server')
+                            'dev.blossomlab.parity.VanillaBodySupportOracle', expected], build, 'server')
         env = integration_env.game_environment(os.environ, scratch)
         env.update(HORIZON_TEST_RESOURCES=str(resources), HORIZON_BODY_SUPPORT_OUTPUT=str(actual))
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', TEST,

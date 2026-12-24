@@ -226,7 +226,7 @@ fn translucent_draws_blend_in_the_light_the_frame_holds() {
     ] {
         let glass = [(Writer::Horizon, [0.1, 0.9, 0.4, 0.25])];
         let got = stage_input(&gpu, linear, background, &glass);
-        assert_near(got, horizon, &format!("Horizon's glass, linear {linear}"));
+        assert_near(got, horizon, &format!("Blossom's glass, linear {linear}"));
         let glass = [(Writer::Pack, [0.0, 0.5, 1.0, 0.25])];
         let got = stage_input(&gpu, linear, background, &glass);
         assert_near(got, pack, &format!("the pack's glass, linear {linear}"));

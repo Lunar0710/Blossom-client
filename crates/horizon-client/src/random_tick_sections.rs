@@ -866,14 +866,14 @@ mod tick_parity {
             .unwrap_or_else(|| {
                 let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
                 let local = manifest
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION);
                 if local.join("gameplay-facts.json").exists() {
                     local
                 } else {
                     // The branch worktree lives below the main checkout.
                     manifest
-                        .join("../../../../.local/horizon-client")
+                        .join("../../../../.local/blossom")
                         .join(horizon_core::VANILLA_VERSION)
                 }
             });

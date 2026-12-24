@@ -131,7 +131,7 @@ impl fmt::Display for LinkError {
                 why,
             } => write!(
                 f,
-                "{member}: cannot enforce compilation budget {budget}: {why}; restore a private writable .horizon-cache/wasm directory and a working compiler executable"
+                "{member}: cannot enforce compilation budget {budget}: {why}; restore a private writable .blossom-cache/wasm directory and a working compiler executable"
             ),
             Self::Std {
                 member,

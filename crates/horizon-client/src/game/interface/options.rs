@@ -18,7 +18,7 @@ pub(super) const ACCESSIBILITY_HELP_LINK: &str = "https://aka.ms/MinecraftJavaAc
 
 pub(super) const CONTROL_HELP: &[&str] = &[
     "options-get [KEY...]           options.txt values by key, with their type, range or choices",
-    "options-set KEY VALUE          set an option (enums by name, keys as key.keyboard.w, lists as JSON; pickedShaderPack: a pack file or id; horizon-graphics.txt keys as that file writes them), apply and save it",
+    "options-set KEY VALUE          set an option (enums by name, keys as key.keyboard.w, lists as JSON; pickedShaderPack: a pack file or id; blossom-graphics.txt keys as that file writes them), apply and save it",
 ];
 
 #[derive(Clone, Copy)]
@@ -258,7 +258,7 @@ impl Game<'_> {
     }
     /// This player's `horizon-touch.json`: beside `options.txt`.
     pub(super) fn touch_settings_path() -> std::path::PathBuf {
-        Self::options_path().with_file_name("horizon-touch.json")
+        Self::options_path().with_file_name("blossom-touch.json")
     }
     /// The game folder (the working directory): what its players share, saves, packs, mods.
     pub(super) fn game_dir() -> std::path::PathBuf {

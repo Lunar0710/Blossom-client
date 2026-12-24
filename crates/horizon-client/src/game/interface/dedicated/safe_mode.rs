@@ -55,7 +55,7 @@ impl SafeMode {
                 log_from(
                     "main",
                     "WARN",
-                    &format!("Horizon: couldn't save the safe-mode data pack selection: {e}"),
+                    &format!("Blossom: couldn't save the safe-mode data pack selection: {e}"),
                 );
             }
         }

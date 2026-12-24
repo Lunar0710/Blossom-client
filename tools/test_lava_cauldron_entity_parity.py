@@ -41,7 +41,7 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     report = work / 'report.json'
     report.unlink(missing_ok=True)
-    java = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+    java = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
     rust = lab.ROOT / 'crates/horizon-client/src'
     sources = [Path(__file__), java / (ORACLE + '.java'), java / 'VanillaLavaCauldronItemOracle.java',
                java / 'ParityData.java', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/horizon-gameplay/src/minecarts.rs',
@@ -61,7 +61,7 @@ def main():
         env.update(HORIZON_TEST_RESOURCES=str(lab.RESOURCES.resolve()), HORIZON_CAULDRON_OUTPUT=str(actual))
         with (work / 'java.log').open('w') as log:
             subprocess.run(['java', '-Xmx1g', '-Djava.awt.headless=true', '-Duser.home=' + scratch,
-                            '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.' + ORACLE,
+                            '-cp', str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.' + ORACLE,
                             inputs, expected], cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT,
                            check=True, timeout=120)
         harness.run_logged(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib', '--no-run',

@@ -51,7 +51,7 @@ def main():
              'crates/horizon-protocol/src/packets/play.rs', 'crates/horizon-protocol/src/packets/mod.rs',
              'crates/horizon-client/examples/probe/main.rs',
              'crates/horizon-client/examples/probe/entity_sound_packet_fixture.rs',
-             'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaEntitySoundPacketOracle.java']
+             'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaEntitySoundPacketOracle.java']
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
     inputs = build / 'inputs.jsonl'
@@ -66,7 +66,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='entity-packet-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.horizonlab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
+                      'dev.blossomlab.parity.VanillaEntitySoundPacketOracle', inputs, build / 'client.txt'],
                      build, 'client', env=env)
         h.run_logged([*probe, inputs, build / 'rust.txt'], build, 'rust', env=env)
     matched = h.compare(build / 'client.txt', build / 'rust.txt', len(cases))

@@ -34,7 +34,7 @@ except ImportError:
 
 # Classes whose decompiled source a generator parses: (side, class).
 SOURCES = [("client", "net/minecraft/world/entity/EntityTypes")]
-PARITY = "mods/horizon/src/test/java/dev/horizonlab/parity"
+PARITY = "mods/horizon/src/test/java/dev/blossomlab/parity"
 
 
 # --- the candidate -----------------------------------------------------------------------------------------
@@ -231,7 +231,7 @@ def gen_suggestions(root, version, store, build):
                              build / "suggestions")
     tsv = build / "suggestions.tsv"
     run(["java", "-Xmx1G", "-cp", os.pathsep.join(map(str, [classes, *client])),
-         "dev.horizonlab.parity.VanillaCommandSuggestionsExporter", tsv], build)
+         "dev.blossomlab.parity.VanillaCommandSuggestionsExporter", tsv], build)
     return [python(), "tools/generate_command_suggestions.py", tsv]
 
 
@@ -241,7 +241,7 @@ def gen_vanilla_order(root, version, store, build):
     classes = compile_oracle(root, version, server, [root / PARITY / "VanillaCommandParseOracle.java"],
                              build / "parse")
     run(["java", "-Xmx1G", "-cp", os.pathsep.join(map(str, [classes, *server])),
-         "dev.horizonlab.parity.VanillaCommandParseOracle", "tree", build], build)
+         "dev.blossomlab.parity.VanillaCommandParseOracle", "tree", build], build)
     env = dict(os.environ, CARGO_TARGET_DIR=str(root / ".local" / "port-target"))
     jobs = os.environ.get("FLEET_LOAD_JOBS")
     run(["cargo", "build", "-p", 'horizon-client-lib', "--example", "client_probe",

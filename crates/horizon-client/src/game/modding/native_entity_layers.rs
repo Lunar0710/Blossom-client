@@ -200,7 +200,7 @@ impl EntityLayers for LayerRegistration<'_> {
                     "hiding stock layer {} for {id} is refused: {why}",
                     stock_layer_name(layer)
                 );
-                log::warn!("Horizon: {why}");
+                log::warn!("Blossom: {why}");
                 return Err(why);
             }
             if self.mod_renderers.contains_key(id) {
@@ -208,7 +208,7 @@ impl EntityLayers for LayerRegistration<'_> {
                     "hiding stock layer {} for {id} is refused: a mod replaced its renderer",
                     stock_layer_name(layer)
                 );
-                log::warn!("Horizon: {why}");
+                log::warn!("Blossom: {why}");
                 return Err(why);
             }
         }
@@ -223,7 +223,7 @@ impl EntityLayers for LayerRegistration<'_> {
                 "hiding stock layer {} for {target_name} is refused: this renderer does not have that stock layer",
                 stock_layer_name(layer)
             );
-            log::warn!("Horizon: {why}");
+            log::warn!("Blossom: {why}");
             return Err(why);
         }
         match target {
@@ -259,7 +259,7 @@ impl LayerRegistration<'_> {
             LayerTarget::Entity(id) => {
                 if let Some(why) = self.refusal(&id) {
                     let why = format!("the entity layer for {id} is refused: {why}");
-                    log::warn!("Horizon: {why}");
+                    log::warn!("Blossom: {why}");
                     return Err(why);
                 }
                 self.entity.entry(id).or_default().push(layer);

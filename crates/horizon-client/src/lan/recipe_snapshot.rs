@@ -102,13 +102,13 @@ pub(super) fn network_recipes(
             .filter(|(memo, _)| memo == key)
             .map(|(_, built)| built.clone())
     {
-        log::info!("Horizon: the network recipes of this process are reused");
+        log::info!("Blossom: the network recipes of this process are reused");
         #[cfg(test)]
         TEST_HITS.set(TEST_HITS.get() + 100);
         return Ok(found);
     }
     log::info!(
-        "Horizon: the network recipes are built ({} pack files, inert packs: {})",
+        "Blossom: the network recipes are built ({} pack files, inert packs: {})",
         overlay.files.len(),
         overlay_is_inert(overlay)
     );
@@ -341,7 +341,7 @@ fn key_with(
     }
     mark(&h, "recipes");
     if in_memory {
-        log::info!("Horizon: network recipes key:{marks}");
+        log::info!("Blossom: network recipes key:{marks}");
     }
     Some(h.0.finalize().into())
 }
@@ -543,7 +543,7 @@ mod tests {
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         if !root.join("registries.json").exists() {
@@ -633,7 +633,7 @@ mod tests {
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         if !root.join("registries.json").exists() {
@@ -686,7 +686,7 @@ mod tests {
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .join("../../.local/horizon-client")
+                    .join("../../.local/blossom")
                     .join(horizon_core::VANILLA_VERSION)
             });
         if !root.join("registries.json").exists() {

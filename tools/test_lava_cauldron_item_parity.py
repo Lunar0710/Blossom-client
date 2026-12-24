@@ -52,7 +52,7 @@ def main():
     if args.lab_root:
         lab.LOCAL = args.lab_root.resolve()
     lock, jars, libraries = base.verify_artifacts()
-    java = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+    java = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
     sources = [Path(__file__), java / 'VanillaLavaCauldronItemOracle.java', java / 'ParityData.java',
                lab.ROOT / 'crates/horizon-client/src/entities.rs',
                lab.ROOT / 'crates/horizon-client/examples/probe/main.rs',
@@ -85,7 +85,7 @@ def main():
         expected.unlink(missing_ok=True)
         actual.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp,
-             '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaLavaCauldronItemOracle',
+             '-cp', str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaLavaCauldronItemOracle',
              inputs, expected], 'java', cwd=scratch, env=env)
         run(['cargo', 'build', '--locked', '-p', 'horizon-client-lib', '--example', 'client_probe',
              '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)

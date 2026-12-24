@@ -83,7 +83,7 @@ def main():
     build = lab.LOCAL / "rust-damage-catalog-parity"
     build.mkdir(parents=True, exist_ok=True)
     (build / "report.json").unlink(missing_ok=True)
-    source = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaDamageCatalogOracle.java"
+    source = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaDamageCatalogOracle.java"
     sources = [source, Path(__file__).resolve(),
                lab.ROOT / "crates/horizon-world/examples/damage_catalog_probe.rs",
                lab.ROOT / "crates/horizon-world/src/damage_source.rs",
@@ -120,7 +120,7 @@ def main():
     inputs += "".join(value + "\n" for value in raw)
     (build / "inputs.jsonl").write_text(inputs)
     java = subprocess.run(["java", "-cp", str(build) + os.pathsep + cp,
-                           "dev.horizonlab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
+                           "dev.blossomlab.parity.VanillaDamageCatalogOracle"], input=inputs, text=True,
                           capture_output=True, check=True)
     (build / "java.log").write_text(java.stdout + java.stderr)
     subprocess.run(["cargo", "build", "--offline", "-p", "horizon-world", "--example", "damage_catalog_probe"], cwd=lab.ROOT, check=True)

@@ -797,7 +797,7 @@ mod tests {
         use crate::random_sequences::RandomSequences;
         use horizon_world::loot::{LootData, PackOverlay};
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() || !root.join("data").exists() {
             return;

@@ -36,7 +36,7 @@ def main():
         lab.LOCAL = args.lab_root.resolve()
         lab.GAME = lab.LOCAL / 'minecraft' / lab.VERSION
     lock, jars, libraries = base.verify_artifacts()
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTitleDebugOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTitleDebugOracle.java'
     sources = [Path(__file__), source, lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-client/src/game.rs',
                lab.ROOT / 'crates/horizon-client/src/game/interface/debug_options.rs',
@@ -66,7 +66,7 @@ def main():
         vanilla = build / 'vanilla.txt'
         vanilla.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaTitleDebugOracle',
+             str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaTitleDebugOracle',
              vanilla], 'java', cwd=scratch, env=env)
         assert vanilla.read_text().splitlines() == [
             'title true', 'gui_title true', 'teardown false', 'death false', 'debug_options true',

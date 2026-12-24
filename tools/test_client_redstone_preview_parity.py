@@ -28,14 +28,14 @@ def main():
         raise FileNotFoundError(resources)
     work = lab.LOCAL / 'client-redstone-preview-parity'
     work.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaClientRedstonePreviewOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaClientRedstonePreviewOracle.java'
     dependencies = os.pathsep.join(map(str, [jars['client'], *libraries]))
     base.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
               '-sourcepath', str(lab.ROOT / 'mods/horizon/src/test/java'),
               '-cp', dependencies, '-d', str(work), str(oracle),
               str(oracle.with_name('ParityData.java'))])
     base.run(['java', '-cp', str(work) + os.pathsep + dependencies,
-              'dev.horizonlab.parity.VanillaClientRedstonePreviewOracle'])
+              'dev.blossomlab.parity.VanillaClientRedstonePreviewOracle'])
     # The daily Game-boot regression unwraps HORIZON_TEST_RESOURCES (with_client_game);
     # parity.py does not set it, so point it at the prepared resources this harness requires.
     os.environ['HORIZON_TEST_RESOURCES'] = str(lab.RESOURCES)

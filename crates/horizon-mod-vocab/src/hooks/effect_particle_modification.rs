@@ -7,8 +7,8 @@ pub trait Hooks {
 `effect_particle_modification` (NeoForge's `EffectParticleModificationEvent`) is asked once for each active
 effect of a living entity, hidden ones included, and changes the swirl the server sends for it (`DATA_EFFECT_PARTICLES`):
 the mobs and the players every client is sent. A listener replaces the effect's `particle`, sets it to `None` for the
-original, or flips `visible`, which can show a hidden effect's swirl. A named particle goes only to Horizon clients;
-vanilla clients (whose brand isn't Horizon's) get the list without it. `DATA_EFFECT_AMBIENCE_ID` is decided from the
+original, or flips `visible`, which can show a hidden effect's swirl. A named particle goes only to Blossom clients;
+vanilla clients (whose brand isn't Blossom's) get the list without it. `DATA_EFFECT_AMBIENCE_ID` is decided from the
 result, as `areAllEffectsAmbient`: only effects visible after the mods count. As in vanilla it is asked when the
 entity's effects change, not every tick, and the answers are sent until the next change; with no listener nothing is
 kept and vanilla's list goes out. The window's own player draws its swirls from its own effects."#]

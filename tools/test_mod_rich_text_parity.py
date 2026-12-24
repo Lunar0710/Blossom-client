@@ -81,7 +81,7 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     inputs = build / 'inputs.tsv'
     inputs.write_text(''.join(f'{label}\t{value}\n' for label, value in cases()), encoding='utf-8')
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaModRichTextOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaModRichTextOracle.java'
     sources = [Path(__file__), source, source.parent / 'ParityData.java', inputs, lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-mod-vocab/src/text/json.rs',
                lab.ROOT / 'crates/horizon-mod-vocab/src/world/datapack_registry.rs',
@@ -112,7 +112,7 @@ def main():
         expected.unlink(missing_ok=True)
         observed.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaModRichTextOracle',
+             str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaModRichTextOracle',
              inputs, expected], 'java', cwd=scratch, env=env)
         compiled = run(['cargo', 'build', '--locked', '-p', 'horizon-mod-vocab', '--example',
                         'mod_rich_text_probe', '--message-format=json'], 'compile', cwd=lab.ROOT, env=env)

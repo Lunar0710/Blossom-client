@@ -293,7 +293,7 @@ mod tests {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()
             .nth(2)?
-            .join(".local/horizon-client")
+            .join(".local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         dir.join("assets/minecraft/shaders/post/blit.fsh")
             .exists()

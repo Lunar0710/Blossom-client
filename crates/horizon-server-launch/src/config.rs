@@ -27,7 +27,7 @@ pub const BACKUPS_KEEP: std::ops::RangeInclusive<i64> = 1..=1000;
 pub const PROPERTIES: &str = "server.properties";
 
 /// What `init` writes: every typed setting, with vanilla 26.4's defaults and what it means.
-pub const TEMPLATE: &str = r##"# Horizon server settings (docs/server.md). The server writes them into server.properties before
+pub const TEMPLATE: &str = r##"# Blossom server settings (docs/server.md). The server writes them into server.properties before
 # every start: edit this file, not that one.
 
 [server]
@@ -41,7 +41,7 @@ enforce_whitelist = false    # kick online players taken off the whitelist
 view_distance = 10           # chunks sent around each player
 simulation_distance = 10     # chunks around each player where mobs, crops and redstone tick
 max_view_distance = 0        # past view_distance, saved chunks only, up to this (never generated; 0: off)
-max_viewed_loaded_chunks = 2048             # chunks a mod may keep loaded for one player in another level (0: none; at most 4489, higher values lowered with a warning; an older Horizon client gets at most 2048)
+max_viewed_loaded_chunks = 2048             # chunks a mod may keep loaded for one player in another level (0: none; at most 4489, higher values lowered with a warning; an older Blossom client gets at most 2048)
 max_viewed_ticking_chunks = 441             # of them, ticking (one player's simulation area at distance 10)
 max_viewed_loaded_chunks_per_level = 16384  # the same for all players together, per level
 max_viewed_ticking_chunks_per_level = 3528  # ticking, all players together, per level
@@ -108,7 +108,7 @@ webhook = ""                 # the channel's webhook URL (a secret: anyone with 
 events = ["chat", "join", "leave", "death"]   # what is posted; "kick" too if you like
 enabled = true               # false pauses it and keeps the webhook
 
-# Horizon's anticheat (docs/anticheat.md) is on: `combat` drops invalid attacks and
+# Blossom's anticheat (docs/anticheat.md) is on: `combat` drops invalid attacks and
 # `ground` drops false ground claims; neither auto-kicks or auto-bans.
 # timer, prediction and blatant only write logs/anticheat.log until configured otherwise. To change it:
 # [anticheat]

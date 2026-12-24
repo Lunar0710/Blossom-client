@@ -25,7 +25,7 @@ hides or wraps a mod's layer the way it hides or wraps a vanilla one, and replac
 (`replaceLayer`, `wrapLayer`) is a cancel in `gui_layer_pre` and a draw of its own. Every mod
 is asked about every id in `gui_layer_draw`, so a mod ignores ids it does not own.
 
-A vanilla layer Horizon does not draw this frame (the crosshair in third person, the mount's
+A vanilla layer Blossom does not draw this frame (the crosshair in third person, the mount's
 health off a mount) still keeps its place: the mod layers around it are drawn in order, at the
 next layer that is. As for vanilla's layers, F1 and a canceled `Hooks::render_gui_pre` hide
 every mod layer; a mod that

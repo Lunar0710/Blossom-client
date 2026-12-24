@@ -1337,7 +1337,7 @@ fn work_group_size(code: &str) -> Result<String, String> {
                 let words: Vec<&str> = expr.iter().map(|&i| token_refs[i]).collect();
                 let (value, folded) = eval_int_const_tracking(&words, &consts, true);
                 let size = value.filter(|&n| n > 0).ok_or_else(|| {
-                    format!("`{}` is not a size Horizon can work out", axes[axis])
+                    format!("`{}` is not a size Blossom can work out", axes[axis])
                 })?;
                 sizes[axis] = size;
                 folded_consts.extend(folded);
@@ -4383,7 +4383,7 @@ in VertexData {{ {member} }} vIn;
         );
         assert_eq!(
             work_group_size("layout(local_size_x = SIZE) in;\nvoid main() {}"),
-            Err("`local_size_x` is not a size Horizon can work out".into())
+            Err("`local_size_x` is not a size Blossom can work out".into())
         );
         assert!(
             work_group_size("layout(local_size_x = 16) in;\nuvec3 s = gl_WorkGroupSize;")
@@ -4545,7 +4545,7 @@ in VertexData {{ {member} }} vIn;
         for src in bad_cases {
             assert_eq!(
                 work_group_size(src),
-                Err("`local_size_x` is not a size Horizon can work out".into()),
+                Err("`local_size_x` is not a size Blossom can work out".into()),
                 "case: {src}"
             );
         }
@@ -4553,7 +4553,7 @@ in VertexData {{ {member} }} vIn;
 
     #[test]
     fn forward_referenced_named_constants_in_layout_are_rejected() {
-        let err = Err("`local_size_x` is not a size Horizon can work out".into());
+        let err = Err("`local_size_x` is not a size Blossom can work out".into());
 
         // A named constant whose initializer reads one declared later is a forward reference even
         // though both declarations precede the layout; it must not be folded.

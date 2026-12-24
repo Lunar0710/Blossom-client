@@ -55,7 +55,7 @@ def main():
     catalog = json.loads((resources / 'items.json').read_text())
     items = sorted((k, v.get('minecraft:max_damage', 0)) for k, v in catalog.items()
                    if 'minecraft:enchantable' in v)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaEnchantingOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaEnchantingOracle.java'
     sources = [oracle, Path(__file__), lab.ROOT / 'crates/horizon-client/examples/probe/enchanting_fixture.rs',
                *sorted((lab.ROOT / 'crates/horizon-client/src').glob('*.rs')),
                *sorted((lab.ROOT / 'crates/horizon-client-render/src').glob('*.rs'))]
@@ -77,7 +77,7 @@ def main():
     run([binary, 'enchanting_fixture',resources, inputs, build / 'rust.txt'], 'rust')
     references = []
     for side in ['server']:
-        run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars[side]), deps]), 'dev.horizonlab.parity.VanillaEnchantingOracle', inputs, build / f'{side}.txt'], side)
+        run(['java', '-Xmx1G', '-cp', os.pathsep.join([str(classes), str(jars[side]), deps]), 'dev.blossomlab.parity.VanillaEnchantingOracle', inputs, build / f'{side}.txt'], side)
         matched = base.compare(build / f'{side}.txt', build / 'rust.txt')
         references.append({'side': side, 'jar_sha256': lab.digest(jars[side], 'sha256'), 'matched_output_lines': matched})
         print(f'{side}: {matched:,} enchanting offer lines match Rust', flush=True)

@@ -35,8 +35,8 @@ def main():
     golden = fixture.with_name('item_resource_properties_expected.jsonl')
     source_paths = [Path(__file__), fixture, golden,
         lab.ROOT / 'tests/fixture_support/item_resource_properties.rs',
-        lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaItemResourcePropertiesOracle.java',
-        lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
+        lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaItemResourcePropertiesOracle.java',
+        lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java',
         lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
         lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
         lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/integration_env.py']

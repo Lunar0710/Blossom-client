@@ -5575,7 +5575,7 @@ mod tests {
     #[test]
     fn the_decorated_pot_culls_its_back_faces() {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-models.json").exists() {
             return;

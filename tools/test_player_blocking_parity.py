@@ -55,10 +55,10 @@ def main():
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', str(java_root), '-cp', cp, '-d', str(classes),
-                    str(java_root / 'dev/horizonlab/parity/VanillaPlayerBlockingOracle.java')], check=True)
+                    str(java_root / 'dev/blossomlab/parity/VanillaPlayerBlockingOracle.java')], check=True)
     native = work / 'native.txt'
     subprocess.run(['java', '-Xmx512M', '-cp', str(classes) + os.pathsep + cp,
-                    'dev.horizonlab.parity.VanillaPlayerBlockingOracle', str(cases), str(native)], check=True)
+                    'dev.blossomlab.parity.VanillaPlayerBlockingOracle', str(cases), str(native)], check=True)
     binary = args.binary
     if binary is None:
         subprocess.run(fast_bins.command('horizon-client'), cwd=lab.ROOT, check=True)

@@ -465,7 +465,7 @@ mod tests {
         for (name, json, nbt) in [
             (
                 "literal",
-                "\"Horizon wire\"",
+                "\"Blossom wire\"",
                 "08000c486f72697a6f6e2077697265",
             ),
             (

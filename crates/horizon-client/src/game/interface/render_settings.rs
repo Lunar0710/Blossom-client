@@ -72,7 +72,7 @@ impl Game<'_> {
             .is_some_and(Renderer::take_msaa_rebuild)
         {
             if let Err(e) = self.rebuild_renderer() {
-                log::warn!("Horizon: the renderer for 4x MSAA could not be made: {e}");
+                log::warn!("Blossom: the renderer for 4x MSAA could not be made: {e}");
             }
             return;
         }
@@ -123,7 +123,7 @@ impl Game<'_> {
             return;
         }
         if let Err(e) = self.rebuild_renderer() {
-            log::warn!("Horizon: the renderer for the new frame could not be made: {e}");
+            log::warn!("Blossom: the renderer for the new frame could not be made: {e}");
         }
     }
 
@@ -155,7 +155,7 @@ impl Game<'_> {
         }
         self.adopt(renderer, world_kept);
         log::info!(
-            "Horizon: the renderer was made again for the frame the settings call for in {} ms",
+            "Blossom: the renderer was made again for the frame the settings call for in {} ms",
             started.elapsed().as_millis()
         );
         Ok(())

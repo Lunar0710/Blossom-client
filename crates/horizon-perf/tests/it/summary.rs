@@ -115,7 +115,7 @@ fn server_capture() -> Capture {
 }
 
 const SERVER_TEXT: &str = "\
-profile-20261107-143204Z.hzperf: dedicated server, 10.0 s, Horizon 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads
+profile-20261107-143204Z.hzperf: dedicated server, 10.0 s, Blossom 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads
 health  TPS 15.0/20 (1m 16.2, 5m 19.2, 15m 19.7) · MSPT avg 60.0 · worst-second p95 120.5 · max 312.4 ms
         CPU 3.0 cores (system 8.0 of 24) · RSS 1.2 GB (+212 MB over the window) · 3 players · 61,842 chunks · 9,310 entities
 ";
@@ -207,6 +207,6 @@ fn a_side_with_no_health_samples_says_so() {
     let text = summarize(&capture, NAME, &SummaryOptions::default()).unwrap();
     assert_eq!(
         text,
-        "profile-20261107-143204Z.hzperf: dedicated server, 4.0 s, Horizon 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads\nhealth  no health samples in this capture\n"
+        "profile-20261107-143204Z.hzperf: dedicated server, 4.0 s, Blossom 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads\nhealth  no health samples in this capture\n"
     );
 }

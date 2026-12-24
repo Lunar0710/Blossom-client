@@ -117,7 +117,7 @@ fn main() {
     let listener = [0.0, 64.0, 0.0];
 
     println!(
-        "=== Horizon Audio Mix/Resample Benchmark ({} buffers) ===",
+        "=== Blossom Audio Mix/Resample Benchmark ({} buffers) ===",
         buffers
     );
     let mut total_hash = 0xcbf2_9ce4_8422_2325u64;

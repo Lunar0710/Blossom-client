@@ -20,7 +20,7 @@ def main():
     cp = os.pathsep.join(map(str, [jars['client'], jars['server'], *libraries]))
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTextDisplayTransformOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTextDisplayTransformOracle.java'
     sources = [oracle, lab.ROOT/'crates/horizon-client/src/text_display.rs',
         lab.ROOT/'crates/horizon-client/src/game/entities/text_displays.rs']
     tested = base.source_hashes(sources)
@@ -36,7 +36,7 @@ def main():
     inputs = build / 'cases.jsonl'
     inputs.write_text(''.join(json.dumps(case) + '\n' for case in cases))
     harness.run_logged(['javac','--release',lock['minecraft']['java_major'],'-proc:none','-sourcepath',lab.ROOT/'mods/horizon/src/test/java','-cp',cp,'-d',classes,oracle],build,'compile-java')
-    harness.run_logged(['java','-Xmx1G','-cp',str(classes)+os.pathsep+cp,'dev.horizonlab.parity.VanillaTextDisplayTransformOracle',inputs,build/'java.jsonl'],build,'java')
+    harness.run_logged(['java','-Xmx1G','-cp',str(classes)+os.pathsep+cp,'dev.blossomlab.parity.VanillaTextDisplayTransformOracle',inputs,build/'java.jsonl'],build,'java')
     command = harness.build_probe(build,'text_display_fixture')
     harness.run_logged([*command,inputs,build/'rust.jsonl'],build,'rust')
     java = [json.loads(line) for line in (build/'java.jsonl').read_text().splitlines()]

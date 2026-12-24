@@ -277,7 +277,7 @@ class VanillaClient:
         classes.mkdir(parents=True)
         jars = os.pathsep.join(map(str, vanilla_client.classpath()))
         release = str(lab.config()[0]['minecraft']['java_major'])
-        source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTickScript.java'
+        source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTickScript.java'
         subprocess.run(['javac', '--release', release, '-proc:none', '-nowarn', '-cp', jars, '-d', classes, source],
                        check=True, capture_output=True)
         args = argparse.Namespace(name=PLAYER, join=address, world=None, game_dir=work / 'client', assets=None,
@@ -288,7 +288,7 @@ class VanillaClient:
         command = vanilla_client.command(args)
         cp = command.index('-cp') + 1
         command[cp] = os.pathsep.join([str(classes), command[cp]])
-        command[command.index('net.minecraft.client.main.Main')] = 'dev.horizonlab.parity.VanillaTickScript'
+        command[command.index('net.minecraft.client.main.Main')] = 'dev.blossomlab.parity.VanillaTickScript'
         self.log = open(log, 'w', encoding='utf-8')
         self.ready, self.done = threading.Event(), {}
         # Its window opens without the focus (SDL's hint), so it takes neither the keyboard nor the pointer of

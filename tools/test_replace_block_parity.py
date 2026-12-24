@@ -44,7 +44,7 @@ def main():
     report_path=build/"report.json";report_path.unlink(missing_ok=True)
     if args.prepare:lab.prepare()
     lock,jars,libraries=base.verify_artifacts()
-    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaReplaceBlockOracle.java"
+    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/blossomlab/parity/VanillaReplaceBlockOracle.java"
     helper=oracle.with_name("VanillaBlockStateCodecOracle.java")
     tag_helper=oracle.with_name("VanillaHeightmapOracle.java")
     tags=worldgen.tag_resources(jars['server'])
@@ -60,7 +60,7 @@ def main():
     run(["javac","--release",lock["minecraft"]["java_major"],"-proc:none","-cp",str(jars["server"])+os.pathsep+dependency_path,"-d",classes,oracle,helper,tag_helper],"compile-java")
     for side,jar in jars.items():
         path=build/f"facts-{side}.json"
-        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaReplaceBlockOracle","export",path],side+"-export")
+        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaReplaceBlockOracle","export",path],side+"-export")
         fixture_paths.append(path)
     if json.loads((build/"facts-client.json").read_text())!=json.loads((build/"facts-server.json").read_text()):raise ValueError("reference feature block states differ")
     facts=json.loads((build/"facts-server.json").read_text())
@@ -75,7 +75,7 @@ def main():
     references=[]
     for side,jar in jars.items():
         reference=build/f"{side}.txt"
-        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.horizonlab.parity.VanillaReplaceBlockOracle",side,build],side)
+        run(["java","-Xmx512M","-cp",os.pathsep.join([str(classes),str(jar),dependency_path]),"dev.blossomlab.parity.VanillaReplaceBlockOracle",side,build],side)
         matched=base.compare(reference,build/"rust.txt")
         references.append({"side":side,"jar_sha256":lab.digest(jar,"sha256"),"output_sha256":lab.digest(reference,"sha256"),"matched_output_lines":matched})
         print(f"{side}: {matched:,} replace-block output lines match Rust",flush=True)

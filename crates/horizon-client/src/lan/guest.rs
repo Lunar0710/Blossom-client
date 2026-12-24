@@ -1538,7 +1538,7 @@ impl Guest {
                 channel: passage_sync::CHANNEL.into(),
                 data,
             })),
-            Err(e) => log::debug!("Horizon: passage sync not sent: {e}"),
+            Err(e) => log::debug!("Blossom: passage sync not sent: {e}"),
         }
     }
     /// [`Self::send`] of a `ChunksBiomes` whose body is `packet.encode()`, the same
@@ -4449,7 +4449,7 @@ mod tests {
     /// The prepared game data a body needs, or `None` without it.
     fn resources() -> Option<(crate::assets::Assets, crate::motion::MotionResources)> {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             eprintln!("skipped: prepared resources unavailable");

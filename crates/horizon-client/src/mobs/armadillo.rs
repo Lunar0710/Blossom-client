@@ -1383,7 +1383,7 @@ mod panic_environmental_tests {
     #[test]
     fn the_environmental_causes_are_vanillas_tag() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION)
             .join("data/minecraft/tags/damage_type/panic_environmental_causes.json");
         let Ok(text) = std::fs::read_to_string(path) else {

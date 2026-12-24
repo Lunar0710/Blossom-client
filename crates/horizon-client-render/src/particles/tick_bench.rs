@@ -88,7 +88,7 @@ fn emitters() -> [Emitter; 5] {
 /// without prepared resources.
 fn with_scene(f: impl FnOnce(&ParticleLevel)) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("cached-collision.nbt").exists() {
         eprintln!("no prepared resources: skipped");

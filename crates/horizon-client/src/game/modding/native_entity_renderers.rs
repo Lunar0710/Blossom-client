@@ -305,14 +305,14 @@ impl Game<'_> {
         );
         for id in unknown {
             log::warn!(
-                "Horizon: an entity renderer is registered for {id}, which is no entity type; it is left out"
+                "Blossom: an entity renderer is registered for {id}, which is no entity type; it is left out"
             );
         }
         let (_, unknown_modifiers) =
             super::native_entity_render_state_modifiers::resolve(|id| rows.contains(id));
         for id in unknown_modifiers {
             log::warn!(
-                "Horizon: an entity render-state modifier is registered for {id}, which is no entity type; it is left out"
+                "Blossom: an entity render-state modifier is registered for {id}, which is no entity type; it is left out"
             );
         }
         let any_living = !table.living.is_empty();
@@ -408,7 +408,7 @@ impl Game<'_> {
         out.truncate(start);
         if !failed.swap(true, Ordering::Relaxed) {
             log::warn!(
-                "Horizon: an entity renderer or layer failed ({error}); it is asked no more until resources reload"
+                "Blossom: an entity renderer or layer failed ({error}); it is asked no more until resources reload"
             );
         }
         false

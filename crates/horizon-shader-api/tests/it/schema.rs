@@ -26,7 +26,7 @@ fn reads_every_key_of_schema_1() {
         (m.id.as_str(), m.name.as_str(), m.version.as_str()),
         ("sample_pack", "Sample Pack", "1.0.0")
     );
-    assert_eq!(m.authors, ["Horizon"]);
+    assert_eq!(m.authors, ["Blossom"]);
     assert_eq!(m.license.as_deref(), Some("MIT"));
     assert_eq!(m.sky.as_ref().unwrap().file, "sky.wgsl");
     assert_eq!(
@@ -291,12 +291,12 @@ fn refuses_what_this_build_does_not_read() {
         (text.replace("schema = 1", "schema = 2"), "schema 2"),
         (
             text.replace("api = \"0.2\"", "api = \"0.3\""),
-            "needs shader API 0.3; this Horizon serves 0.2",
+            "needs shader API 0.3; this Blossom serves 0.2",
         ),
         // The line before, retired when 0.2 came on by default.
         (
             text.replace("api = \"0.2\"", "api = \"0.1\""),
-            "needs shader API 0.1; this Horizon serves 0.2",
+            "needs shader API 0.1; this Blossom serves 0.2",
         ),
         (
             text.replace("\"sample_pack\"", "\"Sample\""),

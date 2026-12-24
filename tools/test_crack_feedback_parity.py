@@ -48,7 +48,7 @@ def main():
         'crates/horizon-client/src/game/network/lan_actions/packets.rs',
         'crates/horizon-client/src/game/network/lan_actions/shared.rs',
         'crates/horizon-client/src/game/network/lan_actions/tests/crack_feedback_tests.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCrackFeedbackOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCrackFeedbackOracle.java',
         'tools/test_crack_feedback_parity.py')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(

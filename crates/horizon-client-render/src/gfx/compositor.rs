@@ -97,7 +97,7 @@ impl Compositor {
             usage |= wgpu::TextureUsages::COPY_DST;
         } else {
             log::info!(
-                "Horizon: splitscreen draws the views on this window ({format:?}): its surface takes no copies of {FRAME:?} frames"
+                "Blossom: splitscreen draws the views on this window ({format:?}): its surface takes no copies of {FRAME:?} frames"
             );
         }
         let max = device.limits().max_texture_dimension_2d;

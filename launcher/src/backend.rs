@@ -1739,7 +1739,7 @@ const LEGACY_OUTPUT_VERSIONS: [(&str, u32); 2] = [
 ];
 
 /// The vanilla exporters those preparers ran (the `*_exporters_sha256` of their manifests), in
-/// mods/horizon/src/test/java/dev/horizonlab/parity.
+/// mods/horizon/src/test/java/dev/blossomlab/parity.
 const LEGACY_EXPORTERS: [&str; 18] = [
     "ParityData.java",
     "VanillaBlockBehaviourExporter.java",
@@ -1770,7 +1770,7 @@ fn legacy_fingerprint(dir: &Path) -> Option<String> {
     let mut hash = sha2::Sha256::new();
     hash.update(sources.as_bytes());
     for name in LEGACY_EXPORTERS {
-        let path = format!("mods/horizon/src/test/java/dev/horizonlab/parity/{name}");
+        let path = format!("mods/horizon/src/test/java/dev/blossomlab/parity/{name}");
         let data: Vec<u8> = fs::read(dir.join(&path))
             .ok()?
             .into_iter()
@@ -1810,7 +1810,7 @@ fn same_preparer(from: &Path, to: &Path, manifest: &serde_json::Value) -> bool {
         return false;
     }
     let mut sources = vec![
-        "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java".to_string(),
+        "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java".to_string(),
     ];
     for (_, value) in fields
         .iter()
@@ -8701,10 +8701,10 @@ pub fn {f}("
         let versions =
             std::env::temp_dir().join(format!("horizon-launcher-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&versions);
-        let oracle = "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java";
-        let camera = "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCameraOracle.java";
+        let oracle = "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java";
+        let camera = "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCameraOracle.java";
         let collision =
-            "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCollisionOracle.java";
+            "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCollisionOracle.java";
         let write = |tag: &str, path: &str, text: &str| {
             let path = versions.join(tag).join(path);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -8840,7 +8840,7 @@ pub fn {f}("
             for name in LEGACY_EXPORTERS {
                 write(
                     tag,
-                    &format!("mods/horizon/src/test/java/dev/horizonlab/parity/{name}"),
+                    &format!("mods/horizon/src/test/java/dev/blossomlab/parity/{name}"),
                     name,
                 );
             }
@@ -8895,13 +8895,13 @@ pub fn {f}("
         // Line endings as checked out don't count; an exporter's or the sources' change does.
         write(
             "v0.2.64",
-            "mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java",
+            "mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java",
             "ParityData.java\r",
         );
         assert_eq!(at("v0.2.64"), Some(1));
         write(
             "v0.2.64",
-            "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCollisionOracle.java",
+            "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCollisionOracle.java",
             "changed",
         );
         assert_eq!(at("v0.2.64"), None);
@@ -8931,7 +8931,7 @@ pub fn {f}("
             });
             write(tag, "research-lock.json", &lock.to_string());
         };
-        let oracle = "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java";
+        let oracle = "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java";
         release("v1");
         write("v1", oracle, "heightmap");
         write(
@@ -9001,7 +9001,7 @@ pub fn {f}("
             // test can't tell the native guard from that.
             write(
                 tag,
-                "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java",
+                "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java",
                 "",
             );
         }
@@ -9030,7 +9030,7 @@ pub fn {f}("
         write("ordinary", "research-lock.json", &lock.to_string());
         write(
             "ordinary",
-            "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java",
+            "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java",
             "",
         );
         assert_eq!(reuse_prepared(&versions, "ordinary"), Some("v1".into()));
@@ -9103,7 +9103,7 @@ pub fn {f}("
         let lock = serde_json::json!({
             "minecraft": {"version": "26.3", "client_sha1": "c", "server_sha1": "s"}
         });
-        let oracle = "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java";
+        let oracle = "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java";
         for tag in ["v1", "fresh"] {
             write(tag, COMPLETE, "");
             write(tag, "research-lock.json", &lock.to_string());
@@ -9223,7 +9223,7 @@ pub fn {f}("
             write(tag, "research-lock.json", &lock.to_string());
             write(
                 tag,
-                "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaHeightmapOracle.java",
+                "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaHeightmapOracle.java",
                 "",
             );
         };

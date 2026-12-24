@@ -28,7 +28,7 @@ def main():
     for path in (report, vanilla, rust):
         path.unlink(missing_ok=True)
     sources = [Path(__file__).resolve(), lab.ROOT / 'tools/oracle_harness.py',
-               lab.ROOT / f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java']
+               lab.ROOT / f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java']
     sources.extend(lab.ROOT / 'crates/horizon-client/src' / name for name in (
         'menu.rs', 'menu/crafting_take.rs', 'motion.rs', 'game/blocks/stations.rs',
         'game/blocks/stations/draw.rs', 'game/network/remote_stations.rs', 'game/interface/play_keys.rs',

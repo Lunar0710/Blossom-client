@@ -70,7 +70,7 @@ def main():
     fluid_tags=fluid_resources(jars['server'])
     if fluid_tags!=fluid_resources(jars['client']):raise ValueError('reference fluid tags differ')
     (build/'fluid-tags.json').write_text(json.dumps(fluid_tags,separators=(',',':')))
-    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFeatureRegionOracle.java"
+    oracle=lab.ROOT/"mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFeatureRegionOracle.java"
     helper=oracle.with_name("VanillaHeightmapOracle.java")
     placement_helper=oracle.with_name("VanillaPlacementOracle.java")
     sources=[oracle,helper,placement_helper,Path(__file__),lab.ROOT/"tools/test_rust_parity.py",lab.ROOT/"tools/test_worldgen_parity.py",lab.ROOT/"tools/lab.py",lab.ROOT/"Cargo.toml",lab.ROOT/"Cargo.lock",
@@ -83,7 +83,7 @@ def main():
     dependency_path=os.pathsep.join(map(str,libraries))
     run(["javac","--release",lock["minecraft"]["java_major"],"-proc:none","-cp",str(jars["server"])+os.pathsep+dependency_path,"-d",classes,oracle,helper,placement_helper],"compile-java")
     def java(side,mode,path):
-        run(["java","-Xmx1G","-cp",os.pathsep.join([str(classes),str(jars[side]),dependency_path]),"dev.horizonlab.parity.VanillaFeatureRegionOracle",mode,path],side+"-"+mode)
+        run(["java","-Xmx1G","-cp",os.pathsep.join([str(classes),str(jars[side]),dependency_path]),"dev.blossomlab.parity.VanillaFeatureRegionOracle",mode,path],side+"-"+mode)
     for side in jars:java(side,"export",build/f"facts-{side}.json")
     facts=json.loads((build/"facts-server.json").read_text())
     if facts!=json.loads((build/"facts-client.json").read_text()):raise ValueError("client/server state facts differ")

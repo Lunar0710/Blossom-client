@@ -362,7 +362,7 @@ fn main() {
             },
         ),
     );
-    let sprite_cache = root.join("horizon-sprites.cache");
+    let sprite_cache = root.join("blossom-sprites.cache");
     // OptiFine connected-texture tiles, inserted by their path as `ConnectedTextures` does.
     let tiles: Vec<String> = (0..1100 * scale)
         .step_by(4)

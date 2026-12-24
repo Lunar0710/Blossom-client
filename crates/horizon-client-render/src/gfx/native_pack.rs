@@ -315,7 +315,7 @@ pub(in crate::gfx) fn install_kept(
     let runs = old.is_none_or(|old| {
         let made = old.reload_kept(device);
         if let Err(e) = &made {
-            log::warn!("Horizon shader pack: the running pack stops: {e}");
+            log::warn!("Blossom shader pack: the running pack stops: {e}");
         }
         made.is_ok()
     });
@@ -580,7 +580,7 @@ impl NativePack {
             .filter(|_| {
                 if !compute_supported {
                     log::warn!(
-                        "Horizon native shader: skipping [displacement] because compute shaders \
+                        "Blossom native shader: skipping [displacement] because compute shaders \
                          are unsupported on this GPU/backend"
                     );
                 }
@@ -593,7 +593,7 @@ impl NativePack {
             .filter(|_| {
                 if !terrain.indirect {
                     log::warn!(
-                        "Horizon native shader: skipping [displacement] because indirect draws \
+                        "Blossom native shader: skipping [displacement] because indirect draws \
                          are unsupported on this GPU/backend"
                     );
                 }

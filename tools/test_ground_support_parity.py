@@ -60,7 +60,7 @@ def main():
     lock,jars,libraries=base.verify_artifacts()
     build=lab.LOCAL/'rust-ground-support-parity';build.mkdir(exist_ok=True)
     report_path=build/'report.json';report_path.unlink(missing_ok=True)
-    oracle_dir=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity'
+    oracle_dir=lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity'
     oracles=[oracle_dir/(name+'.java') for name in ['VanillaBlockCollisionScanOracle','VanillaGroundStateOracle','VanillaFaceSupportOracle']]
     sources=[*oracles,Path(__file__),lab.ROOT/'tools/test_block_collision_scan_parity.py',lab.ROOT/'tools/test_rust_parity.py',lab.ROOT/'tools/lab.py',lab.ROOT/'Cargo.toml',lab.ROOT/'Cargo.lock']
     for crate in ['horizon-core','horizon-world']:sources += [lab.ROOT/'crates'/crate/'Cargo.toml',*sorted((lab.ROOT/'crates'/crate/'src').rglob('*.rs'))]
@@ -87,7 +87,7 @@ def main():
         results=[]
         for group,oracle in zip(['selection','state'],['VanillaBlockCollisionScanOracle','VanillaGroundStateOracle']):
             directory=build/group
-            run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jar),dependencies]),'dev.horizonlab.parity.'+oracle,side,directory],side+'-'+group)
+            run(['java','-Xmx512M','-cp',os.pathsep.join([str(classes),str(jar),dependencies]),'dev.blossomlab.parity.'+oracle,side,directory],side+'-'+group)
             reference=directory/(side+'.txt');matched=base.compare(reference,directory/'rust.txt')
             results.append(dict(group=group,matched_output_lines=matched,output_sha256=lab.digest(reference,'sha256'),rust_output_sha256=lab.digest(directory/'rust.txt','sha256')))
             print(f'{side}: {matched:,} ground-{group} lines match',flush=True)

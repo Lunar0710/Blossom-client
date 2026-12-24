@@ -8,8 +8,8 @@ list comes from VanillaCommandSuggestionsExporter run against the pinned
 client jar:
 
   javac --release 25 -proc:none -sourcepath mods/horizon/src/test/java -cp CLIENT_CP \\
-      -d BUILD mods/horizon/src/test/java/dev/horizonlab/parity/VanillaCommandSuggestionsExporter.java
-  java -cp BUILD:CLIENT_CP dev.horizonlab.parity.VanillaCommandSuggestionsExporter suggestions.tsv
+      -d BUILD mods/horizon/src/test/java/dev/blossomlab/parity/VanillaCommandSuggestionsExporter.java
+  java -cp BUILD:CLIENT_CP dev.blossomlab.parity.VanillaCommandSuggestionsExporter suggestions.tsv
   generate_command_suggestions.py suggestions.tsv
 """
 import argparse

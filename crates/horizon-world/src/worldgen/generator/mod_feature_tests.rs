@@ -41,7 +41,7 @@ fn generator(seed: i64) -> OverworldGenerator {
     let root = std::env::var_os("HORIZON_TEST_RESOURCES")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.4.1")
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.4.1")
         });
     assert!(
         root.join("worldgen/world_presets.json").exists(),
@@ -211,7 +211,7 @@ fn biome_marker_generator(
     let root = std::env::var_os("HORIZON_TEST_RESOURCES")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.3")
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.3")
         });
     assert!(
         root.join("worldgen/world_presets.json").exists(),
@@ -352,7 +352,7 @@ fn a_mod_feature_reads_dimension_and_seed_during_decoration() {
     let root = std::env::var_os("HORIZON_TEST_RESOURCES")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.3")
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.3")
         });
     assert!(
         root.join("worldgen/world_presets.json").exists(),

@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn a_sheep_keeps_its_dyed_and_sheared_wool() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -34,7 +34,7 @@ fn a_sheep_keeps_its_dyed_and_sheared_wool() {
 #[test]
 fn a_snow_golem_keeps_its_pumpkin_state() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -111,7 +111,7 @@ fn a_hoglin_keeps_cannot_be_hunted_and_is_no_prey() {
 #[test]
 fn a_death_loot_table_round_trips() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -154,7 +154,7 @@ fn a_death_loot_table_round_trips() {
 #[test]
 fn a_rabbit_keeps_how_full_of_carrots_it_is() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -182,7 +182,7 @@ fn a_rabbit_keeps_how_full_of_carrots_it_is() {
 #[test]
 fn an_ocelot_keeps_its_trust() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -214,7 +214,7 @@ fn an_ocelot_keeps_its_trust() {
 fn a_mannequin_keeps_its_immovable_flag_and_description() {
     use crate::mobs::MannequinDescription as D;
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -292,7 +292,7 @@ pub(crate) fn register_test_mod_effects() {
 #[test]
 fn a_mob_keeps_a_mod_effect() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -321,7 +321,7 @@ fn a_mob_keeps_a_mod_effect() {
 #[test]
 fn an_amplifier_of_zero_is_left_out_of_active_effects() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -361,7 +361,7 @@ fn an_amplifier_of_zero_is_left_out_of_active_effects() {
 #[test]
 fn farm_animals_keep_their_variant_and_sound_variant() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -466,7 +466,7 @@ fn parrots_omit_raw_age_and_pigs_keep_modeled_age() {
 #[test]
 fn a_baby_villager_keeps_its_age() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -514,7 +514,7 @@ fn a_baby_villager_keeps_its_age() {
 #[test]
 fn a_dolphins_moistness_and_fish_survive_a_save() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -557,7 +557,7 @@ fn a_dolphins_moistness_and_fish_survive_a_save() {
 #[test]
 fn a_wandering_traders_countdown_and_target_survive_a_save() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -597,7 +597,7 @@ fn a_wandering_traders_countdown_and_target_survive_a_save() {
 #[test]
 fn mobs_keep_their_variant_puff_state_carried_block_and_conversion_times() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;

@@ -45,7 +45,7 @@ def main():
     report_path = build / 'report.json'
     report_path.unlink(missing_ok=True)
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaStructureStartOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaStructureStartOracle.java'
     probe = lab.ROOT / 'crates/horizon-world/examples/probe/structure_start_nbt.rs'
     sources = [oracle, probe, Path(__file__), lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock', lab.ROOT / 'crates/horizon-world/Cargo.toml',
@@ -78,7 +78,7 @@ def main():
         env = dict(os.environ, HORIZON_START_NBT='1', HORIZON_DIMENSION=dimension,
                    HORIZON_CHUNKS=';'.join(f'{x},{z}' for x, z in chunks))
         run(['java', '-Xmx2g', '-cp', str(classes) + os.pathsep + dependencies,
-             'dev.horizonlab.parity.VanillaStructureStartOracle', out, seed, 0, 0, 0, 0], 'client-' + name, env)
+             'dev.blossomlab.parity.VanillaStructureStartOracle', out, seed, 0, 0, 0, 0], 'client-' + name, env)
         vanilla += sorted(l for l in out.read_text(encoding='utf-8').splitlines() if l.startswith('nbt '))
         probe_out = subprocess.check_output([str(binary), 'structure_start_nbt', str(resources), str(seed), dimension,
                                              *(f'{x},{z}' for x, z in chunks)], text=True)

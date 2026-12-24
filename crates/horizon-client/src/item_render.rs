@@ -944,7 +944,7 @@ fn load_definitions(root: &ResourceSource) -> BTreeMap<String, ClientItem> {
                     out.insert(format!("{namespace}:{id}"), item);
                 }
                 Err(error) => {
-                    log::warn!("Horizon: item definition {namespace}:{id} not loaded: {error}")
+                    log::warn!("Blossom: item definition {namespace}:{id} not loaded: {error}")
                 }
             }
         }
@@ -1848,7 +1848,7 @@ fn warn_nested_stack_once(item: &str, reason: &'static str) {
         .insert((item.to_owned(), reason))
     {
         log::warn!(
-            "Horizon: a special model renderer for {item} was refused ({reason}); the item draws the missing model"
+            "Blossom: a special model renderer for {item} was refused ({reason}); the item draws the missing model"
         );
     }
 }
@@ -1862,7 +1862,7 @@ fn warn_unknown_part_once(model: &str) {
         .insert(model.to_owned())
     {
         log::warn!(
-            "Horizon: a special model renderer drew the model {model}, which no pack has; the item draws the missing model"
+            "Blossom: a special model renderer drew the model {model}, which no pack has; the item draws the missing model"
         );
     }
 }
@@ -2931,7 +2931,7 @@ mod tests {
         use crate::mobs::skin::{Skin, SkinModels};
         use horizon_assets::item_model::{NoEnv, StackView};
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-models.json").exists() {
             eprintln!("no prepared resources: skipped");

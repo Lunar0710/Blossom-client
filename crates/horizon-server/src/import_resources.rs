@@ -3,7 +3,7 @@
 //! without Java needs no `prepare`. docs/server.md, section "Game files".
 //!
 //! The folder is checked first (the same checks the engine makes at start, plus the `minecraft` version
-//! stamp in `horizon-resources.json` against the pinned version), copied beside its destination, and
+//! stamp in `blossom-resources.json` against the pinned version), copied beside its destination, and
 //! moved in with a rename. The previous copy is put back if any step fails.
 
 use crate::engine;
@@ -39,7 +39,7 @@ fn destination_for(dir: &Path, configured: &str, installer: Option<PathBuf>) -> 
 pub fn command(dir: &Path, args: &[String]) -> Result<(), String> {
     let [source] = args else {
         return Err(
-            "import-resources needs the prepared folder to copy (one with horizon-resources.json)"
+            "import-resources needs the prepared folder to copy (one with blossom-resources.json)"
                 .into(),
         );
     };
@@ -57,10 +57,10 @@ pub fn problems(source: &Path) -> Vec<String> {
     if !source.is_dir() {
         return vec![format!("{} is not a folder", source.display())];
     }
-    let manifest = source.join("horizon-resources.json");
+    let manifest = source.join("blossom-resources.json");
     let Ok(text) = std::fs::read_to_string(&manifest) else {
         return vec![format!(
-            "{} has no horizon-resources.json: it is not a prepared folder (the launcher writes one, or \
+            "{} has no blossom-resources.json: it is not a prepared folder (the launcher writes one, or \
              `horizon-prepare --prepare`)",
             source.display()
         )];
@@ -73,9 +73,9 @@ pub fn problems(source: &Path) -> Vec<String> {
                 "prepared for Minecraft {other}, this server needs {GAME_VERSION}: prepare {GAME_VERSION} \
                  and import that"
             )),
-            None => out.push("horizon-resources.json names no Minecraft version".into()),
+            None => out.push("blossom-resources.json names no Minecraft version".into()),
         },
-        Err(e) => out.push(format!("horizon-resources.json is not valid JSON ({e})")),
+        Err(e) => out.push(format!("blossom-resources.json is not valid JSON ({e})")),
     }
     // The file and checksum checks the engine makes at start; its message lists one problem per line.
     if let Err(e) = engine::check_prepared(source) {
@@ -84,7 +84,7 @@ pub fn problems(source: &Path) -> Vec<String> {
                 .filter(|l| l.starts_with("  "))
                 .map(|l| l.trim().to_owned())
                 // The version problem above already covers an unreadable or invalid manifest.
-                .filter(|l| !l.starts_with("horizon-resources.json")),
+                .filter(|l| !l.starts_with("blossom-resources.json")),
         );
     }
     out
@@ -210,7 +210,7 @@ mod tests {
             tag.as_bytes(),
         );
         put(
-            &dir.join("horizon-resources.json"),
+            &dir.join("blossom-resources.json"),
             format!("{{\"schema\": 1, \"minecraft\": \"{minecraft}\"}}").as_bytes(),
         );
         dir
@@ -260,7 +260,7 @@ mod tests {
         put(&target.join("stale.txt"), b"old");
         import(&source, &target, &mut || Ok(())).unwrap();
         assert_eq!(tag(&target), "new");
-        assert!(target.join("horizon-resources.json").is_file());
+        assert!(target.join("blossom-resources.json").is_file());
         assert!(
             !target.join("stale.txt").exists(),
             "the old copy is replaced, not merged"
@@ -295,9 +295,9 @@ mod tests {
         let e = import(&source, &target, &mut || Ok(())).unwrap_err();
         assert!(e.contains("registries.json is missing"), "{e}");
         assert!(!target.exists());
-        std::fs::remove_file(source.join("horizon-resources.json")).unwrap();
+        std::fs::remove_file(source.join("blossom-resources.json")).unwrap();
         let e = import(&source, &target, &mut || Ok(())).unwrap_err();
-        assert!(e.contains("no horizon-resources.json"), "{e}");
+        assert!(e.contains("no blossom-resources.json"), "{e}");
         let e = import(&root.join("nope"), &target, &mut || Ok(())).unwrap_err();
         assert!(e.contains("is not a folder"), "{e}");
         let _ = std::fs::remove_dir_all(&root);

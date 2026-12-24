@@ -2264,7 +2264,7 @@ fn serve_login(
         match login_profile_properties(changed) {
             Some(changed) => properties = changed,
             None => log::warn!(
-                "Horizon: a mod's login profile for {name} is past the profile limits; keeping the login's own"
+                "Blossom: a mod's login profile for {name} is past the profile limits; keeping the login's own"
             ),
         }
     }
@@ -2695,7 +2695,7 @@ fn configure(
         let _ = send(c, cfg::Clientbound::Disconnect(cfg::Disconnect { reason }));
         if let Some(log) = &shared.config.log {
             let line =
-                format!("Disconnecting {name}: its client is \"{brand}\", not Horizon ({text})");
+                format!("Disconnecting {name}: its client is \"{brand}\", not Blossom ({text})");
             (log.write)("Server thread", "INFO", &line);
         }
         lost(shared, &format!("{name} ({})", uuid_string(uuid)), text);
@@ -3735,7 +3735,7 @@ impl io_pool::Session for PlayConn {
             .is_err()
         {
             log::warn!(
-                "Horizon: conn {}'s leave was dropped; the hub keeps its guest until a duplicate login replaces it",
+                "Blossom: conn {}'s leave was dropped; the hub keeps its guest until a duplicate login replaces it",
                 self.conn
             );
         }
@@ -5241,7 +5241,7 @@ mod tests {
                         let _ = c.send(&cfg::Serverbound::SelectKnownPacks(p).encode());
                     }
                     cfg::Clientbound::Disconnect(d) => {
-                        assert!(!compatible, "compatible empty Horizon peer refused");
+                        assert!(!compatible, "compatible empty Blossom peer refused");
                         let text = horizon_protocol::text::plain(&d.reason, &Default::default());
                         assert!(text.contains(if wrong_version {
                             "protocol version"
@@ -5251,22 +5251,22 @@ mod tests {
                         // The reason says which builds met, and that an older client updates.
                         let server = crate::build_mismatch::this_build();
                         assert!(
-                            text.starts_with(&format!("This server runs Horizon {server}; ")),
+                            text.starts_with(&format!("This server runs Blossom {server}; ")),
                             "{text}"
                         );
                         if wrong_version {
                             assert!(
-                                text.contains(&format!("your game is Horizon {client_build}."))
+                                text.contains(&format!("your game is Blossom {client_build}."))
                             );
                         } else {
                             assert!(text.contains(
-                                "your game is an older Horizon build. Update your game to join."
+                                "your game is an older Blossom build. Update your game to join."
                             ));
                         }
                         break;
                     }
                     cfg::Clientbound::FinishConfiguration(_) => {
-                        assert!(compatible, "old Horizon client admitted");
+                        assert!(compatible, "old Blossom client admitted");
                         c.send(
                             &cfg::Serverbound::FinishConfiguration(
                                 horizon_protocol::packets::Empty,

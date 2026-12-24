@@ -188,7 +188,7 @@ def main():
         'crates/horizon-client/src/game/items/spear_stab_fixture.rs',
         'crates/horizon-client/src/game/interface/dispense_fixture.rs',
         'crates/horizon-client/src/lan/guest.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaDispenserOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaDispenserOracle.java',
         'tools/test_special_attack_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     work = args.work.resolve()
@@ -218,10 +218,10 @@ def main():
     with tempfile.TemporaryDirectory(prefix='special-attack-') as scratch:
         subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                         '-sourcepath', str(sources), '-cp', dependencies, '-d', str(classes),
-                        str(sources / 'dev/horizonlab/parity/VanillaDispenserOracle.java')],
+                        str(sources / 'dev/blossomlab/parity/VanillaDispenserOracle.java')],
                        cwd=scratch, check=True)
         subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                        'dev.horizonlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
+                        'dev.blossomlab.parity.VanillaDispenserOracle', str(args.resources.resolve()),
                         str(input_path), str(work / 'native.txt')], cwd=scratch, check=True)
         subprocess.run(
             [str(binary), 'game::special_attack_fixture::tests::special_attack_cases_without_world_startup',

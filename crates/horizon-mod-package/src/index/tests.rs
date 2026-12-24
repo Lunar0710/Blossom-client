@@ -682,7 +682,7 @@ fn a_shader_pack_for_a_line_only_the_game_serves_keeps_the_index_s_checks() {
     ] {
         let e = refused.unwrap_err();
         assert!(
-            e.contains("needs shader API 0.1; this Horizon serves 0.2"),
+            e.contains("needs shader API 0.1; this Blossom serves 0.2"),
             "{e}"
         );
     }
@@ -1277,7 +1277,7 @@ fn check_release_dependencies_rejects_missing_unsatisfied_and_revoked_providers(
         name: "Core Lib".into(),
         summary: "Library".into(),
         description: String::new(),
-        authors: vec!["Horizon".into()],
+        authors: vec!["Blossom".into()],
         owners: vec!["horizon".into()],
         owner_ids: Vec::new(),
         companion_of: None,

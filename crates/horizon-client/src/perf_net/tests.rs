@@ -204,7 +204,7 @@ fn the_server_judges_by_brand_then_level_then_what_runs() {
 #[test]
 fn only_a_horizon_brand_may_ask() {
     let now = Instant::now();
-    for brand in ["vanilla", "", "horizon-studio", "Horizon"] {
+    for brand in ["vanilla", "", "horizon-studio", "Blossom"] {
         let mut link = Link::default();
         assert_eq!(link.ask(brand, now), Err(Unsent::NotHorizon), "{brand:?}");
         assert!(link.is_idle());

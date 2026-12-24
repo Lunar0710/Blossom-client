@@ -874,7 +874,7 @@ def main():
     report=build/'report.json';report.unlink(missing_ok=True)
     resources=lab.LOCAL/'horizon-client'/lock['minecraft']['version']
     resource_hash=client.resource_fingerprint(resources)
-    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSceneMotionOracle.java'
+    oracle=lab.ROOT/'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSceneMotionOracle.java'
     helpers=[oracle.with_name(name+'.java') for name in ['VanillaSceneCollisionOracle','VanillaRegistryCollisionScanOracle',
         'VanillaHeightmapOracle','VanillaCollisionOracle','VanillaBlockStateCodecOracle','VanillaSuffocationOracle',
         'VanillaFaceSupportOracle','VanillaEntityAttributeOracle','VanillaBlockLandingOracle','VanillaMovementRegistryOracle','VanillaDamageSourceOracle']]
@@ -907,7 +907,7 @@ def main():
     references=[]
     for side,jar in jars.items():
         run(['java','-Xmx768M','-cp',os.pathsep.join([str(classes),str(jar),dependencies]),
-             'dev.horizonlab.parity.VanillaSceneMotionOracle',side,build,resources],side)
+             'dev.blossomlab.parity.VanillaSceneMotionOracle',side,build,resources],side)
         replay_hash=lab.digest(build/('inputs-'+side+'.txt'),'sha256')
         run([binary,'scene_motion_probe',resources,build,side],'rust-'+side)
         if replay_hash!=lab.digest(build/('inputs-'+side+'.txt'),'sha256'):raise AssertionError('Identity replay changed')

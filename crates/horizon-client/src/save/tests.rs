@@ -143,7 +143,7 @@ fn native_world_guard_precedes_metadata_and_refuses_legacy_open() {
     );
     assert_eq!(
         incompatible_version(path).as_deref(),
-        Some("Horizon native chunk storage")
+        Some("Blossom native chunk storage")
     );
     assert!(Level::read(path).is_none());
     assert!(Level::default().write(path).is_err());

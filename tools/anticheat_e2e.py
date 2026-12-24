@@ -682,7 +682,7 @@ class VanillaClient:
         classes.mkdir(parents=True)
         jars = os.pathsep.join(map(str, vanilla_client.classpath()))
         release = str(lab.config()[0]['minecraft']['java_major'])
-        mover = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMover.java'
+        mover = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMover.java'
         subprocess.run(['javac', '--release', release, '-proc:none', '-nowarn', '-cp', jars, '-d', classes, mover],
                        check=True, capture_output=True)
         args = argparse.Namespace(name=name, join=address, world=None, game_dir=work / 'client', assets=None,
@@ -692,7 +692,7 @@ class VanillaClient:
         command = vanilla_client.command(args)
         cp = command.index('-cp') + 1
         command[cp] = os.pathsep.join([str(classes), command[cp]])
-        command[command.index('net.minecraft.client.main.Main')] = 'dev.horizonlab.parity.VanillaMover'
+        command[command.index('net.minecraft.client.main.Main')] = 'dev.blossomlab.parity.VanillaMover'
         self.log = open(log, 'w')
         self.ready = threading.Event()
         self.positions = []

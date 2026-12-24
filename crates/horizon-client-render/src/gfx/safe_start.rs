@@ -111,7 +111,7 @@ fn take_watchdog_with_env(
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => {
             log::warn!(
-                "Horizon renderer: the last start hung while picking a GPU ({}), but {FILE} can't be read ({e}); graphicsApi is unchanged",
+                "Blossom renderer: the last start hung while picking a GPU ({}), but {FILE} can't be read ({e}); graphicsApi is unchanged",
                 hung.name()
             );
             return None;
@@ -124,7 +124,7 @@ fn take_watchdog_with_env(
         return None;
     }
     log::warn!(
-        "Horizon renderer: the last start hung while picking a GPU with {}; holding graphics backend at {} for this driver",
+        "Blossom renderer: the last start hung while picking a GPU with {}; holding graphics backend at {} for this driver",
         hung.name(),
         next.name()
     );
@@ -180,7 +180,7 @@ pub fn take(dir: &std::path::Path) -> Option<String> {
     };
     if !loss.hdr {
         log::warn!(
-            "Horizon renderer: the last start lost the graphics device with HDR output off, so HDR output was not the cause"
+            "Blossom renderer: the last start lost the graphics device with HDR output off, so HDR output was not the cause"
         );
         let _ = std::fs::remove_file(&marker);
         return None;
@@ -191,13 +191,13 @@ pub fn take(dir: &std::path::Path) -> Option<String> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(e) => {
             log::warn!(
-                "Horizon renderer: the last start lost the graphics device with HDR output on, but {FILE} can't be read ({e}); HDR output is not held back"
+                "Blossom renderer: the last start lost the graphics device with HDR output on, but {FILE} can't be read ({e}); HDR output is not held back"
             );
             return None;
         }
     };
     log::warn!(
-        "Horizon renderer: the last start lost the graphics device with HDR output on: HDR output is held back on that graphics driver ({})",
+        "Blossom renderer: the last start lost the graphics device with HDR output on: HDR output is held back on that graphics driver ({})",
         loss.driver
     );
     let mut g = Graphics::parse(&settings);

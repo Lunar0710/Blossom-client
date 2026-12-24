@@ -17,7 +17,7 @@ counter to 0, otherwise it becomes 100 for the fade-out.
 | Existing server caller | Pair |
 | --- | --- |
 | Morning, acting player or stored guest | `(false, false)` |
-| Leave-bed packet, button, close chat, or Horizon's leave/sneak path | `(false, true)` |
+| Leave-bed packet, button, close chat, or Blossom's leave/sneak path | `(false, true)` |
 | Player bed-rule refusal | `(false, true)` |
 | Missing bed / living-entity continuation failure | `(true, true)` |
 | Death or missing acting body | `(true, true)` |

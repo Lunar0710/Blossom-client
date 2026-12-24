@@ -13,7 +13,7 @@ pub trait Hooks {
         contract = "collect",
         out = "handlers",
         answered_by = "mod",
-        neoforge = "none (no NeoForge counterpart; permission nodes are a Horizon service)"
+        neoforge = "none (no NeoForge counterpart; permission nodes are a Blossom service)"
     )]
     fn permission_gather_handler();
 }

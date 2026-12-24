@@ -60,7 +60,7 @@ def main():
                  lab.ROOT / "crates/horizon-client/src/game/network/remote/input.rs",
                  lab.ROOT / "crates/horizon-client/src/game/network/remote/use_prediction.rs",
                  lab.ROOT / "crates/horizon-client/src/game/items/hand.rs",
-                 lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java"])
+                 lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java"])
 
 
 if __name__ == "__main__":

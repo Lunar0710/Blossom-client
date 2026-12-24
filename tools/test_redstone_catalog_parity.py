@@ -244,11 +244,11 @@ def main():
     classes.mkdir(exist_ok=True)
     deps = os.pathsep.join(map(str, [jars['server'], *libraries]))
     java_root = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = java_root / 'dev/horizonlab/parity/VanillaRedstoneCatalogOracle.java'
+    oracle = java_root / 'dev/blossomlab/parity/VanillaRedstoneCatalogOracle.java'
     started = time.time()
     run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn', '-sourcepath', str(java_root),
               '-cp', deps, '-d', str(classes), str(oracle)], args.full)
-    run(['java', '-Xmx4G', '-cp', str(classes) + os.pathsep + deps, 'dev.horizonlab.parity.VanillaRedstoneCatalogOracle',
+    run(['java', '-Xmx4G', '-cp', str(classes) + os.pathsep + deps, 'dev.blossomlab.parity.VanillaRedstoneCatalogOracle',
               str(work / 'vanilla-cases.jsonl'), str(work / 'vanilla.txt')], args.full, stdout=subprocess.DEVNULL)
     vanilla = split((work / 'vanilla.txt').read_text())
     for case in cases:

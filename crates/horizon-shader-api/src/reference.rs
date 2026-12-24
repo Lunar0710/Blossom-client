@@ -75,7 +75,7 @@ pub const PATH: &str = "docs/api/shaders-reference-0.2.md";
 /// The line's rules, after the introduction.
 const RULES: &str = "\
 **Preview** ([stability.md](stability.md)), final: `horizon-shader check` takes 0.2 packs, the registry lists them and
-the game draws them. The game alone refuses two keys for now, which a later Horizon draws: `[frame] primaries =
+the game draws them. The game alone refuses two keys for now, which a later Blossom draws: `[frame] primaries =
 \"bt2020\"` and `[motion]`. What this page says stays; a change that breaks a 0.2 pack only comes with a new line
 (0.3), after a deprecation.
 The design: [hdr-linear-light.md](../design/hdr-linear-light.md).
@@ -84,7 +84,7 @@ The design: [hdr-linear-light.md](../design/hdr-linear-light.md).
 
 Every colour a 0.2 stage reads or returns is **linear light**: BT.709 (sRGB) primaries by default, scene-referred,
 1.0 is vanilla's white at paper white, more is brighter. A pack may ask for BT.2020 primaries, which hold colours
-outside sRGB, with `[frame] primaries` (below). Horizon decodes vanilla's values with a 2.2 power (vanilla's, not
+outside sRGB, with `[frame] primaries` (below). Blossom decodes vanilla's values with a 2.2 power (vanilla's, not
 the piecewise sRGB curve), replacing negatives and NaN with 0 first, and encodes a stage's result the same way where
 the frame stores gamma (`[frame] blend`, below).
 
@@ -94,7 +94,7 @@ the frame stores gamma (`[frame] blend`, below).
   the pack's targets and kept resources, `opaque_color`, `reflection`, `shadow_color`).
 - **Data:** depth, normals, `light` levels, `emission`, every channel of the LabPBR maps, and the pack's
   `[[textures]]`.
-- **`[[lights]]` and `[[particle_lights]]` colours** are written in vanilla's gamma, and Horizon decodes
+- **`[[lights]]` and `[[particle_lights]]` colours** are written in vanilla's gamma, and Blossom decodes
   them: `block_light_color` and `colored_light` are linear. `block_light_colors` holds them as written; read it through
   `block_light_color`.
 - **Alpha is coverage only**, never light: brightness is in rgb alone. A post pass's alpha is ignored, but for one with
@@ -112,7 +112,7 @@ later material outputs come as helpers.
 **New names reach a stage only if the pack asked for them.** A later release puts a new name before your files (a
 helper, a struct, a resource, a constant) only under a manifest key the pack sets, or in a stage added later, whose
 prelude is its own. A stage a pack has today keeps the names it has today, so a name of your own that is free now
-stays yours: an addition doesn't break a pack that didn't ask for it. Names starting with `horizon_` are Horizon's
+stays yours: an addition doesn't break a pack that didn't ask for it. Names starting with `horizon_` are Blossom's
 already, and new fields can't collide, since you don't construct those structs.
 
 ## The display
@@ -121,18 +121,18 @@ already, and new fields can't collide, since you don't construct those structs.
 on, where the device keeps the HUD on a layer of its own, a 0.2 pack sees the display's: `hdr` 1, `paper_white` and
 `peak` in nits, `headroom` the peak over paper white (at least 1) and `black_level` the display's black in nits.
 Otherwise it sees SDR: `hdr` 0, `headroom` 1, `paper_white` and `peak` 80, `black_level` 0, and its picture ends on an
-8-bit frame, clipped at white, before the camera overlays and the HUD draw. Horizon lifts the shadows onto
+8-bit frame, clipped at white, before the camera overlays and the HUD draw. Blossom lifts the shadows onto
 `black_level` after `[tonemap]`: read it, but don't apply it.
 
 ## `[frame] blend`
 
-`blend = \"gamma\"` (the default) keeps the frame in vanilla's gamma, values above 1 kept: Horizon encodes the material,
+`blend = \"gamma\"` (the default) keeps the frame in vanilla's gamma, values above 1 kept: Blossom encodes the material,
 sky and weather stages' results before they are stored and blended, so glass, water, clouds and particles blend as
-vanilla's. `blend = \"linear\"` stores linear light, so see-through draws blend as light does: Horizon stores those
+vanilla's. `blend = \"linear\"` stores linear light, so see-through draws blend as light does: Blossom stores those
 stages' results as they are and decodes its own draws (entities, particles, clouds, weather, the stages a pack leaves
 out), so a solid surface looks as under `\"gamma\"`. A stage sees the same values either way. Where the device can't
 draw a float frame the pack draws on an 8-bit one, in gamma. Under `\"linear\"` resource packs' `core/sky`,
-`core/stars` and `core/rendertype_lines` shaders, which write gamma, give way to Horizon's own sky, stars and block
+`core/stars` and `core/rendertype_lines` shaders, which write gamma, give way to Blossom's own sky, stars and block
 outline.
 
 ## `[frame] primaries`
@@ -145,11 +145,11 @@ space the pack's colours are in, and `frame.luminance` holds that space's lumina
 
 ## `[frame] fog`
 
-`fog = \"engine\"` (the default): Horizon mixes vanilla's fog over what the material and entity stages return. With
-`fog = \"pack\"` the pack fogs what its stages draw: Horizon skips its fog there, and scales the enchantment glint it
-adds after `entity` by `1 - vanilla_fog(position)`, as vanilla's fog over it would. What Horizon draws itself keeps
+`fog = \"engine\"` (the default): Blossom mixes vanilla's fog over what the material and entity stages return. With
+`fog = \"pack\"` the pack fogs what its stages draw: Blossom skips its fog there, and scales the enchantment glint it
+adds after `entity` by `1 - vanilla_fog(position)`, as vanilla's fog over it would. What Blossom draws itself keeps
 vanilla's fog: clouds, the sun and moon, block outlines, beams, the water mirror's terrain, the fade of newly loaded
-terrain toward `frame.fog_color`, and, without an `[entity]` stage, items, particles and the hand. The sky, weather and post stages get no fog from Horizon
+terrain toward `frame.fog_color`, and, without an `[entity]` stage, items, particles and the hand. The sky, weather and post stages get no fog from Blossom
 either way. Every pack has `frame.fog_environment` and `frame.fog_render` (below) in every stage; a pack with the key
 also has, in every stage:
 
@@ -161,19 +161,19 @@ also has, in every stage:
 
 Vanilla mixes in its gamma, under either `[frame] blend`:
 `pow(mix(pow(c, vec3(1.0 / 2.2)), pow(frame.fog_color, vec3(1.0 / 2.2)), vanilla_fog(input.position)), vec3(2.2))` on
-the lit rgb, alpha kept. Horizon's own takes the distance at each corner and interpolates it, `vanilla_fog` at each
+the lit rgb, alpha kept. Blossom's own takes the distance at each corner and interpolates it, `vanilla_fog` at each
 point, so a pack's copy may round a step apart on large faces. Mixing the linear values instead is fog as light
 scatters, a little denser in the middle tones. A post pass fogs what the stages don't draw from `scene_depth`
-(`vanilla_fog(view_position(uv, depth))`), and traced hits from `hit.position`, which Horizon never fogs.
+(`vanilla_fog(view_position(uv, depth))`), and traced hits from `hit.position`, which Blossom never fogs.
 `[material] fog`, from before, is gone: the check refuses it and names `[frame] fog`.
 
 ## `[frame] jitter`
 
 `jitter = false` (the default): while the pack's `[[post]]` chain draws the frame, the world's projection stands still
-(Anti-aliasing, below). With `jitter = true` Horizon moves it every frame by TAA's sub-pixel offset, a Halton (2, 3)
+(Anti-aliasing, below). With `jitter = true` Blossom moves it every frame by TAA's sub-pixel offset, a Halton (2, 3)
 sequence over 8 frames at the size the world draws at, and says it in `frame.jitter` and `frame.previous_jitter`, so
 that a temporal pass in `[[post]]` gathers what falls between pixels. `jitter = \"<option>\"` does that while the option
-is not 0 (a bool on, a number other than 0), so the offset stops with the pack's own pass. Horizon adds no resolve,
+is not 0 (a bool on, a number other than 0), so the offset stops with the pack's own pass. Blossom adds no resolve,
 history or upscaling of its own: a pack that turns it on without a pass that undoes it shows the world shaking by half
 a pixel. Rebuild points from `scene_depth` with `vec4<f32>(ndc.xy - frame.jitter, depth, 1.0)` (the post prelude's
 `view_position` leaves the offset in, half a pixel at most), and reproject with `frame.previous_jitter`. Motion vectors
@@ -227,7 +227,7 @@ fn ray_tracing() -> String {
          are free for the pack's own), and only in a stage whose files name one of them outside a comment, which alone\n  \
          binds them. `struct RayLight`: `position: vec3<f32>`, the centre of its block, camera-relative from the player's\n  \
          camera (`frame.camera_position`) in every pass, as `trace`'s `origin` and `view_position` are (the water mirror\n  \
-         is drawn by Horizon's own terrain shader, and the shadow map with the vertex stage, which can't reach the light\n  \
+         is drawn by Blossom's own terrain shader, and the shadow map with the vertex stage, which can't reach the light\n  \
          functions: no pass reads them from another camera); `level: f32`,\n  \
          vanilla's light level of the block, 1 to 15 (a terrain hit's `RayHit.emission` times 15); `color: vec3<f32>`,\n  \
          its `[[lights]]` colour decoded to linear as `block_light_color`'s is, white for a block the pack gives none;\n  \
@@ -265,7 +265,7 @@ fn ray_tracing() -> String {
          `RAY_STOP` (1) keeps it as the nearest hit so far, which shortens the ray to it, `RAY_END` (2) ends the query now,\n  \
          the hit being the nearest kept by then. The result is that nearest candidate, as `trace_layers` gives a hit;\n  \
          `distance` is negative where a step kept none. `struct RayCandidate`: `distance: f32`, along the ray in blocks, and `layer: u32`, `RAY_SOLID`,\n  \
-         `RAY_TRANSLUCENT` or `RAY_ENTITY`; its other fields are Horizon's. Functions read the rest, paid for only where\n  \
+         `RAY_TRANSLUCENT` or `RAY_ENTITY`; its other fields are Blossom's. Functions read the rest, paid for only where\n  \
          called, each the `RayHit` field of its name as if the candidate were the hit: `fn candidate_albedo(c:\n  \
          RayCandidate) -> vec4<f32>`, `candidate_tint` (a `vec4<f32>`; calling it binds the scene's looks, as reading\n  \
          `RayHit.tint` does), `candidate_material`, `candidate_tags` and `candidate_fluid` (each a `u32`). And `fn\n  \
@@ -276,7 +276,7 @@ fn ray_tracing() -> String {
          multiplies keeps none (everything out to `max_distance` counts) or records each contribution's `c.distance` and\n  \
          drops those past the result's `distance`. A stage has one `ray_step` and one `RayState`, shared by every\n  \
          `trace_step` call in it. A surface may reach the step more than once in one query: the graphics APIs allow it unless the\n  \
-         scene's geometry forbids it, which Horizon's doesn't yet. A step that only keeps, ends, or takes a minimum or a\n  \
+         scene's geometry forbids it, which Blossom's doesn't yet. A step that only keeps, ends, or takes a minimum or a\n  \
          maximum is unaffected; one that multiplies (light through glass) can count a pane more than once. Without the scene\n  \
          there is no candidate: every ray misses and `state` stays as passed. The check refuses a stage without `RayState` or\n  \
          with another `ray_step`, a `ray_step` that reaches a trace function (`trace_step` too), and a pack that\n  \
@@ -292,7 +292,7 @@ fn ray_tracing() -> String {
          any: to go on through a translucent one, trace again from just behind the hit. No face is culled, and\n\
          `hit.normal` is turned toward the ray's origin; `hit.back` says the ray met the face from behind (see it for faces\n\
          drawn on both sides): a ray that starts inside a full block hits that block's drawn faces from behind. The\n\
-         scene is Horizon's: the terrain around the camera, out to `frame.ray_distance` at least, without particles, clouds or distant terrain,\n\
+         scene is Blossom's: the terrain around the camera, out to `frame.ray_distance` at least, without particles, clouds or distant terrain,\n\
          and with entities only in `RAY_ENTITY`. While\n\
          the game doesn't trace (`frame.has_ray_tracing` is 0) the pack is built and runs all the same, and every ray\n\
          misses. Your files name no ray query of their own (`ray_query`, `acceleration_structure`, `RayDesc`,\n\
@@ -319,7 +319,7 @@ fn ray_tracing() -> String {
          {POST_PBR_NORMALS_BINDING} and {POST_PBR_SPECULAR_BINDING} the LabPBR maps (the material and entity stages have them at bindings 12 and 13).\n\
          Binding {RAY_LOOKS_BINDING} holds terrain hit looks for a stage that reads `RayHit.tint`, `shade` or `ao` from its entry point,\n\
          or calls `candidate_tint` from it.\n\
-         These bindings are Horizon's, as their `horizon_` names say, and change with the renderer.\n\n",
+         These bindings are Blossom's, as their `horizon_` names say, and change with the renderer.\n\n",
         RAY_SPRITES_BINDING + RAY_SPRITE_ARRAYS - 1
     );
     out
@@ -360,7 +360,7 @@ fn kept() -> String {
          it doesn't list is the file's own, and using such a resource is refused as unlisted. The check also refuses a\n\
          compute pass that writes a texture and reads it back (read `_previous`, or a buffer), and a pass that reads its\n\
          own `output`.\n\n\
-         A compute file defines `fn compute(input: ComputeInput)`, and Horizon adds the `@compute` entry with the pass's\n\
+         A compute file defines `fn compute(input: ComputeInput)`, and Blossom adds the `@compute` entry with the pass's\n\
          workgroup size. Every invocation of every workgroup runs it, so `var<workgroup>` and `workgroupBarrier()`\n\
          reductions stay uniform: one beyond the dispatch has `in_bounds` false and touches no resource. WGSL's\n\
          `storageBarrier()` is allowed too: it orders one workgroup's accesses to its kept buffers, as\n\
@@ -379,7 +379,7 @@ fn kept() -> String {
          wrote since.\n\n\
          `[entity] reads` and `[sky] reads` follow the same rules: the entities and the sky draw after `[[before_world]]`\n\
          and before `[[post]]`, as the terrain does, and read the same versions. Their declarations are in the stage's\n\
-         module, for its fragments only; the shadow map's entities are Horizon's own draw and read none.\n\n"
+         module, for its fragments only; the shadow map's entities are Blossom's own draw and read none.\n\n"
     );
     out += &table(&COMPUTE_INPUT, None);
     out += &format!(
@@ -389,7 +389,7 @@ fn kept() -> String {
          `atomic<f32>` one as `array<f32>`); a texture\n\
          `texture_storage_2d<format, write>` where written, else `texture_2d<f32>` (`texture_2d<u32>` for\n\
          `rgba32uint` and `r32uint`, which only a compute pass writes). An `r32float`, `rgba32float`, `rgba32uint` or\n\
-         `r32uint` texture is read with `textureLoad` only: the check refuses sampling or gathering one, also through a function's argument. Data is data: Horizon doesn't decode, clamp or force the alpha of a kept resource.\n\n\
+         `r32uint` texture is read with `textureLoad` only: the check refuses sampling or gathering one, also through a function's argument. Data is data: Blossom doesn't decode, clamp or force the alpha of a kept resource.\n\n\
          A pass that writes an `atomic<f32>` buffer `x` has three functions instead of the array, since not every GPU\n\
          has atomics on floats: `x_add(i: u32, value: f32)` adds to element i, however many invocations add to it at\n\
          once, `x_load(i: u32) -> f32` reads it and `x_store(i: u32, value: f32)` sets it. An `i` past the end changes\n\
@@ -414,7 +414,7 @@ fn kept() -> String {
             | Reason | Bit | Clears | When |\n| --- | --- | --- | --- |\n";
     // What each clears and when, in `REASONS`' order.
     let rows = "both | The pack was loaded or reloaded: its first frame.\n\
-                both | Horizon restarted the pack's history (a screenshot sequence's first shot).\n\
+                both | Blossom restarted the pack's history (a screenshot sequence's first shot).\n\
                 both | Another world or dimension, or its meshes were rebuilt (a render setting).\n\
                 both | The camera moved further than `[kept] reach` since last frame.\n\
                 view | A gap since last frame of at least half a second and at least four recent frame times, as `delta_time` 0: a renderer slower than 8 fps keeps its own frames' real `delta_time`.\n\
@@ -442,8 +442,8 @@ const COVERAGE: &str = "\
 ## `[material] coverage`
 
 Which points of terrain are drawn is the engine's unless the pack says otherwise. Under `coverage = \"engine\"` (the
-default) solid and cutout terrain keep Horizon's alpha test on the texture's own alpha (cut below 0.5, except the
-leaves Horizon draws opaque), and the alpha `material` returns is ignored there; translucent terrain is cut where the
+default) solid and cutout terrain keep Blossom's alpha test on the texture's own alpha (cut below 0.5, except the
+leaves Blossom draws opaque), and the alpha `material` returns is ignored there; translucent terrain is cut where the
 texture's alpha is below 0.01, and the returned alpha is its opacity, so water and glass still set how see-through
 they are. `material`, and every function it calls, may not `discard`: the check refuses it. A pack that cuts its own
 holes sets `coverage = \"pack\"`: the returned alpha then drives the alpha test (below 0.5 on solid and cutout
@@ -458,12 +458,12 @@ The stage writes no depth of its own either way.
 ## `[entity] coverage`
 
 The same rule for what the entity stage draws, without translucent terrain's exception. Under `coverage = \"engine\"`
-(the default) Horizon keeps its own coverage of each entity: the texture's alpha times the layer's opacity (the
+(the default) Blossom keeps its own coverage of each entity: the texture's alpha times the layer's opacity (the
 vertex alpha: a mob's translucent layer, a fading warden) is cut below 0.1 and is the alpha the layer blends by;
-dissolve masks, back-face culling and the rest of Horizon's cuts stay Horizon's. The alpha `entity` returns is
+dissolve masks, back-face culling and the rest of Blossom's cuts stay Blossom's. The alpha `entity` returns is
 ignored, and `entity`, and every function it calls, may not `discard`: the check refuses it. A pack that cuts or
 fades entities itself sets `coverage = \"pack\"`: the returned alpha is then cut below 0.1 and blends, and the stage
-may `discard`. Horizon's own cuts run under either.
+may `discard`. Blossom's own cuts run under either.
 
 ## `[entity] surface`
 
@@ -471,8 +471,8 @@ What the post stage's `surface_at` reads is solid terrain's alone unless the pac
 `surface = true` the entity stage gets `set_surface` (the same helper as `material`'s), and every point of an entity
 the stage draws stores the normal, smoothness and data it last set there, or the normal its triangle faces and 0, 0
 where it set none; `surface_at` then reads that point as `present` where it is the frontmost thing, like terrain. A
-translucent entity stores its frontmost point; the quads Horizon draws itself (beacon beams, End portals) and the
-models mods prepare store none. In a frame where a mod draws prepared models, Horizon draws the other entities and
+translucent entity stores its frontmost point; the quads Blossom draws itself (beacon beams, End portals) and the
+models mods prepare store none. In a frame where a mod draws prepared models, Blossom draws the other entities and
 the moving block entities with its own pipeline too (the entity stage doesn't run for them), so of all that only the
 block entities at rest that the block entity cache keeps store a surface. Without the key (the default) nothing
 changes: `set_surface` isn't in the entity prelude and entities read as not `present`.
@@ -481,10 +481,10 @@ changes: `set_surface` isn't in the entity prelude and entities read as not `pre
 
 Where the first-person hand and what it holds are drawn: `\"overlay\"` (the default) draws them over the finished
 frame after the post stages, with their own depth, so post effects, `[tonemap]` and `scene_depth` don't see them.
-Under `hand = \"scene\"` Horizon draws them into the world picture before the post stages, with their own projection
+Under `hand = \"scene\"` Blossom draws them into the world picture before the post stages, with their own projection
 and a dedicated depth buffer so `scene_depth` stays the world's depth; post effects and `[tonemap]` run over them,
-including under HDR output and `[frame] blend = \"linear\"`. When Horizon's TAA or frame generation runs, the hand
-falls back to the overlay to keep it out of the world's history. A pack with `[[post]]` replaces Horizon's TAA,
+including under HDR output and `[frame] blend = \"linear\"`. When Blossom's TAA or frame generation runs, the hand
+falls back to the overlay to keep it out of the world's history. A pack with `[[post]]` replaces Blossom's TAA,
 so it still gets the scene hand. Raster and compute `[[post]]` passes also get `hand_mask` (a `texture_2d<f32>`
 at binding 64, `R8Unorm`): `1.0` where the hand drew and `0.0` elsewhere, so temporal passes can leave it out of
 history while it has no motion vectors. Under `[entity] hand = \"scene\"` and `[entity] surface = true`, the hand
@@ -531,7 +531,7 @@ draws into the world's colour alone.
 const ENTITY_NOTES: &str = "\
 `entity` lights what is no block terrain: `input.kind` says which. It returns the same `Surface` as `material` (rgb
 linear light, 0 or more and unbounded; its alpha read only under `[entity] coverage = \"pack\"`), so a pack writes
-its lighting once and calls it from both stages. Around it Horizon keeps vanilla's order: the alpha test (on the
+its lighting once and calls it from both stages. Around it Blossom keeps vanilla's order: the alpha test (on the
 texture and the layer's opacity, or under `\"pack\"` on the returned alpha), then the enchantment glint added on top,
 then fog (the pack's own under `[frame] fog = \"pack\"`). A pack without `[entity]` is drawn as before, and sees
 none of this stage's names; the rule for new names holds for the stage as for the others.
@@ -539,22 +539,22 @@ none of this stage's names; the rule for new names holds for the stage as for th
 **What the game draws through the stage so far: entities, block entities, items, the hand and particles**
 (`kind` 0 to 4): dropped items and those in item frames and item displays, the first-person hand and what it holds
 (`kind` 3), particles, and translucent ones (stained glass, ice, a slime block; spell and cloud particles) blended as
-Horizon blends them (Improved Transparency doesn't run under a Horizon pack). Under `[entity] surface = true` the
-translucent ones and the hand write the colour alone, not the surface. Until a later release brings them in, Horizon
+Blossom blends them (Improved Transparency doesn't run under a Blossom pack). Under `[entity] surface = true` the
+translucent ones and the hand write the colour alone, not the surface. Until a later release brings them in, Blossom
 lights the rest itself, exactly as without the stage: what a block shows of an item (a campfire's food, a shelf's
 items), what flies as its item (a snowball, a potion, a fireball, an eye of ender), firework rockets, the fire on a
-burning entity, a guardian's beam, a lead's rope, name tags and text. Some draws stay Horizon's for good: beacon
+burning entity, a guardian's beam, a lead's rope, name tags and text. Some draws stay Blossom's for good: beacon
 beams, the beams of End crystals, End portals and gateways, breaking cracks, energy swirls, lightning and other
 additive glows (a resource pack's glowing particles, the dragon's death rays).
 
-By default (`[entity] hand = \"overlay\"`), the first-person hand is drawn where Horizon draws it, over the finished
+By default (`[entity] hand = \"overlay\"`), the first-person hand is drawn where Blossom draws it, over the finished
 frame after the post stages, with its own projection and a depth of its own: `scene_depth` and the post stages don't
 see it, and temporal passes and upscaling leave it alone. With `[entity] hand = \"scene\"`, it is drawn into the
 world picture before the post stages (with its own projection and dedicated depth, leaving `scene_depth` intact),
-and `hand_mask` marks its pixels for raster and compute `[[post]]` passes. When Horizon runs TAA or frame generation,
+and `hand_mask` marks its pixels for raster and compute `[[post]]` passes. When Blossom runs TAA or frame generation,
 it draws the hand over the finished frame instead.
 What it holds has its item's `entity_material`, the arm 0. Under `hand = \"overlay\"`, where the frame isn't in the
-world's format and gamma (`[frame] blend = \"linear\"`), and with HDR output or frame generation, Horizon lights the
+world's format and gamma (`[frame] blend = \"linear\"`), and with HDR output or frame generation, Blossom lights the
 hand itself, as without the stage.
 
 An item an entity holds or wears as its model (a sword in a hand, a block on a head) reaches the stage with the
@@ -578,7 +578,7 @@ fn entity(input: EntityInput) -> Surface {
 
 Without a flash (`overlay.a` 0) that is `albedo * tint * shade * lightmap`. In linear light alone,
 `mix(base, input.overlay.rgb, input.overlay.a) * input.lightmap` is the same flash a little brighter. The shade and
-the light act on rgb only. `lightmap` holds no coloured light: where `colored_light` is above 0, Horizon's own draw
+the light act on rgb only. `lightmap` holds no coloured light: where `colored_light` is above 0, Blossom's own draw
 adds it to the light colour, and the expression above leaves it out.
 
 ";
@@ -631,7 +631,7 @@ other stage does. `horizon-shader check` takes it; **the game doesn't draw it ye
   `kind` says how far to trust it:
   - `MOTION_CAMERA` (0): everything that isn't one of the engine's objects (terrain, still block entities, the sky),
     moved by the camera alone, through `scene_depth`, `frame.previous_view_projection` and `frame.camera_motion`. The
-    sky (depth 0) is drawn without the view bob, so Horizon writes its motion into `scene_motion` itself, from the
+    sky (depth 0) is drawn without the view bob, so Blossom writes its motion into `scene_motion` itself, from the
     unbobbed views. It assumes still geometry: terrain a `[vertex]` stage animates, drifting clouds and
     moving water are wrong here. Mark such surfaces with `set_surface`'s `data` and treat them as reactive.
   - `MOTION_OBJECT` (1): one of the engine's objects matched to last frame's, vertex by vertex, limbs and spin
@@ -643,7 +643,7 @@ other stage does. `horizon-shader check` takes it; **the game doesn't draw it ye
     frame's camera had behind it. `delta` is 0.
 - The vectors come from the unjittered projections, so they line up with `scene_depth`.
 - Not covered: the first-person hand (no vectors of its own), translucent surfaces that write no depth
-  (translucent items, most particles, weather), and terrain moved by a `[vertex]` stage, whose last place Horizon
+  (translucent items, most particles, weather), and terrain moved by a `[vertex]` stage, whose last place Blossom
   doesn't know.
 
 ";
@@ -656,12 +656,12 @@ pub fn markdown() -> String {
          rewrites it; the test fails when it drifts). The API's design and pack format: [shaders.md](shaders.md).\n\n"
     );
     out += RULES;
-    out += "A stage is a function your WGSL defines, with the signature below; Horizon puts the prelude (these structs, the\n\
+    out += "A stage is a function your WGSL defines, with the signature below; Blossom puts the prelude (these structs, the\n\
             resources and helpers) before your files and calls the function from its own pass. Your files declare no\n\
             bindings and no entry points, and no names starting with `horizon_`.\n\n";
     out += COVERAGE;
     out += "## Stages\n\n\
-            | Stage | In `horizon-shaders.toml` | Your function |\n| --- | --- | --- |\n";
+            | Stage | In `blossom-shaders.toml` | Your function |\n| --- | --- | --- |\n";
     for kind in StageKind::ALL {
         let key = match kind {
             StageKind::Post => "[[post]]",
@@ -705,12 +705,12 @@ pub fn markdown() -> String {
         if kind == StageKind::Tonemap {
             out += "It is a pure mapping from the scene's light to the output its `frame` describes, run once per pixel of\n\
                     each output, after the post chain and before the camera overlays and the HUD. Today the display is the\n\
-                    only output; Horizon may add others for the same frame, such as an SDR screenshot or icon, where `frame`'s\n\
+                    only output; Blossom may add others for the same frame, such as an SDR screenshot or icon, where `frame`'s\n\
                     display fields describe SDR (`hdr` 0, `headroom` 1, `paper_white` and `peak` 80, `black_level` 0). Its\n\
                     only output is the colour it returns, so nothing carries from one call to the next. A pack without it gets\n\
-                    Horizon's: a clip at white in SDR, and in HDR the curve Horizon uses without a pack, which keeps light up\n\
-                    to 60% of the peak as it is and rolls it off into the peak above. Either runs once: Horizon doesn't map a pack's\n\
-                    result again. Horizon holds the result to 0 to `frame.headroom`, then lifts the shadows onto\n\
+                    Blossom's: a clip at white in SDR, and in HDR the curve Blossom uses without a pack, which keeps light up\n\
+                    to 60% of the peak as it is and rolls it off into the peak above. Either runs once: Blossom doesn't map a pack's\n\
+                    result again. Blossom holds the result to 0 to `frame.headroom`, then lifts the shadows onto\n\
                     `frame.black_level`.\n\n";
             continue;
         }
@@ -769,7 +769,7 @@ pub fn markdown() -> String {
             out += "- `fn set_surface(normal: vec3<f32>, smoothness: f32, data: f32)`, under `[entity] surface = true` \
                     only: what the post stage's `surface_at` reads for this point of an entity, as the material stage's \
                     (`data` the pack's own; the normal the triangle faces and 0, 0 unset). Its translucent entities store \
-                    their frontmost point; the quads Horizon draws itself (beacon beams, End portals) store none.\n";
+                    their frontmost point; the quads Blossom draws itself (beacon beams, End portals) store none.\n";
             out += "- `fn entity_normal_map(uv: vec2<f32>) -> vec4<f32>`, `fn entity_specular_map(uv: vec2<f32>) -> vec4<f32>`, \
                     under `[entity] entity_maps = true` only: the resource packs' LabPBR maps (`_n`, `_s`) beside the \
                     texture at `input.uv`, one texel, nearest, laid out as `block_normal_map` and `block_specular_map` \
@@ -808,8 +808,8 @@ pub fn markdown() -> String {
     out += &table(&Frame::WGSL, Some(Frame::OFFSETS));
     out += "## Anti-aliasing\n\n\
             While a pack's `[[post]]` chain draws the frame, the player's anti-aliasing settings do not run: `taa`, `fxaa`\n\
-            and `upscaling` in `horizon-graphics.txt` have no effect, and the frame's projection is not jittered unless the\n\
-            pack asks (`[frame] jitter`), because the last post pass draws the picture itself and Horizon's own resolve, which\n\
+            and `upscaling` in `blossom-graphics.txt` have no effect, and the frame's projection is not jittered unless the\n\
+            pack asks (`[frame] jitter`), because the last post pass draws the picture itself and Blossom's own resolve, which\n\
             does TAA, FXAA and TAA upscaling, is the step it replaces. The world is still rendered at `resolutionScale` before the pack reads it.\n\n\
             A pack that wants smooth edges draws them itself, in a post pass: a spatial filter (FXAA, SMAA and the like) works on\n\
             `previous` as it is. A temporal pass cannot do what TAA does here, even though a kept resource and\n\
@@ -817,8 +817,8 @@ pub fn markdown() -> String {
             frame to the next, so a still camera gives it the same picture twice and there is no sub-pixel detail to gather.\n\
             `[frame] jitter` gives it that motion: TAA's offset, in `frame.jitter`.\n\n\
             A pack without `[[post]]` whose frame holds gamma light (not `blend = \"linear\"` on the float frame) gets the\n\
-            player's FXAA or TAA: with `fxaa` or `taa` on, Horizon anti-aliases the world, FXAA at its size, in the frame's\n\
-            encoding, before the pack's `[tonemap]` (or Horizon's curve) reads it. TAA jitters the world's projection by\n\
+            player's FXAA or TAA: with `fxaa` or `taa` on, Blossom anti-aliases the world, FXAA at its size, in the frame's\n\
+            encoding, before the pack's `[tonemap]` (or Blossom's curve) reads it. TAA jitters the world's projection by\n\
             `frame.jitter`, and its history starts over when the pack is loaded or rebuilt and when the display's values\n\
             change. Where the pack has no `[tonemap]`, or one that never reads `previous`, TAA upscaling applies too: the world\n\
             draws at the `upscaling` ratio's share of the scaled window, and TAA rebuilds it at the scaled window's size, then\n\
@@ -858,7 +858,7 @@ pub fn markdown() -> String {
          or `[[resource]]` entry.\n\
          An `override` without a matching option needs a default.\n\n\
          A compute pass that writes an `atomic<f32>` buffer is parsed and validated once more as built on the GPU's float\n\
-         atomics. The check doesn't translate that build: only `x_add`, `x_load` and `x_store`, which are Horizon's, differ\n\
+         atomics. The check doesn't translate that build: only `x_add`, `x_load` and `x_store`, which are Blossom's, differ\n\
          from the one it translates.\n\n\
          ## Tables and constants\n\n\
          On Vulkan, a read of a module-level `const` array with an index known only at run time first stores the whole array\n\

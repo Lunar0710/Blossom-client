@@ -9,7 +9,7 @@
 //! the same offline UUID (and inventory on a friend's world) every time.
 use std::{fs, path::Path};
 
-pub const FILE: &str = "horizon-player.txt";
+pub const FILE: &str = "blossom-player.txt";
 const KEY: &str = "name:";
 
 /// StringUtil.isValidPlayerName, plus not empty (the login screen sends at least one character).
@@ -40,7 +40,7 @@ pub fn load_or_create(dir: &Path) -> String {
     let name = generate(seed());
     if let Err(e) = fs::write(&path, format!("{KEY}{name}\n")) {
         log::warn!(
-            "Horizon: could not keep the player name in {}: {e}",
+            "Blossom: could not keep the player name in {}: {e}",
             path.display()
         );
     }

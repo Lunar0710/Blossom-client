@@ -332,7 +332,7 @@ fn choose(
                     && first_file(t, candidates).is_some()
             })
             .reduce(|best, t| if newer(&best.tag, &t.tag) { best } else { t })
-            .ok_or("Horizon's releases list offers no build for this computer")?,
+            .ok_or("Blossom's releases list offers no build for this computer")?,
     };
     let found = first_file(listed, candidates).ok_or_else(|| {
         format!(
@@ -393,7 +393,7 @@ fn by_name(
             checked.map_err(|e| why = e).ok()
         })
         .ok_or_else(|| {
-            format!("release {tag} isn't in Horizon's list or signed on its hosts ({why})")
+            format!("release {tag} isn't in Blossom's list or signed on its hosts ({why})")
         })?;
     let (asset, sha256) = candidates
         .iter()
@@ -792,7 +792,7 @@ pub fn command(dir: &Path, args: &[String]) -> Result<(), String> {
             if check {
                 if update_available(&release.tag, &current) {
                     println!(
-                        "Horizon {} is out; this server runs {current}. `horizon-server update` installs it.",
+                        "Blossom {} is out; this server runs {current}. `horizon-server update` installs it.",
                         release.tag
                     );
                 } else {
@@ -818,7 +818,7 @@ pub fn command(dir: &Path, args: &[String]) -> Result<(), String> {
                     release.tag
                 );
             }
-            println!("Downloading Horizon {} ({})...", release.tag, release.asset);
+            println!("Downloading Blossom {} ({})...", release.tag, release.asset);
             let archive = download(&install, &release)?;
             (release.tag, archive.clone(), Some(Staged(archive)))
         }
@@ -1285,7 +1285,7 @@ mod tests {
             assert_eq!(mode & 0o111, 0o111);
         }
         assert_eq!(
-            std::fs::canonicalize(release.join(".local/horizon-client")).unwrap(),
+            std::fs::canonicalize(release.join(".local/blossom")).unwrap(),
             std::fs::canonicalize(install.root.join("game-files/horizon-client")).unwrap()
         );
         // Not switched yet; nothing left behind; the release in use can't be unpacked over.

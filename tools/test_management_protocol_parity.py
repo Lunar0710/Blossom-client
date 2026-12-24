@@ -726,10 +726,10 @@ def main():
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                     '-sourcepath', str(lab.ROOT / 'mods/horizon/src/test/java'), '-cp', classpath,
                     '-d', str(kick_classes),
-                    str(lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/LocatorBarClient.java')],
+                    str(lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/LocatorBarClient.java')],
                    cwd=lab.ROOT, check=True, capture_output=True)
     kick_client = ['java', '-Xmx1g', '-cp', os.pathsep.join([str(kick_classes), classpath]),
-                   'dev.horizonlab.parity.LocatorBarClient']
+                   'dev.blossomlab.parity.LocatorBarClient']
     target = lab.cargo_target() / 'fast'
     work = Path(tempfile.mkdtemp(prefix='hz-management-'))
     os.environ['HORIZON_API_DISCOVERY'] = NO_SERVICES

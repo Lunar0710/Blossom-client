@@ -44,7 +44,7 @@ def main(argv=None):
     build = lab.LOCAL / 'inventory-add-parity'
     classes = build / 'classes'
     classes.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java'
+    oracle = lab.ROOT / f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java'
     sources = [Path(__file__), oracle,
                lab.ROOT / 'crates/horizon-client/src/game/items/inventory_add.rs',
                lab.ROOT / 'crates/horizon-client/src/game/items/held_items.rs',
@@ -60,7 +60,7 @@ def main(argv=None):
                     '-cp', cp, '-d', str(classes), str(oracle)], cwd=scratch, env=env, check=True)
     expected = build / 'vanilla.txt'
     subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + cp,
-                    f'dev.horizonlab.parity.{ORACLE}', str(expected)],
+                    f'dev.blossomlab.parity.{ORACLE}', str(expected)],
                    cwd=scratch, env=env, check=True)
     rows = expected.read_text(encoding='utf-8').splitlines()
     if [tuple(line.split()[:2]) for line in rows] != ROWS:

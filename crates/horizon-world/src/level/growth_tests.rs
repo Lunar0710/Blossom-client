@@ -18,7 +18,7 @@ fn fixture() -> Option<&'static Fixture> {
                 .map(PathBuf::from)
                 .unwrap_or_else(|| {
                     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                        .join("../../.local/horizon-client")
+                        .join("../../.local/blossom")
                         .join(horizon_core::VANILLA_VERSION)
                 });
             // Trees need the feature block-behaviour exports in the worldgen bundle.
@@ -1236,7 +1236,7 @@ fn a_data_pack_s_hatch_boost_tag_picks_the_ground_that_hatches_sooner() {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     let mut overrides = WorldgenOverrides::default();

@@ -294,7 +294,7 @@ fn header(
         .unwrap_or(0.0);
     let mut parts = vec![what.to_string(), format!("{seconds:.1} s")];
     if let Some(build) = start.and_then(|s| s.build.as_ref()) {
-        let mut text = String::from("Horizon");
+        let mut text = String::from("Blossom");
         for piece in [
             non_empty(&build.version).map(str::to_string),
             non_empty(&build.commit).map(|c| format!("({c})")),

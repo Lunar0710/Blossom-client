@@ -311,12 +311,12 @@ class ReleaseTrainTests(unittest.TestCase):
                                      "tag=launcher@0.2.0\nversion=0.2.0\nrelease=true\nhead=head\n")
 
     def test_player_facing_paths(self):
-        exporters = {"mods/horizon/src/test/java/dev/horizonlab/parity/VanillaMobDataExporter.java"}
+        exporters = {"mods/horizon/src/test/java/dev/blossomlab/parity/VanillaMobDataExporter.java"}
         self.assertTrue(train.player_facing("crates/horizon-client/src/game.rs", "game"))
         self.assertTrue(train.player_facing("Cargo.lock", "game"))
         self.assertTrue(train.player_facing("xtask/src/main.rs", "game"))
         self.assertTrue(train.player_facing(next(iter(exporters)), "game", exporters))
-        self.assertFalse(train.player_facing("mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFoodOracle.java", "game", exporters))
+        self.assertFalse(train.player_facing("mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFoodOracle.java", "game", exporters))
         self.assertFalse(train.player_facing("crates/horizon-world/examples/probe.rs", "game"))
         self.assertFalse(train.player_facing("crates/horizon-client/README.md", "game"))
         self.assertFalse(train.player_facing("tools/test_food_parity.py", "game"))

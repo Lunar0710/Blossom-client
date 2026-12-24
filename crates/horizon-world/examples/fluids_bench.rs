@@ -719,7 +719,7 @@ fn resources_root(arg: Option<PathBuf>) -> PathBuf {
         .or_else(|| std::env::var_os("HORIZON_RESOURCES").map(PathBuf::from))
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         })
 }

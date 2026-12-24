@@ -287,7 +287,7 @@ mod tests {
             "unknown server reasons are not retried"
         );
         assert!(!allowed(
-            "This server is in online mode. Horizon only joins offline-mode servers.",
+            "This server is in online mode. Blossom only joins offline-mode servers.",
             Some("horizon.multiplayer.not_signed_in"),
             true
         ));
@@ -376,7 +376,7 @@ mod tests {
         assert_eq!(zh("multiplayer.disconnect.server_shutdown"), "服务器已关闭");
         assert_eq!(
             zh("horizon.multiplayer.not_signed_in"),
-            "该服务器为在线模式服务器。请先在 Horizon 启动器中登录 Microsoft 账户再加入。"
+            "该服务器为在线模式服务器。请先在 Blossom 启动器中登录 Microsoft 账户再加入。"
         );
         // Shutdowns, a full server and a slow login are retried, kicks and
         // bans are not — whatever the resolved text says.

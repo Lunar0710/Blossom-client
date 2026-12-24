@@ -49,7 +49,7 @@ def main():
         'crates/horizon-client/src/game.rs',
         'crates/horizon-client/src/game/blocks/beds.rs',
         'crates/horizon-client/src/game/native_hooks/player_bed_leave.rs',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java')]
+        f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java')]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])

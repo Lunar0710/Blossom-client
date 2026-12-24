@@ -50,7 +50,7 @@ fn fall_back_to_level_dat_old_without_asking(
     folder: &str,
 ) {
     if role.is_dedicated_server() && horizon_client::save::fall_back_to_level_dat_old(save_root) {
-        log::warn!("Horizon: level.dat of \"{folder}\" did not read; level.dat_old took its place");
+        log::warn!("Blossom: level.dat of \"{folder}\" did not read; level.dat_old took its place");
     }
 }
 
@@ -271,7 +271,7 @@ impl WorldRequest {
                     &save_root, &mut level, old, account,
                 ) {
                     log::info!(
-                        "Horizon: \"{folder}\" was made under the offline profile; \
+                        "Blossom: \"{folder}\" was made under the offline profile; \
                          its owner moved to the account's UUID"
                     );
                 }
@@ -671,7 +671,7 @@ pub(super) fn preload_world_data(
                 });
             match spawned {
                 Ok(thread) => *preload = Preload::Started { thread, left: None },
-                Err(e) => log::warn!("Horizon: world data preload: {e}"),
+                Err(e) => log::warn!("Blossom: world data preload: {e}"),
             }
         }
         Preload::Idle => {}
@@ -685,7 +685,7 @@ pub(super) fn preload_world_data(
                 super::lan::sync::forget_server_sources();
                 horizon_threads::release_free_memory();
                 *preload = Preload::Idle;
-                log::info!("Horizon: preloaded world data dropped, no world opened");
+                log::info!("Blossom: preloaded world data dropped, no world opened");
             }
         }
     }
@@ -766,13 +766,13 @@ pub(super) fn preload_launch_world(
                 item_data.defaults(),
             );
             log::info!(
-                "Horizon: world data preloaded for the launch's world in {} ms",
+                "Blossom: world data preloaded for the launch's world in {} ms",
                 started.elapsed().as_millis()
             );
         });
     match spawned {
         Ok(thread) => *preload = Preload::Started { thread, left: None },
-        Err(e) => log::warn!("Horizon: world data preload: {e}"),
+        Err(e) => log::warn!("Blossom: world data preload: {e}"),
     }
 }
 
@@ -819,7 +819,7 @@ pub(super) fn preload_server_loot(resources: &std::path::Path, item_data: &Arc<I
             );
         });
     if let Err(e) = spawned {
-        log::warn!("Horizon: loot preload: {e}");
+        log::warn!("Blossom: loot preload: {e}");
     }
 }
 
@@ -913,7 +913,7 @@ fn world_worldgen_overrides(
     let (overrides, warnings) =
         worldgen_overrides_of(world_root, resources, biomes, enabled_features, additional);
     for warning in warnings {
-        log::warn!("Horizon: data pack worldgen: {warning}");
+        log::warn!("Blossom: data pack worldgen: {warning}");
     }
     overrides
 }
@@ -1086,7 +1086,7 @@ pub(super) fn shapes_of(
         match shape {
             Some(shape) => *shapes.get_mut(level) = shape,
             None => log::warn!(
-                "Horizon: data pack worldgen: the dimension type of {level} is not one the \
+                "Blossom: data pack worldgen: the dimension type of {level} is not one the \
                  game accepts; the level keeps the vanilla build height"
             ),
         }
@@ -1107,7 +1107,7 @@ pub(super) fn shapes_of(
             });
             if shape.is_none() {
                 log::warn!(
-                    "Horizon: data pack worldgen: the dimension type of {level} is not one the \
+                    "Blossom: data pack worldgen: the dimension type of {level} is not one the \
                      game accepts; the level is left out"
                 );
             }
@@ -1163,7 +1163,7 @@ fn set_level_types(
                 });
                 facts.extend(LevelKey::parse(level).ok().zip(vanilla));
                 log::warn!(
-                    "Horizon: data pack worldgen: the dimension type of {level} sets a field the game                  refuses ({why}); the level keeps the type it would have without it"
+                    "Blossom: data pack worldgen: the dimension type of {level} sets a field the game                  refuses ({why}); the level keeps the type it would have without it"
                 );
             }
             None => {}
@@ -1404,7 +1404,7 @@ pub(super) fn make_streaming(
         // Migrate before any chunk reader can cache the old block entities. A side file it
         // can't read stays where it is and costs only its old exits: the End still opens.
         if let Err(e) = save.migrate_end_gateway_exits() {
-            log::warn!("Horizon: End gateway exits not migrated: {e}");
+            log::warn!("Blossom: End gateway exits not migrated: {e}");
         }
     }
     let worldgen_dir = options.resources.join("worldgen");
@@ -1500,7 +1500,7 @@ pub(super) fn make_streaming(
                 return Err(e);
             }
             Err(e) => {
-                log::warn!("Horizon: the superflat structures and features are unavailable: {e}");
+                log::warn!("Blossom: the superflat structures and features are unavailable: {e}");
                 None
             }
         }
@@ -1716,7 +1716,7 @@ pub(super) fn make_streaming(
                 {
                     e.to_string()
                 } else if let Some(namespace) = mod_terrain {
-                    format!("{e}\nThe world's terrain is \"{namespace}\"'s: horizon-mod-content-warnings.txt lists the files of that mod that were left out")
+                    format!("{e}\nThe world's terrain is \"{namespace}\"'s: blossom-mod-content-warnings.txt lists the files of that mod that were left out")
                 } else if overrides.is_empty() {
                     format!("{e}\nPrepare the worldgen bundle with the launcher, or: horizon-prepare --prepare")
                 } else {
@@ -2174,7 +2174,7 @@ mod tests {
         let warnings = || -> Vec<String> {
             horizon_client::logging::recent_lines()
                 .into_iter()
-                .filter(|line| line.contains("Horizon: mod "))
+                .filter(|line| line.contains("Blossom: mod "))
                 .collect()
         };
         let heard = Arc::new(Mutex::new(Vec::new()));
@@ -2223,7 +2223,7 @@ mod tests {
                     );
                     assert!(
                         lines.iter().any(|line| line.contains(
-                            "Horizon: mod gone was 0.5.0 when the world was saved, now missing"
+                            "Blossom: mod gone was 0.5.0 when the world was saved, now missing"
                         )),
                         "{lines:?}"
                     );

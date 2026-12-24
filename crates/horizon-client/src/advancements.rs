@@ -233,7 +233,7 @@ impl Tree {
                 Ok(v) => {
                     json.insert(id.to_owned(), v);
                 }
-                Err(e) => log::warn!("Horizon: pack advancement {id} not loaded: {e}"),
+                Err(e) => log::warn!("Blossom: pack advancement {id} not loaded: {e}"),
             }
         }
         for (id, v) in json {

@@ -28,7 +28,7 @@ fn a_gliding_guests_motion_goes_to_the_others() {
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("movement-properties.nbt").exists() {

@@ -7744,7 +7744,7 @@ mod effect_refusal_tests {
     #[test]
     fn an_effect_the_mobs_type_refuses_is_never_added() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -7904,7 +7904,7 @@ mod effect_refusal_tests {
     #[test]
     fn only_a_mobs_blow_dims_a_glow_squid() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -7939,7 +7939,7 @@ mod model_document_sharing_tests {
     #[test]
     fn a_shared_document_builds_the_same_types() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-models.json").exists() {
             return;

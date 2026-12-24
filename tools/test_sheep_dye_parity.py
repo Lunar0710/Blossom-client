@@ -36,7 +36,7 @@ def main():
         'crates/horizon-client/src/mobs.rs',
         'crates/horizon-client/examples/probe/main.rs',
         'crates/horizon-client/examples/probe/sheep_dye_fixture.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaSheepDyeOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaSheepDyeOracle.java',
     ]
     sources = [lab.ROOT / p for p in paths]
     hashes = h.base.source_hashes(sources)
@@ -49,7 +49,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='sheep-dye-', dir=build) as scratch:
         env = integration_env.game_environment(os.environ, scratch)
         h.run_logged(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies,
-                      'dev.horizonlab.parity.VanillaSheepDyeOracle', build / 'client.txt'],
+                      'dev.blossomlab.parity.VanillaSheepDyeOracle', build / 'client.txt'],
                      build, 'client', env=env)
         h.run_logged([*probe, build / 'rust.txt'], build, 'rust', env=env)
     matched = h.compare(build / 'client.txt', build / 'rust.txt', 1152)

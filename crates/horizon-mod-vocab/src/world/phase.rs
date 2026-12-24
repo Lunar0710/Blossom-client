@@ -363,7 +363,7 @@ pub(crate) fn contain_listener_refusal(f: impl FnOnce() -> bool) -> bool {
     match contain_phase_refusals(f) {
         Ok(stop) => stop,
         Err(refusal) => {
-            log::warn!("Horizon: refused out-of-phase mod call: {refusal}");
+            log::warn!("Blossom: refused out-of-phase mod call: {refusal}");
             false
         }
     }

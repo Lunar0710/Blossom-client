@@ -148,7 +148,7 @@ def main():
         sys.exit('javac failed')
     cases = [{'snbt': None}] + odd_cases() + [case(rng) for _ in range(args.cases)]
     (work / 'cases.jsonl').write_text(''.join(json.dumps(c) + '\n' for c in cases))
-    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.horizonlab.parity.VanillaHotbarOracle',
+    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.blossomlab.parity.VanillaHotbarOracle',
                           str(work / 'cases.jsonl'), str(work / 'native.txt')], capture_output=True, text=True)
     if run.returncode:
         print(run.stderr[-4000:])

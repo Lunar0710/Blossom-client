@@ -61,7 +61,7 @@ fn a_feature_checks_the_neighboring_quart_and_the_worlds_sea_level() {
     let root = std::env::var_os("HORIZON_TEST_RESOURCES")
         .map(PathBuf::from)
         .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.3")
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.3")
         });
     let registry = Box::leak(Box::new(load_registry(&root).unwrap()));
     let dir = root.join("worldgen");

@@ -35,7 +35,7 @@ def main():
     build.mkdir(exist_ok=True)
     report = build / 'report.json'
     report.unlink(missing_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity' / (ORACLE + '.java')
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity' / (ORACLE + '.java')
     client = lab.ROOT / 'crates/horizon-client/src'
     sources = [Path(__file__).resolve(), oracle,
                client / 'game/network/remote/chunk_cache.rs',
@@ -55,7 +55,7 @@ def main():
                             '--ignored', '--exact', TEST], build, 'game', env=env)
         with (build / 'vanilla.log').open('w') as log:
             subprocess.run(['java', '-Xmx1g', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + deps,
-                            'dev.horizonlab.parity.' + ORACLE, scratch], cwd=scratch, env=env, check=True,
+                            'dev.blossomlab.parity.' + ORACLE, scratch], cwd=scratch, env=env, check=True,
                            stdout=log, stderr=subprocess.STDOUT)
         rust = scratch / 'rust.txt'
         expected_lines = len((scratch / 'ops.txt').read_text().splitlines())

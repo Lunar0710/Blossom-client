@@ -86,7 +86,7 @@ def main():
     if done.returncode:
         print(done.stderr[-4000:])
         sys.exit('javac failed')
-    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.horizonlab.parity.VanillaLoomScreenOracle',
+    run = subprocess.run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + deps, 'dev.blossomlab.parity.VanillaLoomScreenOracle',
                           str(work / 'cases.jsonl'), str(work / 'native.jsonl')], capture_output=True, text=True)
     if run.returncode:
         print(run.stderr[-4000:])

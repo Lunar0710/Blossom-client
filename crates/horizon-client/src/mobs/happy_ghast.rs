@@ -1047,7 +1047,7 @@ mod cloud_heal_tests {
     #[test]
     fn a_happy_ghast_in_the_rain_still_heals_every_second() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         let Ok(biomes) = crate::biome::Biomes::load(
             &horizon_assets::resource_source::ResourceRoot::directory(root),

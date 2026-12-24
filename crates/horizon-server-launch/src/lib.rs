@@ -154,7 +154,7 @@ fn resource_candidates_for_version(
     // A release folder or a checkout: .local/horizon-client/<version> beside the program or above it.
     if let Some(program) = program {
         for ancestor in program.ancestors().skip(1).take(4) {
-            out.push(ancestor.join(".local/horizon-client").join(version));
+            out.push(ancestor.join(".local/blossom").join(version));
         }
     }
     out
@@ -175,7 +175,7 @@ fn resources_for_version(
     let candidates = resource_candidates_for_version(config, dir, program, version);
     candidates
         .iter()
-        .find(|d| d.join("horizon-resources.json").is_file())
+        .find(|d| d.join("blossom-resources.json").is_file())
         .cloned()
         .ok_or_else(|| {
             let tried: Vec<String> = candidates
@@ -183,7 +183,7 @@ fn resources_for_version(
                 .map(|d| format!("  {}", d.display()))
                 .collect();
             format!(
-                "no prepared game files. Horizon reads them from your own copy of Minecraft {version}:\n\
+                "no prepared game files. Blossom reads them from your own copy of Minecraft {version}:\n\
                  prepare them with `horizon-prepare --prepare --server-jar PATH` (or the launcher) and copy \
                  the folder to resources/ here, or set engine.resources in server.toml. Looked in:\n{}",
                 tried.join("\n")
@@ -262,7 +262,7 @@ mod tests {
             .unwrap()
             .join(format!("horizon-server-command-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
-        std::fs::write(root.join("horizon-resources.json"), "{}").unwrap();
+        std::fs::write(root.join("blossom-resources.json"), "{}").unwrap();
         let bin = root.join("bin");
         let server = root.join("server");
         std::fs::create_dir_all(&bin).unwrap();
@@ -336,8 +336,8 @@ mod tests {
             ));
         let release = root.join("runtime");
         let server = root.join("server");
-        let older = release.join(".local/horizon-client/26.3");
-        let launcher = release.join(".local/horizon-client").join(GAME_VERSION);
+        let older = release.join(".local/blossom/26.3");
+        let launcher = release.join(".local/blossom").join(GAME_VERSION);
         for dir in [&older, &launcher, &server] {
             std::fs::create_dir_all(dir).unwrap();
         }
@@ -345,15 +345,15 @@ mod tests {
         std::fs::write(&supervisor, "not executable").unwrap();
         std::fs::write(release.join(exe("horizon-engine")), "not executable").unwrap();
         std::fs::write(server.join("server.toml"), "").unwrap();
-        std::fs::write(older.join("horizon-resources.json"), "{}").unwrap();
+        std::fs::write(older.join("blossom-resources.json"), "{}").unwrap();
         // Both versions are prepared: the launcher must not choose its own version.
-        std::fs::write(launcher.join("horizon-resources.json"), "{}").unwrap();
+        std::fs::write(launcher.join("blossom-resources.json"), "{}").unwrap();
         let command = engine_command(&supervisor, &server, "26.3").unwrap();
         assert_eq!(
             command.get_args().nth(1).map(Path::new),
             Some(older.as_path())
         );
-        std::fs::remove_file(older.join("horizon-resources.json")).unwrap();
+        std::fs::remove_file(older.join("blossom-resources.json")).unwrap();
         let err = engine_command(&supervisor, &server, "26.3").unwrap_err();
         assert!(matches!(err, EngineCommandError::Resources(_)));
         assert!(err.to_string().contains("Minecraft 26.3:"));
@@ -384,7 +384,7 @@ mod tests {
         std::os::unix::fs::symlink(&current, root.join("current")).unwrap();
         std::fs::write(server.join("server.toml"), "").unwrap();
         std::fs::create_dir_all(server.join("resources")).unwrap();
-        std::fs::write(server.join("resources/horizon-resources.json"), "{}").unwrap();
+        std::fs::write(server.join("resources/blossom-resources.json"), "{}").unwrap();
         let command = engine_command(&supervisor, &server, GAME_VERSION).unwrap();
         assert_eq!(command.get_program(), root.join("current/horizon-engine"));
         assert_eq!(command.get_current_dir(), Some(server.as_path()));
@@ -412,7 +412,7 @@ mod tests {
         let program = Path::new("/opt/horizon/target/release/horizon-client");
         let found = resource_candidates(&config, dir, Some(program));
         assert_eq!(found[0], Path::new("/srv/mc/resources"));
-        assert!(found.contains(&PathBuf::from("/opt/horizon/.local/horizon-client/26.4.1")));
+        assert!(found.contains(&PathBuf::from("/opt/horizon/.local/blossom/26.4.1")));
         config.engine.resources = "/data/res".into();
         assert_eq!(
             resource_candidates(&config, dir, Some(program)),
@@ -423,14 +423,14 @@ mod tests {
     #[test]
     fn resources_prepared_without_sounds_are_found() {
         let root = std::env::temp_dir().join(format!("horizon-server-res-{}", std::process::id()));
-        let prepared = root.join(".local/horizon-client/26.4.1");
+        let prepared = root.join(".local/blossom/26.4.1");
         std::fs::create_dir_all(&prepared).unwrap();
         let program = root.join("horizon-client");
         let config = Config::default();
         let server = root.join("server");
         assert!(resources(&config, &server, Some(&program)).is_err());
         // What `horizon-prepare` writes on every run; no asset index without `horizon-prepare sounds`.
-        std::fs::write(prepared.join("horizon-resources.json"), "{}").unwrap();
+        std::fs::write(prepared.join("blossom-resources.json"), "{}").unwrap();
         assert_eq!(resources(&config, &server, Some(&program)), Ok(prepared));
         std::fs::remove_dir_all(&root).unwrap();
     }

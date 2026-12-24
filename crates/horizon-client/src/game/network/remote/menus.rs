@@ -26,7 +26,7 @@ impl Game<'_> {
         let snapshot = match horizon_protocol::menu_extra_inventory::decode_snapshot(data) {
             Ok(snapshot) => snapshot,
             Err(e) => {
-                log::debug!("Horizon: bad inventory extra snapshot: {e}");
+                log::debug!("Blossom: bad inventory extra snapshot: {e}");
                 return;
             }
         };
@@ -801,7 +801,7 @@ impl Game<'_> {
                 self.remote_reject_container(p.container);
                 self.add_chat_line(
                     horizon_client::text::Text::literal(format!(
-                        "(Horizon cannot show {menu} screens yet)"
+                        "(Blossom cannot show {menu} screens yet)"
                     )),
                     horizon_client::chat::ChatSource::Client,
                 );

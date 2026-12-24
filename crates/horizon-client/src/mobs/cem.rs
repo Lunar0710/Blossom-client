@@ -835,7 +835,7 @@ impl CemLayer {
                 &mut part_textures,
             );
             let Some(node) = find_mut(&mut out, &target) else {
-                log::warn!("Horizon: custom entity model {name}: no part {}", p.part);
+                log::warn!("Blossom: custom entity model {name}: no part {}", p.part);
                 continue;
             };
             if !p.attach {

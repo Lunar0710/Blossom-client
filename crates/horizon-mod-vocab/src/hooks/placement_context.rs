@@ -15,7 +15,7 @@ pub trait Hooks {
         scope = "item",
         key = "context",
         target = "horizon_client::game::native_hooks::base::GameLevel<'_>::native_placement_context",
-        neoforge = "none (Horizon source selection before BlockPlaceContext resolution)"
+        neoforge = "none (Blossom source selection before BlockPlaceContext resolution)"
     )]
     fn placement_context();
 }

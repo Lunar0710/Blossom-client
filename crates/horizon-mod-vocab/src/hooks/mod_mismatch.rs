@@ -19,7 +19,7 @@ Its content mods go in the same form under `horizon.ContentModList`, beside the
 namespaces of the mod block states registered when it was saved
 (`horizon.BlockNamespaces`). The version is the mod's `horizon-mod.toml` `version`,
 or `""` when the game doesn't know it. A world without either list (vanilla, or saved
-before Horizon wrote one) is no mismatch: it fires nothing and gets the lists on its
+before Blossom wrote one) is no mismatch: it fires nothing and gets the lists on its
 next save.
 
 `Hooks::mod_mismatch` runs whenever a saved list exists, even if empty or unchanged,

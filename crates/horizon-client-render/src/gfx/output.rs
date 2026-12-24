@@ -516,7 +516,7 @@ pub(crate) mod tests {
                 for system in [None, Some(false), Some(true)] {
                     for (request, name) in [
                         (no_pack, "no pack"),
-                        (own_pack, "Horizon's own"),
+                        (own_pack, "Blossom's own"),
                         (shaders_pack, "shaders/"),
                     ] {
                         for (float_frame, hud_layer) in

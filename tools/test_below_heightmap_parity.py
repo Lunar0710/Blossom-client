@@ -84,7 +84,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPlacementOracle.java"
+    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaPlacementOracle.java"
     sources = [
         oracle,
         Path(__file__),
@@ -122,7 +122,7 @@ def main():
     references = []
     for side, jar in jars.items():
         reference = build / f"{side}.txt"
-        run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.horizonlab.parity.VanillaPlacementOracle", side, build], side)
+        run(["java", "-Xmx512M", "-cp", os.pathsep.join([str(classes), str(jar), dependency_path]), "dev.blossomlab.parity.VanillaPlacementOracle", side, build], side)
         matched = base.compare(reference, build / "rust.txt")
         references.append({
             "side": side,

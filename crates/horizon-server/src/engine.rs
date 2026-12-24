@@ -82,14 +82,14 @@ const PREPARED_DIRS: [&str; 2] = ["assets/minecraft/font", "assets/minecraft/tex
 
 /// Checks a prepared folder before the engine starts on it, so a half-copied or stale folder is named
 /// instead of surfacing as the engine's `os error 2` at every restart. Checks what the manifest
-/// (`horizon-resources.json`, written last by `horizon-prepare`) records: the derived files are there and
+/// (`blossom-resources.json`, written last by `horizon-prepare`) records: the derived files are there and
 /// match the hashes it holds, and the asset folders the engine loads from aren't empty.
 pub fn check_prepared(resources: &Path) -> Result<(), String> {
-    let manifest = std::fs::read_to_string(resources.join("horizon-resources.json"))
-        .map_err(|e| format!("horizon-resources.json: {e}"))
+    let manifest = std::fs::read_to_string(resources.join("blossom-resources.json"))
+        .map_err(|e| format!("blossom-resources.json: {e}"))
         .and_then(|text| {
             serde_json::from_str::<serde_json::Value>(&text)
-                .map_err(|e| format!("horizon-resources.json is not valid JSON ({e})"))
+                .map_err(|e| format!("blossom-resources.json is not valid JSON ({e})"))
         });
     let mut problems = Vec::new();
     for name in PREPARED_FILES {
@@ -587,7 +587,7 @@ mod tests {
             "facts_sha256": sha256_file(&root.join("facts.json")).unwrap(),
             "block_tags_sha256": sha256_file(&root.join("block-tags.json")).unwrap(),
         });
-        std::fs::write(root.join("horizon-resources.json"), manifest.to_string()).unwrap();
+        std::fs::write(root.join("blossom-resources.json"), manifest.to_string()).unwrap();
         root
     }
 
@@ -641,10 +641,10 @@ mod tests {
     #[test]
     fn a_broken_manifest_is_reported() {
         let root = prepared_folder("manifest");
-        std::fs::write(root.join("horizon-resources.json"), "{").unwrap();
+        std::fs::write(root.join("blossom-resources.json"), "{").unwrap();
         let text = check_prepared(&root).unwrap_err();
         assert!(
-            text.contains("horizon-resources.json is not valid JSON"),
+            text.contains("blossom-resources.json is not valid JSON"),
             "{text}"
         );
         std::fs::remove_dir_all(&root).unwrap();

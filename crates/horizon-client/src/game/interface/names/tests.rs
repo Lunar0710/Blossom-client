@@ -30,7 +30,7 @@ fn faded_alpha_and_exact_light_options_preserve_defaults_and_apply_overrides() {
 #[test]
 fn a_mobs_name_is_sent_with_its_style() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let Ok(types) = horizon_client::mobs::MobTypes::load(&root) else {
         return;

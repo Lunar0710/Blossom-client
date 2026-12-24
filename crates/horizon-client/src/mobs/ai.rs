@@ -5195,7 +5195,7 @@ mod frog_tests {
     #[test]
     fn a_frog_walks_at_the_vanilla_speed() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5229,7 +5229,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5310,7 +5310,7 @@ mod poison_effect_tests {
     #[test]
     fn absorption_refills_on_every_accepted_add() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5336,7 +5336,7 @@ mod poison_effect_tests {
     #[test]
     fn instant_effects_shift_like_java_on_mobs() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5365,7 +5365,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5443,7 +5443,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5501,7 +5501,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5541,7 +5541,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5599,7 +5599,7 @@ mod poison_effect_tests {
     #[test]
     fn a_zero_duration_effect_is_dropped_not_made_infinite() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5631,7 +5631,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -5676,7 +5676,7 @@ mod poison_effect_tests {
         let mut test_level = crate::health::TestLevel::new(0);
         let level = &mut test_level.level();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -7022,7 +7022,7 @@ mod feed_tests {
     #[test]
     fn food_grows_a_tamed_baby_cat_or_wolf() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;
@@ -7133,7 +7133,7 @@ mod feed_tests {
     #[test]
     fn a_turtle_carrying_an_egg_refuses_its_food() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("entity-types.json").exists() {
             return;

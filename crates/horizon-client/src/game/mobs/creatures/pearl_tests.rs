@@ -11,7 +11,7 @@ fn a_pearl_feels_the_water_its_box_touches() {
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("entity-types.json").exists() || !root.join("movement-properties.nbt").exists() {

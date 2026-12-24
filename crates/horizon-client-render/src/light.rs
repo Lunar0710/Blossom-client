@@ -5274,7 +5274,7 @@ pub(crate) mod tests {
     /// The prepared client resources, when this checkout has them.
     fn resources() -> Option<std::path::PathBuf> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         root.join("occlusion.nbt").is_file().then_some(root)
     }

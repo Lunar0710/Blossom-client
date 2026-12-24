@@ -40,7 +40,7 @@ def main():
     inputs.write_text(''.join(label + '\t' + item + ('[' + arg + ']' if arg else '') + '\t'
                              + f'{{id:"{item}",count:1,components:{patch}}}\n'
                              for label, item, arg, patch in cases()), encoding='utf-8')
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaStoredEnchantmentPatchOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaStoredEnchantmentPatchOracle.java'
     sources = [Path(__file__), source, source.parent / 'ParityData.java', inputs, lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-items/src/item_data.rs', lab.ROOT / 'crates/horizon-items/src/item_nbt.rs',
                lab.ROOT / 'crates/horizon-items/examples/stored_enchantment_patch_probe.rs']
@@ -70,7 +70,7 @@ def main():
         expected.unlink(missing_ok=True)
         observed.unlink(missing_ok=True)
         run(['java', '-Xmx512M', '-Djava.awt.headless=true', '-Duser.home=' + tmp, '-cp',
-             str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.VanillaStoredEnchantmentPatchOracle',
+             str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.VanillaStoredEnchantmentPatchOracle',
              inputs, expected], 'java', cwd=scratch, env=env)
         # A cold build at CARGO_BUILD_JOBS=2 under the parity runner's parallel
         # load outlasts the shared 600 s timeout; the probe itself is quick.

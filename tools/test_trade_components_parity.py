@@ -56,7 +56,7 @@ def main():
     inputs.write_text(''.join(json.dumps(c) + '\n' for c in cases), encoding='utf-8')
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTradeComponentsOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTradeComponentsOracle.java'
     sources = [Path(__file__), oracle,
                lab.ROOT / 'crates/horizon-client/examples/probe/trade_components_probe.rs',
                lab.ROOT / 'crates/horizon-client/src/merchant.rs']
@@ -66,7 +66,7 @@ def main():
                     '-d', str(classes), str(oracle)], check=True)
     with tempfile.TemporaryDirectory(prefix='horizon-trade-components-java-') as scratch:
         subprocess.run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + cp,
-                        'dev.horizonlab.parity.VanillaTradeComponentsOracle', str(inputs), str(build / 'java.jsonl')],
+                        'dev.blossomlab.parity.VanillaTradeComponentsOracle', str(inputs), str(build / 'java.jsonl')],
                        check=True, cwd=scratch, env=lab.game_env())
     expected = [json.loads(s) for s in (build / 'java.jsonl').read_text(encoding='utf-8').splitlines()]
     if args.java_only:

@@ -46,7 +46,7 @@ fn the_bot_server_summary_has_every_section_and_the_spec_example_numbers() {
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(
         lines[0],
-        "profile-20261107-143204Z.hzperf: dedicated server, 120.0 s, Horizon 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads"
+        "profile-20261107-143204Z.hzperf: dedicated server, 120.0 s, Blossom 0.42.1 (1d63e0a5a3) release, Linux x86_64, 24 threads"
     );
     // The histogram's buckets above the 50 ms edge hold 640 + 480 + 32 of the 1,152 ticks.
     assert!(

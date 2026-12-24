@@ -49,7 +49,7 @@ def main():
     build = lab.LOCAL / 'known-packs-parity'
     build.mkdir(parents=True, exist_ok=True)
     (build / 'report.json').unlink(missing_ok=True)
-    source = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaKnownPacksOracle.java'
+    source = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaKnownPacksOracle.java'
     sources = [source, lab.ROOT / 'crates/horizon-protocol/src/buf.rs',
                lab.ROOT / 'crates/horizon-protocol/src/packets/configuration.rs',
                lab.ROOT / 'crates/horizon-protocol/examples/known_packs_probe.rs',
@@ -67,7 +67,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-cp', cp,
          '-d', classes, source], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + cp,
-         'dev.horizonlab.parity.VanillaKnownPacksOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
+         'dev.blossomlab.parity.VanillaKnownPacksOracle', build / 'inputs.txt', build / 'java.txt'], 'java')
     run(['cargo', 'build', '--locked', '-p', 'horizon-protocol', '--example', 'known_packs_probe'], 'compile-rust')
     binary = lab.cargo_target() / 'debug/examples' / ('known_packs_probe.exe' if os.name == 'nt' else 'known_packs_probe')
     run([binary, build / 'inputs.txt', build / 'rust.txt'], 'rust')

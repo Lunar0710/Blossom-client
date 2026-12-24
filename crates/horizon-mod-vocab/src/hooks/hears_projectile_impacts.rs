@@ -12,7 +12,7 @@ pub trait Hooks {
         contract = "collect",
         out = "hears",
         host = "read",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart); an opt-in gate for a hook"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart); an opt-in gate for a hook"
     )]
     fn hears_projectile_impacts();
 }

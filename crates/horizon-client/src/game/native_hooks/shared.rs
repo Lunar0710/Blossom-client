@@ -4104,7 +4104,7 @@ impl Game<'_> {
     /// when more than one changed or one is, or was, outside a short.
     pub(super) fn receive_menu_data(&mut self, data: &[u8]) {
         let Ok(values) = horizon_protocol::menu_data::decode(data) else {
-            log::debug!("Horizon: a bad menu data payload");
+            log::debug!("Blossom: a bad menu data payload");
             return;
         };
         let Some(screen) = self.mod_screen.as_mut() else {
@@ -5375,7 +5375,7 @@ mod tests {
             let error = root.unwrap_err().to_string();
             assert!(error.contains("be_test:shared"), "{error}");
             assert!(error.contains("be_test:missing"), "{error}");
-            assert!(!std::path::Path::new(".horizon-cache").exists());
+            assert!(!std::path::Path::new(".blossom-cache").exists());
             return;
         }
         if let Some(id) = unknown {

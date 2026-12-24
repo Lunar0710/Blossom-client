@@ -57,8 +57,8 @@ def main():
                lab.ROOT / 'crates/horizon-gameplay/src/fireworks.rs',
                lab.ROOT / 'crates/horizon-client/src/game/entities/fireworks.rs',
                lab.ROOT / 'crates/horizon-client/src/game/entities/fireworks/impact_tests.rs',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFireworkDeflectOracle.java',
-               lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java']
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFireworkDeflectOracle.java',
+               lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java']
     hashes = base.source_hashes(sources)
     rows = list(cases())
     inputs = build / 'inputs.txt'

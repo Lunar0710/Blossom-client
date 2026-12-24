@@ -53,7 +53,7 @@ pub fn update(game_dir: &Path) {
 }
 
 /// Horizon's official survival server: a name and an address like any entry.
-pub const OFFICIAL_SERVER: (&str, &str) = ("Horizon Official", horizon_addresses::OFFICIAL_SERVER);
+pub const OFFICIAL_SERVER: (&str, &str) = ("Blossom Official", horizon_addresses::OFFICIAL_SERVER);
 /// Beside servers.dat once the official server was offered, so a player who
 /// deletes it never gets it back: the address offered, so a new one moves the
 /// list once. The launcher writes the same file.
@@ -226,7 +226,7 @@ mod tests {
         // The game added it: it goes, the rest stays in order, and only once.
         fresh(
             &[
-                ServerEntry::new("Horizon Official", official),
+                ServerEntry::new("Blossom Official", official),
                 added.clone(),
                 ServerEntry::new("Mine", "127.0.0.1:2"),
             ],
@@ -263,7 +263,7 @@ mod tests {
             std::fs::write(&marker, "horizon.bunchy7s.dev\n").unwrap();
         };
         // The old address under the player's own name and spelling: moved, name and place kept.
-        let mut old = ServerEntry::new("Our SMP", "Horizon.Bunchy7s.dev:25565");
+        let mut old = ServerEntry::new("Our SMP", "Blossom.Bunchy7s.dev:25565");
         old.icon = Some("AAAA".into());
         offered_before(&[ServerEntry::new("Mine", "127.0.0.1:2"), old]);
         add_official_server(&dir).unwrap();

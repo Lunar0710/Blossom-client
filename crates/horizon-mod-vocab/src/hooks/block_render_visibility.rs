@@ -8,7 +8,7 @@ pub trait Hooks {
         out = "hidden",
         scope = "block",
         key = "state",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn block_render_visibility();
 }

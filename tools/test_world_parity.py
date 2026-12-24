@@ -41,7 +41,7 @@ def main():
     base = Path(tempfile.mkdtemp(prefix="run-", dir=directory))
     classes = base / "classes"
     classes.mkdir()
-    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaWorldOracle.java"
+    oracle = lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaWorldOracle.java"
     sources = [oracle, Path(__file__).resolve(), lab.ROOT / "tools/test_rust_parity.py", lab.ROOT / "Cargo.toml", lab.ROOT / "Cargo.lock", lab.ROOT / "crates/horizon-world/Cargo.toml",
                *sorted((lab.ROOT / "crates/horizon-world").rglob("*.rs")), *sorted((lab.ROOT / "crates/horizon-core/src").rglob("*.rs"))]
     tested_sources = test_rust_parity.source_hashes(sources)
@@ -50,7 +50,7 @@ def main():
 
     def java(side, mode):
         return run(["java", "-Xmx1G", "-cp", os.pathsep.join([str(classes), str(jars[side]), dependency_path]),
-                    "dev.horizonlab.parity.VanillaWorldOracle", mode, base], base / f"{side}-{mode}.log")
+                    "dev.blossomlab.parity.VanillaWorldOracle", mode, base], base / f"{side}-{mode}.log")
 
     print("Generating vanilla world-data fixtures...", flush=True)
     print(java("server", "generate").split("HORIZON_WORLD_GENERATED")[-1].strip(), flush=True)

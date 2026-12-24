@@ -51,7 +51,7 @@ fn write_synthetic_resources(root: &Path) -> (&'static BlockRegistry, Biomes, Sa
     fs::create_dir_all(root.join("data/minecraft/tags/item")).unwrap();
 
     fs::write(
-        root.join("horizon-resources.json"),
+        root.join("blossom-resources.json"),
         serde_json::json!({
             "version": horizon_core::VANILLA_VERSION,
             "data_version": DATA_VERSION,
@@ -492,7 +492,7 @@ fn convert_command_round_trips_synthetic_world_and_refuses_invalid_worlds() {
     );
     assert!(!old_res.status.success());
     assert!(
-        String::from_utf8_lossy(&old_res.stderr).contains("open the world in Horizon first"),
+        String::from_utf8_lossy(&old_res.stderr).contains("open the world in Blossom first"),
         "{}",
         String::from_utf8_lossy(&old_res.stderr)
     );

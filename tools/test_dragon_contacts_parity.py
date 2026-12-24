@@ -41,7 +41,7 @@ def main():
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
     source = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = source / 'dev/horizonlab/parity'
+    oracle = source / 'dev/blossomlab/parity'
     def run(command, name, timeout=240, **kwargs):
         with (build / (name + '.log')).open('w') as log:
             subprocess.run(list(map(str, command)), stdout=log,
@@ -58,7 +58,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='hz-dragon-contacts-') as scratch:
         env = game_environment(os.environ, scratch)
         run(['java', '-Xmx2G', '-cp', str(classes) + os.pathsep + cp,
-             'dev.horizonlab.parity.VanillaCommandExecOracle',
+             'dev.blossomlab.parity.VanillaCommandExecOracle',
              Path(scratch) / 'universe', script, expected_path, '1'], 'java', env=env)
     rust_env = dict(os.environ, HORIZON_DRAGON_CONTACT_OUTPUT=str(actual_path))
     # The test binary is built first with no limit of its own (parity.py's per-harness limit still applies): on a

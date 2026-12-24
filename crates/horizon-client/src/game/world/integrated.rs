@@ -63,7 +63,7 @@ const SERVER_THREAD_STACK: usize =
 pub(super) fn take_server_core() -> Option<horizon_threads::server_core::ServerCore> {
     let core = horizon_threads::server_core::take()?;
     log::info!(
-        "Horizon: the server thread is pinned to CPUs {:?}",
+        "Blossom: the server thread is pinned to CPUs {:?}",
         core.cpus()
     );
     Some(core)
@@ -163,13 +163,13 @@ impl Flags {
         if std::thread::current().id() == server || self.finished.load(Ordering::Acquire) {
             return true;
         }
-        log::warn!("Horizon: saving the world before the crash");
+        log::warn!("Blossom: saving the world before the crash");
         self.request_stop();
         let started = Instant::now();
         while !self.finished.load(Ordering::Acquire) {
             let Some(left) = timeout.checked_sub(started.elapsed()) else {
                 log::warn!(
-                    "Horizon: the world did not save within {} s",
+                    "Blossom: the world did not save within {} s",
                     timeout.as_secs()
                 );
                 return false;
@@ -487,7 +487,7 @@ impl Integrated {
             Ok(answer) => Some(answer),
             Err(RecvTimeoutError::Timeout) => {
                 log::warn!(
-                    "Horizon: the server thread did not answer within {} s (running: {}, \
+                    "Blossom: the server thread did not answer within {} s (running: {}, \
                      autosaving: {}, smoothed tick {:.1} ms)",
                     CALL_TIMEOUT.as_secs(),
                     !self.stopped(),
@@ -566,7 +566,7 @@ impl Integrated {
 impl Drop for Integrated {
     fn drop(&mut self) {
         if let Err(error) = self.halt() {
-            log::error!("Horizon: integrated server shutdown: {error}");
+            log::error!("Blossom: integrated server shutdown: {error}");
         }
     }
 }
@@ -833,7 +833,7 @@ impl Game<'_> {
                 &ready_tx,
             );
             if let Err(e) = result {
-                log::error!("Horizon: integrated server: {e}");
+                log::error!("Blossom: integrated server: {e}");
                 *server_flags.failure.lock().unwrap() = Some(e.to_string());
                 let _ = ready_tx.send(Err(e.to_string()));
             }
@@ -1155,7 +1155,7 @@ impl Game<'_> {
             }));
             if let Err(payload) = finished {
                 log::error!(
-                    "Horizon: the server capture could not be closed after the crash: {}",
+                    "Blossom: the server capture could not be closed after the crash: {}",
                     super::dedicated::panic_message(payload.as_ref())
                 );
             }
@@ -1165,10 +1165,10 @@ impl Game<'_> {
             }));
             match stopped {
                 Ok(Ok(())) => {}
-                Ok(Err(e)) => log::error!("Horizon: crash shutdown: {e}"),
+                Ok(Err(e)) => log::error!("Blossom: crash shutdown: {e}"),
                 Err(payload) => {
                     log::error!(
-                        "Horizon: crash shutdown panicked: {}",
+                        "Blossom: crash shutdown panicked: {}",
                         super::dedicated::panic_message(payload.as_ref())
                     );
                     self.settle_interrupted_players();
@@ -1650,7 +1650,7 @@ impl Game<'_> {
         let opened = match pending {
             Publish::Open(listener, settings) => {
                 if let Err(e) = host.hub.lan.listen_on(listener, true) {
-                    log::error!("Horizon: Open to LAN: {e}");
+                    log::error!("Blossom: Open to LAN: {e}");
                 }
                 host.settings = settings;
                 host.hub.config.force_game_mode = settings.force_game_mode;
@@ -1906,7 +1906,7 @@ impl Game<'_> {
             .map(|starting| starting.handle);
         for mut server in self.integrated.take().into_iter().chain(starting) {
             if let Err(error) = server.halt() {
-                log::error!("Horizon: crashed integrated server: {error}");
+                log::error!("Blossom: crashed integrated server: {error}");
             }
         }
         std::process::exit(101);

@@ -198,7 +198,7 @@ impl SpriteAnimator {
             let count = animation.frame_count();
             if animation_chain_budget(edge, count, limit, total_limit, used_bytes).is_none() {
                 log::warn!(
-                    "Horizon: layer {}'s animation ({count} frames at {edge} px) does not fit in a storage buffer or the sprite budget; it stays still",
+                    "Blossom: layer {}'s animation ({count} frames at {edge} px) does not fit in a storage buffer or the sprite budget; it stays still",
                     animation.layer
                 );
                 continue;
@@ -209,7 +209,7 @@ impl SpriteAnimator {
             let bytes: u64 = chains.iter().map(|chain| chain.len() as u64).sum();
             if bytes > limit.min(total_limit.saturating_sub(used_bytes)) {
                 log::warn!(
-                    "Horizon: layer {}'s animation ({bytes} bytes) does not fit in a storage buffer or the sprite budget; it stays still",
+                    "Blossom: layer {}'s animation ({bytes} bytes) does not fit in a storage buffer or the sprite budget; it stays still",
                     animation.layer
                 );
                 continue;
@@ -598,7 +598,7 @@ fn pipeline(device: &wgpu::Device) -> Option<(wgpu::ComputePipeline, wgpu::BindG
     match internal.or(pollster::block_on(validation.pop())) {
         None => Some((pipeline, layout)),
         Some(e) => {
-            log::warn!("Horizon renderer: animated sprites drawn on the CPU ({e})");
+            log::warn!("Blossom renderer: animated sprites drawn on the CPU ({e})");
             None
         }
     }
@@ -866,7 +866,7 @@ mod tests {
     #[test]
     fn real_animation_chains_repeat_into_the_array_chain() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root
             .join("assets/minecraft/textures/block/water_still.png")
@@ -909,7 +909,7 @@ mod tests {
     #[test]
     fn kelp_frames_share_the_sheet_mips() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root
             .join("assets/minecraft/textures/block/kelp.png")

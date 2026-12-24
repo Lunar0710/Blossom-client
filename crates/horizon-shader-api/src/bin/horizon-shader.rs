@@ -16,7 +16,7 @@ const TEMPLATES: [(&str, [(&str, &str); 2]); 3] = [
         [
             (
                 MANIFEST,
-                include_str!("../../templates/post/horizon-shaders.toml"),
+                include_str!("../../templates/post/blossom-shaders.toml"),
             ),
             ("post.wgsl", include_str!("../../templates/post/post.wgsl")),
         ],
@@ -26,7 +26,7 @@ const TEMPLATES: [(&str, [(&str, &str); 2]); 3] = [
         [
             (
                 MANIFEST,
-                include_str!("../../templates/sky/horizon-shaders.toml"),
+                include_str!("../../templates/sky/blossom-shaders.toml"),
             ),
             ("sky.wgsl", include_str!("../../templates/sky/sky.wgsl")),
         ],
@@ -36,7 +36,7 @@ const TEMPLATES: [(&str, [(&str, &str); 2]); 3] = [
         [
             (
                 MANIFEST,
-                include_str!("../../templates/material/horizon-shaders.toml"),
+                include_str!("../../templates/material/blossom-shaders.toml"),
             ),
             (
                 "material.wgsl",

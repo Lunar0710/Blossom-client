@@ -8,7 +8,7 @@ use serde_json::Value;
 use std::{collections::BTreeMap, fs, io, path::Path};
 
 /// The resource root's files of one damage registry kind, in every namespace.
-/// `json_folder` also reads prepared vanilla files from horizon-data.bin.
+/// `json_folder` also reads prepared vanilla files from blossom-data.bin.
 pub fn resource_files(root: &Path, kind: &str) -> io::Result<BTreeMap<String, Vec<u8>>> {
     let mut files = BTreeMap::new();
     let namespaces = match fs::read_dir(root.join("data")) {
@@ -84,13 +84,13 @@ pub fn resource_tags<T: Clone + Ord>(
                         .map_err(|e| e.to_string())
                 });
             if let Err(e) = result {
-                log::warn!("Horizon: damage tag {id} is not read: {e}");
+                log::warn!("Blossom: damage tag {id} is not read: {e}");
             }
         }
     }
     let built = tags.build(lookup).map_err(|e| invalid(e.to_string()))?;
     for id in built.missing.keys() {
-        log::warn!("Horizon: damage tag {id} has unresolved required entries");
+        log::warn!("Blossom: damage tag {id} has unresolved required entries");
     }
     Ok(built.tags)
 }

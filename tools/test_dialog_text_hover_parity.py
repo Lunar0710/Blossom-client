@@ -22,7 +22,7 @@ except ImportError:
     import oracle_harness as harness
     import test_model_baking_parity as baking
 
-PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
 
 
 def write_rgba_png(path: Path, w: int, h: int):
@@ -301,7 +301,7 @@ def main():
     )
     harness.run_logged(
         ['java', '-Xmx1G', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaDialogTextHoverOracle', pack_dir, inputs, build / 'vanilla.jsonl'],
+         'dev.blossomlab.parity.VanillaDialogTextHoverOracle', pack_dir, inputs, build / 'vanilla.jsonl'],
         build, 'vanilla',
     )
     command = harness.build_probe(build, 'dialog_text_hover_probe')

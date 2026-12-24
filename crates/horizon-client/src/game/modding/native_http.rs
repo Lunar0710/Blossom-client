@@ -410,7 +410,7 @@ fn get(url: &str, addresses: Vec<SocketAddr>, max_body: u64, deadline: Instant) 
         .timeout_connect(left)
         .timeout(left)
         .resolver(move |_: &str| -> std::io::Result<Vec<SocketAddr>> { Ok(addresses.clone()) })
-        .user_agent("Horizon-Mod-Http")
+        .user_agent("Blossom-Mod-Http")
         .build();
     let response = match agent.get(url).call() {
         Ok(response) | Err(ureq::Error::Status(_, response)) => response,

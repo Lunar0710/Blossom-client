@@ -803,7 +803,7 @@ def draws(before, after, limit=20000):
 PACKAGES = {'Entity': 'net.minecraft.world.entity', 'LivingEntity': 'net.minecraft.world.entity',
             'Mob': 'net.minecraft.world.entity', 'MoveControl': 'net.minecraft.world.entity.ai.control',
             'LookControl': 'net.minecraft.world.entity.ai.control'}
-ORACLE = 'dev.horizonlab.parity.VanillaMobAiOracle'
+ORACLE = 'dev.blossomlab.parity.VanillaMobAiOracle'
 
 
 def writer_filter():
@@ -1008,7 +1008,7 @@ def main():
         jfr.unlink(missing_ok=True)
         record = [f'-XX:StartFlightRecording:method-trace={writer_filter()},filename={jfr}'] if args.writers else []
         oracle_harness.run_logged(['java', '-Xmx8g', '-Djava.awt.headless=true', *record, '-cp', str(classes) + os.pathsep + dependencies,
-                                   'dev.horizonlab.parity.VanillaMobAiOracle', inputs, build / 'vanilla.txt', world],
+                                   'dev.blossomlab.parity.VanillaMobAiOracle', inputs, build / 'vanilla.txt', world],
                                   build, 'vanilla', timeout=3600)
     if not args.java_only:
         command = ['cargo', 'build', '--locked', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe']

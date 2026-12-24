@@ -22,7 +22,7 @@ out of the drawing. A mod type never counts toward a map's decoration limit (`tr
 
 An id in vanilla's namespace, not of that form, registered already, or with an empty sprite is
 logged and left out. Types are frozen once at startup; a type a
-server's map data names that a client did not register is not drawn. Map data a Horizon server
+server's map data names that a client did not register is not drawn. Map data a Blossom server
 sends to a client (`ClientboundMapItemData`) numbers vanilla's types only, so a mod type reaches a
 client through the item's component, not through that packet."#]
     #[hook(

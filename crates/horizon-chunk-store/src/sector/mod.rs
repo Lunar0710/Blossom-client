@@ -1119,7 +1119,7 @@ impl SectorStore {
 
 fn recovery_required(root: &Path) -> io::Error {
     io::Error::other(format!(
-        "{} needs recovery; open and cleanly close a separate writable copy in Horizon first",
+        "{} needs recovery; open and cleanly close a separate writable copy in Blossom first",
         root.display()
     ))
 }

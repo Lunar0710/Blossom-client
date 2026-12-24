@@ -65,13 +65,13 @@ mod tests {
     fn legacy_enabled_from_requires_builtin_and_valid_file_and_key() {
         let base = "id = 'horizon_inventory'\nname = 'Inventory'\nversion = '0.1.0'\napi = '0.2'\nside = 'client'\ncapabilities = ['registries']\n";
         let ok = format!(
-            "{base}builtin = true\ndefault_enabled = false\nlegacy_enabled_from = [{{ file = 'horizon-extras.txt', key = 'mouseTweaks' }}]\n"
+            "{base}builtin = true\ndefault_enabled = false\nlegacy_enabled_from = [{{ file = 'blossom-extras.txt', key = 'mouseTweaks' }}]\n"
         );
         let parsed = Manifest::parse(&ok).unwrap();
         assert!(parsed.builtin);
         assert!(!parsed.default_enabled);
         assert_eq!(parsed.legacy_enabled_from.len(), 1);
-        assert_eq!(parsed.legacy_enabled_from[0].file, "horizon-extras.txt");
+        assert_eq!(parsed.legacy_enabled_from[0].file, "blossom-extras.txt");
         assert_eq!(parsed.legacy_enabled_from[0].key, "mouseTweaks");
 
         assert!(
@@ -82,7 +82,7 @@ mod tests {
         );
         assert!(
             Manifest::parse(&format!(
-                "{base}legacy_enabled_from = [{{ file = 'horizon-extras.txt', key = 'sort' }}]\n"
+                "{base}legacy_enabled_from = [{{ file = 'blossom-extras.txt', key = 'sort' }}]\n"
             ))
             .err()
             .unwrap()
@@ -93,8 +93,8 @@ mod tests {
             "builtin = true\nlegacy_enabled_from = [{ file = '../secrets.txt', key = 'sort' }]\n",
             "builtin = true\nlegacy_enabled_from = [{ file = 'sub/extras.txt', key = 'sort' }]\n",
             "builtin = true\nlegacy_enabled_from = [{ file = '', key = 'sort' }]\n",
-            "builtin = true\nlegacy_enabled_from = [{ file = 'horizon-extras.txt', key = '' }]\n",
-            "builtin = true\nlegacy_enabled_from = [{ file = 'horizon-extras.txt', key = 'a:b' }]\n",
+            "builtin = true\nlegacy_enabled_from = [{ file = 'blossom-extras.txt', key = '' }]\n",
+            "builtin = true\nlegacy_enabled_from = [{ file = 'blossom-extras.txt', key = 'a:b' }]\n",
         ] {
             assert!(
                 Manifest::parse(&format!("{base}{bad}")).is_err(),

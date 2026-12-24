@@ -112,7 +112,7 @@ def main():
         'crates/horizon-client/src/game/network/remote_vehicles.rs',
         'crates/horizon-client/src/game/network/lan_vehicles.rs',
         'crates/horizon-client/src/game/entities/boat_authority_fixture.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBoatAuthorityOracle.java',
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaBoatAuthorityOracle.java',
         'tools/test_boat_authority_parity.py')]
     source_hashes = base.source_hashes(source_paths)
     work = lab.LOCAL / 'boat-authority-parity'
@@ -123,7 +123,7 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     sources = lab.ROOT / 'mods/horizon/src/test/java'
-    package = sources / 'dev/horizonlab/parity'
+    package = sources / 'dev/blossomlab/parity'
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
     def run(command, name):
@@ -136,7 +136,7 @@ def main():
          '-sourcepath', sources, '-cp', dependencies, '-d', classes,
          *(package / f'{name}.java' for name in ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaRemoteAttackOracle', 'VanillaBoatAuthorityOracle'))],
         'compile-java')
-    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaBoatAuthorityOracle',
+    run(['java', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaBoatAuthorityOracle',
          work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
     run(fast_bins.command('horizon-client'), 'compile-rust')
     binary = lab.cargo_target() / 'fast' / ('horizon-client.exe' if os.name == 'nt' else 'horizon-client')

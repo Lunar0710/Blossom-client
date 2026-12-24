@@ -17,12 +17,12 @@ def main():
     build = lab.LOCAL / 'entity-piston-parity'
     build.mkdir(parents=True, exist_ok=True)
     sources = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = sources / 'dev/horizonlab/parity/VanillaEntityPistonOracle.java'
+    oracle = sources / 'dev/blossomlab/parity/VanillaEntityPistonOracle.java'
     classpath = os.pathsep.join(map(str, [build, jar, *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-sourcepath', sources, '-cp', classpath, '-d', build, oracle], check=True)
     expected = build / 'vanilla.txt'
-    subprocess.run(['java', '-cp', classpath, 'dev.horizonlab.parity.VanillaEntityPistonOracle',
+    subprocess.run(['java', '-cp', classpath, 'dev.blossomlab.parity.VanillaEntityPistonOracle',
                     expected], cwd=build, check=True)
     test = 'game::native_entity_state::tests::non_body_piston_reaction_and_hanging_kind_follow_vanilla_and_general_catalog'
     output = subprocess.check_output(['cargo', 'test', '-p', 'horizon-client', '--lib', test,

@@ -180,7 +180,7 @@ impl Builder {
                 let generator = match level.generator(&terrain) {
                     Ok(generator) => generator,
                     Err(error) => {
-                        log::warn!("Horizon: far decoration unavailable: {error}");
+                        log::warn!("Blossom: far decoration unavailable: {error}");
                         worker.stop.store(true, Ordering::Relaxed);
                         return;
                     }
@@ -240,7 +240,7 @@ impl Builder {
                         Ok(_) => {}
                         Err(error) => {
                             log::warn!(
-                                "Horizon: far decoration failed at {} {}: {error}",
+                                "Blossom: far decoration failed at {} {}: {error}",
                                 key.0,
                                 key.1
                             );
@@ -727,7 +727,7 @@ impl LodSampler for VanillaLodSampler {
             {
                 Ok(samples) => samples,
                 Err(error) => {
-                    log::warn!("Horizon: direct far sampling failed: {error}");
+                    log::warn!("Blossom: direct far sampling failed: {error}");
                     return vec![Column::default(); side * side];
                 }
             };

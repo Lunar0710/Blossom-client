@@ -36,12 +36,12 @@ def main():
     report = build / 'report.json'
     report.unlink(missing_ok=True)
     oracle_root = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = oracle_root / 'dev/horizonlab/parity/VanillaHelmetDamageOracle.java'
+    oracle = oracle_root / 'dev/blossomlab/parity/VanillaHelmetDamageOracle.java'
     fixtures = lab.ROOT / 'tests/fixtures/helmet_damage.json'
     sources = [Path(__file__), lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', oracle, fixtures,
-               oracle_root / 'dev/horizonlab/parity/ParityData.java',
-               oracle_root / 'dev/horizonlab/parity/VanillaBlockUpdateOracle.java',
+               oracle_root / 'dev/blossomlab/parity/ParityData.java',
+               oracle_root / 'dev/blossomlab/parity/VanillaBlockUpdateOracle.java',
                lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock']
     for entry in PARITY_RUST_SCOPE:
         path = lab.ROOT / entry
@@ -62,7 +62,7 @@ def main():
         env = integration_env.game_environment(os.environ, scratch)
         env['HORIZON_TEST_RESOURCES'] = str(Path(os.environ.get('HORIZON_TEST_RESOURCES', lab.RESOURCES)).resolve())
         run(['java', '-Xmx768m', '-Djava.awt.headless=true', '-cp',
-             str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaHelmetDamageOracle',
+             str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaHelmetDamageOracle',
              fixtures, build / 'server.txt'], 'server', cwd=scratch, env=env)
         run(['cargo', 'test', '--locked', '-p', 'horizon-client', '--lib',
              TEST, '--', '--exact', '--ignored', '--nocapture'], 'rust', env=env)

@@ -4271,7 +4271,7 @@ impl Streaming {
             }
             let now = std::time::Instant::now();
             if now >= deadline {
-                log::warn!("Horizon: chunk generation did not finish before saving");
+                log::warn!("Blossom: chunk generation did not finish before saving");
                 break;
             }
             // A short receive, so a crash or panic that lands while this
@@ -4568,7 +4568,7 @@ impl Streaming {
                     && blocked_by_a_failed_generation(&self.failed, world, self.decorates, x, z)
                 {
                     log::warn!(
-                        "Horizon: the forced chunk ({x}, {z}) did not generate; it stays unloaded"
+                        "Blossom: the forced chunk ({x}, {z}) did not generate; it stays unloaded"
                     );
                     break;
                 }
@@ -4589,7 +4589,7 @@ impl Streaming {
                         .is_some_and(|done| done.is_empty())
                 {
                     log::warn!(
-                        "Horizon: the forced chunk ({x}, {z}) cannot progress; it stays unloaded"
+                        "Blossom: the forced chunk ({x}, {z}) cannot progress; it stays unloaded"
                     );
                     break;
                 }

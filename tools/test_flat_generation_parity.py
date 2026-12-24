@@ -60,7 +60,7 @@ class Oracle(chunks.Oracle):
     def run(self, out, args):
         result = subprocess.run(['java', '-Xmx4G', '-XX:ActiveProcessorCount=2',
                                  '-cp', str(self.classes) + os.pathsep + self.dependencies,
-                                 'dev.horizonlab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
+                                 'dev.blossomlab.parity.VanillaChunkGenerationOracle', *map(str, [args[0], out, *args[1:]])],
                                 capture_output=True, text=True, env=dict(os.environ))
         if result.returncode:
             output = (result.stdout + result.stderr).splitlines()

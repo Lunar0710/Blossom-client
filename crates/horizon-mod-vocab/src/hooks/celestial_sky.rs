@@ -7,7 +7,7 @@ pub trait Hooks {
         side = "client",
         contract = "listen",
         target = "mod_render::render::celestial_sky",
-        neoforge = "none (Horizon-only; NeoForge has no counterpart)"
+        neoforge = "none (Blossom-only; NeoForge has no counterpart)"
     )]
     fn celestial_sky();
 }

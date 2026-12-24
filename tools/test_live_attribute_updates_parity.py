@@ -122,7 +122,7 @@ def main():
     if args.prepare:
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaLiveAttributeUpdatesOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaLiveAttributeUpdatesOracle.java'
     helper = oracle.with_name('VanillaEntityAttributeOracle.java')
     live_helper = oracle.with_name('VanillaLiveAttributesOracle.java')
     sources = [oracle, helper, live_helper, Path(__file__),
@@ -147,7 +147,7 @@ def main():
 
     def java(side, mode):
         run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jars[side]), dependency_path]),
-             'dev.horizonlab.parity.VanillaLiveAttributeUpdatesOracle', mode, build], mode)
+             'dev.blossomlab.parity.VanillaLiveAttributeUpdatesOracle', mode, build], mode)
 
     for side in jars:
         java(side, 'export-' + side)

@@ -3394,7 +3394,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                 }
                 crate::multiplayer::Outcome::OpenFolder(dir) => {
                     if let Err(e) = crate::desktop::open_path(&dir) {
-                        log::warn!("Horizon: could not open {}: {e}", dir.display());
+                        log::warn!("Blossom: could not open {}: {e}", dir.display());
                     }
                     Action::None
                 }
@@ -3789,7 +3789,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                     match crate::datapack::temp_folder() {
                         Ok(dir) => options.pack_dir = Some(dir),
                         Err(e) => {
-                            log::warn!("Horizon: no folder for data packs: {e}");
+                            log::warn!("Blossom: no folder for data packs: {e}");
                             return Action::None;
                         }
                     }
@@ -4801,7 +4801,7 @@ Would you like to enable the Narrator or visit the Accessibility Settings?",
                     store_account_status(crate::auth::fetch_account_status(&session));
                 });
             if spawned.is_err() {
-                log::warn!("Horizon: could not start the account status fetch");
+                log::warn!("Blossom: could not start the account status fetch");
             }
         }
         let Some(status) = account_status() else {

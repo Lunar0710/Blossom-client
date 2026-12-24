@@ -45,7 +45,7 @@ const VERSION: &str = match option_env!("HORIZON_VERSION") {
 };
 
 const HELP: &str = "\
-horizon-server: host a Horizon (Minecraft Java Edition 26.4.1) server
+horizon-server: host a Blossom (Minecraft Java Edition 26.4.1) server
 
 Usage: horizon-server [--dir DIR] <command>
 
@@ -86,7 +86,7 @@ Usage: horizon-server [--dir DIR] <command>
   panel       A one-time login link for the web panel ([panel] in server.toml; 127.0.0.1:8130 by
               default)
   update [--check [--json]] [--version TAG] [--timeout SECONDS]
-              Install the newest release in Horizon's signed list, back up the world and restart on
+              Install the newest release in Blossom's signed list, back up the world and restart on
               it; goes back by itself if the game isn't up within the timeout (300 s).
               --archive FILE --version NAME installs an archive you have, unverified
   rollback    Back to the release used before the update

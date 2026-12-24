@@ -93,11 +93,11 @@ impl std::fmt::Display for Error {
             }
             Self::MissingProtocolResponse => write!(
                 f,
-                "Horizon raw protocol: missing response on horizon:payloads"
+                "Blossom raw protocol: missing response on horizon:payloads"
             ),
             Self::ProtocolVersion { peer } => write!(
                 f,
-                "Horizon raw protocol version mismatch: local {RAW_PROTOCOL}, peer {peer:?}"
+                "Blossom raw protocol version mismatch: local {RAW_PROTOCOL}, peer {peer:?}"
             ),
             Self::Duplicate { phase, id } => write!(f, "duplicate payload {id} ({phase:?})"),
             Self::InvalidId(id) => write!(f, "invalid payload id {id}"),

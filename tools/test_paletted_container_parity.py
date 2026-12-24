@@ -58,7 +58,7 @@ def main():
     parser.parse_args()
     lock, jars, libraries = base.verify_artifacts()
     BUILD.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPalettedContainerOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaPalettedContainerOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py', lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
                lab.ROOT / 'crates/horizon-core/Cargo.toml', lab.ROOT / 'crates/horizon-core/examples/paletted_fixture.rs',
                *sorted((lab.ROOT / 'crates/horizon-core/src').rglob('*.rs'))]
@@ -79,7 +79,7 @@ def main():
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--locked', '--no-deps', '--format-version', '1'], cwd=lab.ROOT))
     binary = Path(metadata['target_directory']) / 'fast/examples/paletted_fixture'
     run([binary, inputs, BUILD / 'rust.txt'], 'rust')
-    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.horizonlab.parity.VanillaPalettedContainerOracle', inputs, BUILD / 'client.txt'], 'client')
+    run(['java', '-Xmx1G', '-cp', str(classes) + os.pathsep + dependencies, 'dev.blossomlab.parity.VanillaPalettedContainerOracle', inputs, BUILD / 'client.txt'], 'client')
     client = (BUILD / 'client.txt').read_text().splitlines()
     rust = (BUILD / 'rust.txt').read_text().splitlines()
     assert len(client) == len(rust) == len(scenarios), (len(client), len(rust), len(scenarios))

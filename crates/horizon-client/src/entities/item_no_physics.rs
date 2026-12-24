@@ -44,7 +44,7 @@ mod tests {
     #[test]
     fn an_item_inside_a_solid_entity_has_no_physics() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             return;
@@ -100,7 +100,7 @@ mod tests {
     #[test]
     fn a_no_physics_move_keeps_the_stuck_multiplier_pending() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("movement-properties.nbt").exists() {
             return;

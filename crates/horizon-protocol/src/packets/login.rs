@@ -157,8 +157,8 @@ mod tests {
     #[test]
     fn login_round_trips() {
         let profile = GameProfile {
-            uuid: crate::crypto::offline_uuid("Horizon"),
-            name: "Horizon".into(),
+            uuid: crate::crypto::offline_uuid("Blossom"),
+            name: "Blossom".into(),
             properties: vec![Property {
                 name: "textures".into(),
                 value: "e30=".into(),
@@ -195,7 +195,7 @@ mod tests {
         }
         for p in [
             Serverbound::Hello(ServerHello {
-                name: "Horizon".into(),
+                name: "Blossom".into(),
                 uuid: 1,
             }),
             Serverbound::Key(ClientKey {

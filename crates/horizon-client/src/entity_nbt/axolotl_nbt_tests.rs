@@ -50,7 +50,7 @@ fn axolotl_boolean_memory_preserves_values_and_saved_lifetimes() {
 #[test]
 fn aquatic_from_bucket_saves_defaults_and_tadpole_constant() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -106,7 +106,7 @@ fn aquatic_from_bucket_saves_defaults_and_tadpole_constant() {
 #[test]
 fn a_happy_ghast_keeps_its_still_timeout() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -142,7 +142,7 @@ fn a_happy_ghast_keeps_its_still_timeout() {
 #[test]
 fn bucket_cooldown_and_brain_memories_survive_and_expired_cooldown_is_removed() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -284,7 +284,7 @@ fn bucket_cooldown_and_brain_memories_survive_and_expired_cooldown_is_removed() 
     apply_item_components(&mut restored, &legacy);
     assert_eq!(
         restored.extra.variant, 2,
-        "component wins over old Horizon data"
+        "component wins over old Blossom data"
     );
 
     crate::mobs::animal_brain::set_hunting_cooldown(&mut m, 0);

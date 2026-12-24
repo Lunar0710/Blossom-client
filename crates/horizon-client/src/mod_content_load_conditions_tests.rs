@@ -104,7 +104,7 @@ fn code_only_mods_with_registered_conditions_reuse_their_root() {
     let scratch = tempfile::tempdir().unwrap();
     let base = scratch.path().join("base");
     fs::create_dir_all(base.join("assets")).unwrap();
-    fs::write(base.join("horizon-resources.json"), b"{}").unwrap();
+    fs::write(base.join("blossom-resources.json"), b"{}").unwrap();
     let inventory =
         horizon_mod_package::enabled::EnabledMods::new([("codeonly".into(), mod_api::Side::Both)]);
     let roots: Vec<PathBuf> = (0..2)

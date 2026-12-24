@@ -417,7 +417,7 @@ impl Browser {
                         }
                     }
                     // A missing icon only leaves that row without one.
-                    Err(e) => log::debug!("Horizon: pack icon {id} did not load: {e}"),
+                    Err(e) => log::debug!("Blossom: pack icon {id} did not load: {e}"),
                 }
             }
         });
@@ -446,7 +446,7 @@ impl Browser {
 
 fn spawn(name: &str, work: impl FnOnce() + Send + 'static) {
     if let Err(e) = std::thread::Builder::new().name(name.into()).spawn(work) {
-        log::warn!("Horizon: {name} did not start: {e}");
+        log::warn!("Blossom: {name} did not start: {e}");
     }
 }
 

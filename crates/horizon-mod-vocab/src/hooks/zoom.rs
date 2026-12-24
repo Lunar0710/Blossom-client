@@ -8,7 +8,7 @@ pub trait Hooks {
         side = "client",
         contract = "replace",
         out = "zoom",
-        neoforge = "none (Horizon-only; ViewportEvent.ComputeFov is the nearest way to change the view)"
+        neoforge = "none (Blossom-only; ViewportEvent.ComputeFov is the nearest way to change the view)"
     )]
     fn zoom();
 }

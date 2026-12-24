@@ -607,7 +607,7 @@ impl Hub {
                         channel: horizon_protocol::menu_extra::CHANNEL.into(),
                         data,
                     })),
-                    Err(e) => log::warn!("Horizon: {menu_kind}'s extra data not sent: {e}"),
+                    Err(e) => log::warn!("Blossom: {menu_kind}'s extra data not sent: {e}"),
                 }
             }
             g.send(&C::OpenScreen(play::OpenScreen {

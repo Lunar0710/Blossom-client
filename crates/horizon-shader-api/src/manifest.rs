@@ -2,7 +2,7 @@
 use serde::Deserialize;
 
 /// The manifest's file name at the root of a pack.
-pub const MANIFEST: &str = "horizon-shaders.toml";
+pub const MANIFEST: &str = "blossom-shaders.toml";
 /// The manifest schema this build reads.
 pub const SCHEMA: u32 = 1;
 /// The shader API line this build serves: what a manifest's `api` names, the templates write,
@@ -1188,13 +1188,13 @@ impl Manifest {
         let err = |e: String| format!("{MANIFEST}: {e}");
         if raw.schema != SCHEMA {
             return Err(err(format!(
-                "schema {}; this Horizon reads {SCHEMA}",
+                "schema {}; this Blossom reads {SCHEMA}",
                 raw.schema
             )));
         }
         if raw.api != API {
             return Err(err(format!(
-                "needs shader API {}; this Horizon serves {API}",
+                "needs shader API {}; this Blossom serves {API}",
                 raw.api
             )));
         }
@@ -1209,7 +1209,7 @@ impl Manifest {
             Some("bt2020") => {
                 return Err(err(
                     "frame.primaries \"bt2020\" needs blend = \"linear\": a change of primaries is \
-                     only right in linear light, and a gamma frame takes Horizon's own draws \
+                     only right in linear light, and a gamma frame takes Blossom's own draws \
                      without a decode"
                         .into(),
                 ));
@@ -1286,7 +1286,7 @@ impl Manifest {
         {
             return Err(err(
                 "[material] fog is gone: [frame] fog = \"pack\" for a pack that fogs its stages \
-                 itself (the entity stage too), else leave it out and Horizon fogs them"
+                 itself (the entity stage too), else leave it out and Blossom fogs them"
                     .into(),
             ));
         }

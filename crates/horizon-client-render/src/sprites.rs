@@ -789,7 +789,7 @@ impl Sprites {
         let size = side_within_mipped(largest, layers, budget);
         if pixels {
             log::info!(
-                "Horizon: block sprites: {layers} layers at {size} px (largest {largest} px, budget {} MiB)",
+                "Blossom: block sprites: {layers} layers at {size} px (largest {largest} px, budget {} MiB)",
                 budget >> 20
             );
         }
@@ -852,7 +852,7 @@ impl Sprites {
         });
         if largest_map.is_some() {
             let pbr_size = self.pbr_size;
-            log::info!("Horizon: LabPBR maps at {pbr_size} px, {layers} layers");
+            log::info!("Blossom: LabPBR maps at {pbr_size} px, {layers} layers");
             // Only each layer's initial frame is made at the shared size here, streamed directly
             // into pre-reserved buffers. Animations share the companion frames as stored without
             // moving `self.pbr` out, so repeated layouts keep every map aligned with its layer.
@@ -966,7 +966,7 @@ impl Sprites {
                 // `MissingTextureAtlasSprite.getLocation()`: vanilla models name the
                 // missing texture on purpose (block/air.json's particle), #853.
                 if name != "minecraft:missingno" {
-                    log::warn!("Horizon: using the missing texture for {name}: {e}");
+                    log::warn!("Blossom: using the missing texture for {name}: {e}");
                 }
                 // Past the renderer's layers, the shared missing texture.
                 let layer = if self.full() {
@@ -1092,7 +1092,7 @@ impl Sprites {
             given_up.push(format!("{ns} ({take})"));
         }
         log::warn!(
-            "Horizon: block textures past the {} layers the renderer draws from; \
+            "Blossom: block textures past the {} layers the renderer draws from; \
              the missing texture stands in for {}",
             max_layers(),
             given_up.join(", ")
@@ -2667,7 +2667,7 @@ mod tests {
     #[test]
     fn native_fire_sprites_register_full_animation_sequences() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root
             .join("assets/minecraft/textures/block/fire_0.png")

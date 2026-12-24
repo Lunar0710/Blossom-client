@@ -87,7 +87,7 @@ fn tracking_case(
 
 pub fn main() -> Result<()> {
     let args: Vec<String> = crate::args().collect();
-    let root = Path::new(".local/horizon-client").join(horizon_core::VANILLA_VERSION);
+    let root = Path::new(".local/blossom").join(horizon_core::VANILLA_VERSION);
     let assets = Assets::load(&root)?;
     let facts = BlockFacts::load(&root, assets.registry)?;
     let collision = collisions::load(&root, assets.registry)?;

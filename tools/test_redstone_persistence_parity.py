@@ -24,14 +24,14 @@ def main():
     lock, jars, libraries = base.verify_artifacts()
     build = lab.ROOT / '.local/redstone-persistence-parity'
     build.mkdir(parents=True, exist_ok=True)
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaRedstonePersistenceOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaRedstonePersistenceOracle.java'
     dependencies = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', dependencies, '-d', str(build), str(oracle),
                     str(oracle.with_name('ParityData.java'))], check=True, timeout=120)
     reference = build / 'vanilla.txt'
     subprocess.run(['java', '-Xmx512M', '-cp', str(build) + os.pathsep + dependencies,
-                    'dev.horizonlab.parity.VanillaRedstonePersistenceOracle', str(reference)],
+                    'dev.blossomlab.parity.VanillaRedstonePersistenceOracle', str(reference)],
                    cwd=build, check=True, timeout=120)
     if args.java_only:
         print(reference.read_text())

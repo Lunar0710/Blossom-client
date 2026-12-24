@@ -3,7 +3,7 @@ use super::{clone_item, picked_item};
 #[test]
 fn a_potted_plant_picks_its_plant_and_an_empty_pot_the_pot() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("block-behaviours.json").exists() {
         return;

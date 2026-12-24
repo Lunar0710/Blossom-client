@@ -12,7 +12,7 @@ use std::path::Path;
 
 /// Beside `horizon-graphics.txt`: `accepted:<api>`, `trying:<api>` while one is unconfirmed, and
 /// `picked:<api>` for one the player chose while the game loaded.
-pub const FILE: &str = "horizon-graphics-api.txt";
+pub const FILE: &str = "blossom-graphics-api.txt";
 
 /// An unconfirmed API and the one to go back to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -131,7 +131,7 @@ pub fn picked(dir: &Path, chosen: GraphicsApi, running: GraphicsApi) {
     }
     record.picked = picked;
     if let Err(e) = write(dir, &record) {
-        log::warn!("Horizon renderer: {FILE} can't be written ({e})");
+        log::warn!("Blossom renderer: {FILE} can't be written ({e})");
     }
 }
 
@@ -153,7 +153,7 @@ pub fn settle(dir: &Path, accepted: GraphicsApi) {
         ..Record::default()
     };
     if let Err(e) = write(dir, &record) {
-        log::warn!("Horizon renderer: {FILE} can't be written ({e})");
+        log::warn!("Blossom renderer: {FILE} can't be written ({e})");
     }
 }
 

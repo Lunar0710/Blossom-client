@@ -61,7 +61,7 @@ fn parse_state(text: &str) -> BlockState {
 pub fn main() -> Result<()> {
     let args: Vec<_> = crate::args().collect();
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     let registry = horizon_world::level::data::load_registry(&root)?;
     let binding = collisions::load(&root, &registry)?;

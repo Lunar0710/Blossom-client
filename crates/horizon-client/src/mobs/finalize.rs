@@ -3564,7 +3564,7 @@ mod tests {
     #[test]
     fn a_spawn_egg_offspring_is_a_baby() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -3605,7 +3605,7 @@ mod tests {
     #[test]
     fn an_egg_offspring_inherits_a_custom_villager_type() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -3681,7 +3681,7 @@ mod tests {
     #[test]
     fn a_command_modifier_with_a_runtime_id_changes_the_value() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -3711,7 +3711,7 @@ mod tests {
     #[test]
     fn every_command_attribute_reaches_the_store_the_mob_reads() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;
@@ -3775,7 +3775,7 @@ mod tests {
     #[test]
     fn a_set_base_survives_a_later_modifier_refresh() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../.local/horizon-client")
+            .join("../../.local/blossom")
             .join(horizon_core::VANILLA_VERSION);
         if !root.join("items.json").exists() {
             return;

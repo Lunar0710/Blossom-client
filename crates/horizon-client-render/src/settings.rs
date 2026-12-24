@@ -873,12 +873,12 @@ impl Settings {
             extras.emote_key = self.keys.get("key.emote").to_owned();
             extras.fullbright_key = self.keys.get("key.fullbright").to_owned();
             if let Err(e) = extras.save(dir) {
-                log::warn!("Horizon: {} is not saved: {e}", crate::extras::FILE);
+                log::warn!("Blossom: {} is not saved: {e}", crate::extras::FILE);
                 return;
             }
         }
         if let Err(e) = fs::write(path, self.serialize()) {
-            log::warn!("Horizon: options.txt is not saved: {e}");
+            log::warn!("Blossom: options.txt is not saved: {e}");
         }
         if let Some(dir) = path.parent() {
             horizon_hooks::settings::engine::save_own(dir, &[crate::extras::FILE]);

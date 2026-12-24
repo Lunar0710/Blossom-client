@@ -113,7 +113,7 @@ def main():
         cases += list(contact_cases(facts))
     inputs = build / 'cases.jsonl'
     inputs.write_text(''.join(json.dumps(c) + '\n' for c in cases), encoding='utf-8')
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaFallingBlockOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaFallingBlockOracle.java'
     sources = [oracle, Path(__file__), lab.ROOT / 'tools/test_rust_parity.py', lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/block_update_harness.py', lab.ROOT / 'tools/test_dispenser_parity.py',
                lab.ROOT / 'crates/horizon-client/examples/probe/falling_block_fixture.rs',
@@ -133,7 +133,7 @@ def main():
     run(['javac', '--release', lock['minecraft']['java_major'], '-proc:none', '-sourcepath', str(java_root),
          '-cp', dependencies, '-d', classes, oracle], 'compile-java')
     run(['java', '-Xmx2g', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaFallingBlockOracle', resources, inputs, build / 'client.txt'], 'client')
+         'dev.blossomlab.parity.VanillaFallingBlockOracle', resources, inputs, build / 'client.txt'], 'client')
     run(['cargo', 'build', '--profile', 'fast', '-p', 'horizon-client-lib', '--example', 'client_probe'], 'compile-rust', timeout=3600)
     metadata = json.loads(subprocess.check_output(['cargo', 'metadata', '--no-deps', '--format-version', '1'],
                                                   cwd=lab.ROOT, text=True))

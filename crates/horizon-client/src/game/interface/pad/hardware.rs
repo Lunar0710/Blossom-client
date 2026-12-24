@@ -175,7 +175,7 @@ fn open_reader() -> Option<gilrs::Gilrs> {
             None
         }
         Err(e) => {
-            log::warn!("Horizon: controllers are unavailable: {e}");
+            log::warn!("Blossom: controllers are unavailable: {e}");
             None
         }
     }
@@ -362,7 +362,7 @@ fn play_pulse(
             Instant::now() + Duration::from_millis(u64::from(pulse.millis) + 50),
         )),
         Err(e) => {
-            log::debug!("Horizon: controller vibration: {e}");
+            log::debug!("Blossom: controller vibration: {e}");
             None
         }
     }
@@ -1463,7 +1463,7 @@ impl Game<'_> {
         let describe = |path: &str| {
             if std::env::var_os("HORIZON_CONTROLLER_LOG").is_some() {
                 log::info!(
-                    "Horizon: controller: {} -> {path} (handles {:.2}/{:.2}, triggers {:.2}/{:.2}, strengths {vibration:.2}/{impulse:.2})",
+                    "Blossom: controller: {} -> {path} (handles {:.2}/{:.2}, triggers {:.2}/{:.2}, strengths {vibration:.2}/{impulse:.2})",
                     rumble.name(),
                     pulse.strong,
                     pulse.weak,

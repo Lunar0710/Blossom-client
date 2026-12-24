@@ -72,7 +72,7 @@ impl EntitySelectorsRegistrar for PartRegistrar {
             + self.entity_selector_bytes
             + entry_bytes;
         if total > 256 * 1024 {
-            self.refused.push(format!("{} registered selector token @{name}: encoded metadata would exceed Horizon's 256 KiB total limit", self.mod_id));
+            self.refused.push(format!("{} registered selector token @{name}: encoded metadata would exceed Blossom's 256 KiB total limit", self.mod_id));
             return;
         }
         self.entity_selector_bytes += entry_bytes;

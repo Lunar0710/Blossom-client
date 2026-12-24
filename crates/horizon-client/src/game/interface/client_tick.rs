@@ -65,7 +65,7 @@ fn say_power_change() {
         source => source.as_str(),
     };
     log::info!(
-        "Horizon: power is {source}, energy saver {}, {thermal}, {} resume(s) so far",
+        "Blossom: power is {source}, energy saver {}, {thermal}, {} resume(s) so far",
         if sample.saver { "on" } else { "off" },
         sample.resumes,
     );

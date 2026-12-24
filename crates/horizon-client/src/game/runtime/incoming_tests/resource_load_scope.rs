@@ -66,7 +66,7 @@ fn loader_workers_keep_owning_mod_sets_and_share_only_matching_numeric_payloads(
     );
     let scratch = tempfile::tempdir().unwrap();
     // The real loader needs these three inputs. Cache writes must never touch a shared root.
-    for name in ["horizon-resources.json", "facts.json", "block-tags.json"] {
+    for name in ["blossom-resources.json", "facts.json", "block-tags.json"] {
         std::fs::copy(prepared.join(name), scratch.path().join(name)).unwrap();
     }
     let first: mod_api::Mods = Arc::from([mod_api::ModEntry::new("loader_first", Box::new(Owner))]);

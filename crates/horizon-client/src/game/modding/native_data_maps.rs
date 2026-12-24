@@ -152,7 +152,7 @@ impl MapRegistries for WorldRegistries<'_> {
                 let tags = loaded.entry(registry.to_owned()).or_insert_with(|| {
                     horizon_client::items::load_tags(self.root, &folder(registry), self.overlay)
                         .unwrap_or_else(|e| {
-                            log::warn!("Horizon: the {registry} tags data maps read: {e}");
+                            log::warn!("Blossom: the {registry} tags data maps read: {e}");
                             HashMap::new()
                         })
                 });
@@ -449,7 +449,7 @@ fn apply_file(
     }
     if !unknown.is_empty() {
         log::warn!(
-            "Horizon: {path}: {registry} has no {}: skipped",
+            "Blossom: {path}: {registry} has no {}: skipped",
             unknown.into_iter().collect::<Vec<_>>().join(", ")
         );
     }
@@ -476,7 +476,7 @@ impl DataMaps {
         for ty in types {
             if !registries.known(&ty.registry) {
                 log::warn!(
-                    "Horizon: data map {} is for {}, a registry the game doesn't name: left out",
+                    "Blossom: data map {} is for {}, a registry the game doesn't name: left out",
                     ty.id,
                     ty.registry
                 );
@@ -493,7 +493,7 @@ impl DataMaps {
                 .is_some_and(|(ns, path)| ns != "minecraft" && valid(ns) && valid(path));
             if !ok {
                 log::warn!(
-                    "Horizon: data map type {} is not a mod's id: left out",
+                    "Blossom: data map type {} is not a mod's id: left out",
                     ty.id
                 );
                 continue;
@@ -501,7 +501,7 @@ impl DataMaps {
             let registered = maps.entry(ty.registry.clone()).or_default();
             if registered.contains_key(&ty.id) {
                 log::warn!(
-                    "Horizon: data map {} registered twice: the first is kept",
+                    "Blossom: data map {} registered twice: the first is kept",
                     ty.id
                 );
                 continue;
@@ -523,7 +523,7 @@ impl DataMaps {
                     });
                     if !applied {
                         log::warn!(
-                            "Horizon: a data map file of {} is not a data map, skipped",
+                            "Blossom: a data map file of {} is not a data map, skipped",
                             ty.id
                         );
                     }
@@ -555,7 +555,7 @@ impl DataMaps {
                 .is_some()
             {
                 log::warn!(
-                    "Horizon: builtin data map {} is reserved: engine definition kept",
+                    "Blossom: builtin data map {} is reserved: engine definition kept",
                     definition.id
                 );
             }

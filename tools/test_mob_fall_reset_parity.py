@@ -32,7 +32,7 @@ def main():
     report = build / 'report.json'
     report.unlink(missing_ok=True)
     java_root = lab.ROOT / 'mods/horizon/src/test/java'
-    oracle = java_root / 'dev/horizonlab/parity/VanillaMobFallResetOracle.java'
+    oracle = java_root / 'dev/blossomlab/parity/VanillaMobFallResetOracle.java'
     sources = [Path(__file__), oracle, lab.ROOT / 'tools/lab.py',
                lab.ROOT / 'tools/oracle_harness.py', lab.ROOT / 'tools/test_rust_parity.py',
                lab.ROOT / 'tools/integration_env.py', lab.ROOT / 'Cargo.toml', lab.ROOT / 'Cargo.lock',
@@ -40,8 +40,8 @@ def main():
                lab.ROOT / 'crates/horizon-client/src/mobs/ai.rs',
                lab.ROOT / 'crates/horizon-client/src/mobs/living.rs',
                lab.ROOT / 'crates/horizon-client/src/mobs/world.rs',
-               java_root / 'dev/horizonlab/parity/ParityData.java',
-               java_root / 'dev/horizonlab/parity/VanillaBlockUpdateOracle.java']
+               java_root / 'dev/blossomlab/parity/ParityData.java',
+               java_root / 'dev/blossomlab/parity/VanillaBlockUpdateOracle.java']
     hashes = base.source_hashes(sources)
     classes = build / 'classes'
     classes.mkdir(exist_ok=True)
@@ -51,7 +51,7 @@ def main():
                        build, 'compile-java')
     harness.run_logged(['java', '-Xmx512M', '-Djava.awt.headless=true', '-cp',
                         str(classes) + os.pathsep + dependencies,
-                        'dev.horizonlab.parity.VanillaMobFallResetOracle', build / 'server.txt'],
+                        'dev.blossomlab.parity.VanillaMobFallResetOracle', build / 'server.txt'],
                        build, 'server')
     with tempfile.TemporaryDirectory(prefix='horizon-mob-fall-reset-') as scratch:
         env = integration_env.game_environment(os.environ, scratch)

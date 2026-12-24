@@ -27,7 +27,7 @@ use std::{
 pub fn cache_dir() -> PathBuf {
     std::env::current_dir()
         .unwrap_or_default()
-        .join(".horizon-cache/resourcepacks")
+        .join(".blossom-cache/resourcepacks")
 }
 pub fn packs_dir() -> PathBuf {
     std::env::current_dir()
@@ -37,13 +37,13 @@ pub fn packs_dir() -> PathBuf {
 /// `Blaze3D.openPath`: the desktop's handler on the folder (the default file manager).
 pub fn open_folder(dir: &Path) {
     if let Err(e) = horizon_client::desktop::open_path(dir) {
-        log::warn!("Horizon: could not open {}: {e}", dir.display());
+        log::warn!("Blossom: could not open {}: {e}", dir.display());
     }
 }
 /// `Blaze3D.openUri`: the system browser on the link.
 pub fn open_uri(uri: &str) {
     if let Err(error) = horizon_client::desktop::open_uri(uri) {
-        log::warn!("Horizon: could not open URI {uri}: {error}");
+        log::warn!("Blossom: could not open URI {uri}: {error}");
     }
 }
 /// The resource root to load from: the selection and a server's packs, which go on top
@@ -287,7 +287,7 @@ impl Game<'_> {
             return;
         }
         if let pack_browser::Message::Downloaded(name) = message {
-            log::info!("Horizon: added the resource pack {name}");
+            log::info!("Blossom: added the resource pack {name}");
             // Rebuilding the screen would shut the list; keep it and only
             // refresh what the lists read.
             let selection = self.settings.resource_packs.clone();
@@ -316,7 +316,7 @@ impl Game<'_> {
     /// again, with the load-failure toast; with none left to drop, the pack
     /// screen again, with the error.
     fn selection_reload_failed(&mut self, error: &str) {
-        log::warn!("Horizon: resource reload failed: {error}");
+        log::warn!("Blossom: resource reload failed: {error}");
         let mut all = packs::discover(&self.vanilla_root(), &packs_dir());
         all.extend(self.discover_mod_packs(mod_api::PackType::ClientResources));
         if packs::able_to_clear_any_pack(&all, &self.settings.resource_packs) {
@@ -479,7 +479,7 @@ impl Game<'_> {
             }
             ReloadKind::Server => {
                 if let Err(e) = &result {
-                    log::warn!("Horizon: server resource pack reload failed: {e}");
+                    log::warn!("Blossom: server resource pack reload failed: {e}");
                 }
                 self.finish_pack_reload(result.is_ok());
             }
@@ -1120,7 +1120,7 @@ mod tests {
     fn resource_pack_overrides_mod_and_vanilla() {
         use std::fs;
         let vanilla =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/horizon-client/26.4.1");
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.local/blossom/26.4.1");
         assert!(
             vanilla.join("facts.json").is_file(),
             "prepared vanilla data required"

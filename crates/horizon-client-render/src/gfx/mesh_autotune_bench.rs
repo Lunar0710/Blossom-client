@@ -158,7 +158,7 @@ fn read_gpu_samples_ns(
     });
     if !poll_before_deadline(device, submission, deadline) {
         log::warn!(
-            "Horizon mesh autotune: timed pass poll timed out for {label} after {}s",
+            "Blossom mesh autotune: timed pass poll timed out for {label} after {}s",
             CALIBRATION_TIMEOUT.as_secs()
         );
         return None;
@@ -190,12 +190,12 @@ fn read_gpu_samples_ns(
             samples
         }
         Ok(Err(err)) => {
-            log::warn!("Horizon mesh autotune: timestamp readback map failed for {label}: {err}");
+            log::warn!("Blossom mesh autotune: timestamp readback map failed for {label}: {err}");
             None
         }
         Err(_) => {
             log::warn!(
-                "Horizon mesh autotune: timestamp readback timed out for {label} after {}s",
+                "Blossom mesh autotune: timestamp readback timed out for {label} after {}s",
                 CALIBRATION_TIMEOUT.as_secs()
             );
             None
@@ -494,7 +494,7 @@ fn compile_mesh_candidates(
     let packed_base = crate::mesher::packed::PACKED_BASE;
 
     let pipeline_cache =
-        horizon_hdr::empty_pipeline_cache(device, Some("Horizon mesh autotune pipeline cache"));
+        horizon_hdr::empty_pipeline_cache(device, Some("Blossom mesh autotune pipeline cache"));
     let group2_layout = super::super::mesh_shader::bind_group_layout(device);
     let pipe_layout =
         super::super::mesh_shader::pipeline_layout(device, req.group0, req.group1, &group2_layout);
@@ -528,7 +528,7 @@ fn compile_mesh_candidates(
     for &cfg in req.candidates {
         if Instant::now() >= deadline {
             log::warn!(
-                "Horizon mesh autotune: calibration deadline ({}s) exceeded during pre-compilation \
+                "Blossom mesh autotune: calibration deadline ({}s) exceeded during pre-compilation \
                  after {} candidates",
                 CALIBRATION_TIMEOUT.as_secs(),
                 compiled.len()
@@ -862,7 +862,7 @@ pub(super) fn benchmark_candidates(req: BenchRequest<'_>) -> BenchmarkReport {
     let ts_period = f64::from(queue.get_timestamp_period());
     if !ts_period.is_finite() || ts_period <= 0.0 {
         log::warn!(
-            "Horizon terrain autotune: invalid timestamp period ({ts_period}); skipping calibration"
+            "Blossom terrain autotune: invalid timestamp period ({ts_period}); skipping calibration"
         );
         return BenchmarkReport::default();
     }
@@ -914,7 +914,7 @@ pub(super) fn benchmark_candidates(req: BenchRequest<'_>) -> BenchmarkReport {
         deadline,
     ) {
         log::warn!(
-            "Horizon mesh autotune: clock warmup timed out after {}s; falling back",
+            "Blossom mesh autotune: clock warmup timed out after {}s; falling back",
             CALIBRATION_TIMEOUT.as_secs()
         );
         return report;

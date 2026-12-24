@@ -39,9 +39,9 @@ SOURCES = [
     'crates/horizon-client/src/game/entities/boats/mod.rs',
     'crates/horizon-client/src/game/network/remote_objects.rs',
     'crates/horizon-client/src/game/items/hand.rs',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBoatRiderOracle.java',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java',
-    'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaVehicleContainerOracle.java',
+    'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaBoatRiderOracle.java',
+    'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java',
+    'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaVehicleContainerOracle.java',
     'tools/test_boat_rider_parity.py',
 ]
 
@@ -87,7 +87,7 @@ def main():
     classes = work / 'classes'
     classes.mkdir(exist_ok=True)
     sources = lab.ROOT / 'mods/horizon/src/test/java'
-    package = sources / 'dev/horizonlab/parity'
+    package = sources / 'dev/blossomlab/parity'
     dependencies = os.pathsep.join(map(str, [jars['client'], *baking.client_libraries()]))
 
     def run(command, name):
@@ -101,7 +101,7 @@ def main():
          *(package / f'{name}.java' for name in
            ('ParityData', 'VanillaVehicleContainerOracle', 'VanillaBoatRiderOracle'))], 'compile-java')
     run(['java', '-cp', str(classes) + os.pathsep + dependencies,
-         'dev.horizonlab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
+         'dev.blossomlab.parity.VanillaBoatRiderOracle', work / 'inputs.json', work / 'vanilla.json'], 'vanilla')
     packet_trace = json.loads((work / 'vanilla-packets.json').read_text(encoding='utf-8'))
     assert packet_trace == dict(unknown=[2], replacement=[4], ejected=True, detached=True,
                                 carried_detached=True, remaining=5, unrelated=3,

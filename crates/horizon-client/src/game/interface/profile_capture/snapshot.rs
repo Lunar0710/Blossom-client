@@ -72,7 +72,7 @@ impl Game<'_> {
             return self.ask_memory_snapshot("stop", Some((reason, bench)));
         }
         if let Err(e) = self.end_capture(reason, bench) {
-            log::warn!("Horizon: the capture did not stop: {e}");
+            log::warn!("Blossom: the capture did not stop: {e}");
         }
     }
 

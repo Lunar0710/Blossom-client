@@ -221,7 +221,7 @@ fn reachable(address: SocketAddr) -> SocketAddr {
 
 fn page_error(status: u16, message: &str) -> Response {
     let body = format!(
-        "<!doctype html><meta charset=utf-8><title>Horizon server</title>\
+        "<!doctype html><meta charset=utf-8><title>Blossom server</title>\
          <link rel=stylesheet href=/panel.css><main class=message><p>{}</p></main>",
         message
             .replace('&', "&amp;")
@@ -314,7 +314,7 @@ fn handle(shared: &Arc<Shared>, address: SocketAddr, request: &Request) -> Respo
         _ => {}
     }
     if method != "GET" && request.header("x-horizon") != Some("1") {
-        return Response::error(403, "missing the X-Horizon header");
+        return Response::error(403, "missing the X-Blossom header");
     }
     if (method, path) == ("POST", "/logout") {
         shared.panel.lock().unwrap().sign_out(request);
@@ -529,7 +529,7 @@ mod tests {
         assert!(head.starts_with("HTTP/1.1 200"), "{head}");
         let session = handed_session(&body).unwrap();
         assert!(get(&path, "").0.starts_with("HTTP/1.1 403"));
-        let with_session = format!("X-Horizon-Session: {session}\r\n");
+        let with_session = format!("X-Blossom-Session: {session}\r\n");
         let (head, body) = get("/api/v1/status", &with_session);
         assert!(head.starts_with("HTTP/1.1 200"), "{head}");
         assert!(body.contains("\"phase\":\"starting\""));
@@ -545,14 +545,14 @@ mod tests {
         };
         assert!(post("").starts_with("HTTP/1.1 403"));
         assert!(!shared.restart.load(std::sync::atomic::Ordering::SeqCst));
-        assert!(post("X-Horizon: 1\r\n").starts_with("HTTP/1.1 200"));
+        assert!(post("X-Blossom: 1\r\n").starts_with("HTTP/1.1 200"));
         assert!(shared.restart.load(std::sync::atomic::Ordering::SeqCst));
         // Login links come only from the token API.
         assert!(
             send(
                 address,
                 &format!(
-                    "POST /api/v1/panel/login HTTP/1.1\r\n{host}{with_session}X-Horizon: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    "POST /api/v1/panel/login HTTP/1.1\r\n{host}{with_session}X-Blossom: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
                 ),
             )
             .0
@@ -601,7 +601,7 @@ mod tests {
         let session = handed_session(&body).unwrap();
         let restarted = || shared.restart.load(std::sync::atomic::Ordering::SeqCst);
         // The session as a cookie authorises nothing, reads or changes.
-        let cookie = format!("Cookie: horizon_panel={session}\r\nX-Horizon: 1\r\n");
+        let cookie = format!("Cookie: horizon_panel={session}\r\nX-Blossom: 1\r\n");
         assert!(
             request("GET", "/api/v1/status", &cookie)
                 .0
@@ -614,7 +614,7 @@ mod tests {
         );
         assert!(!restarted());
         // The session in its header does.
-        let header = format!("X-Horizon-Session: {session}\r\nX-Horizon: 1\r\n");
+        let header = format!("X-Blossom-Session: {session}\r\nX-Blossom: 1\r\n");
         let (head, _) = request("POST", "/api/v1/restart", &header);
         assert!(head.starts_with("HTTP/1.1 200"), "{head}");
         assert!(restarted());

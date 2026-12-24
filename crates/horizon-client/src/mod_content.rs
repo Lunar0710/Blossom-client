@@ -3619,7 +3619,7 @@ pub fn biome_modifiers_over_packs(
     carver_registry::refresh(&mut saved, packs)?;
     saved.apply(&mut doc, &modifiers, &biome_tags, &placed, &mut warnings)?;
     for warning in warnings {
-        log::warn!("Horizon: biome modifiers over data packs: {warning}");
+        log::warn!("Blossom: biome modifiers over data packs: {warning}");
     }
     let mut out = packs.clone();
     if let J::Obj(entries) = doc {
@@ -4005,7 +4005,7 @@ fn taken(
                 .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
         };
         if !names.iter().any(within) {
-            log::warn!("Horizon: mod layer {layer}: take entry {entry} matches no file in the jar");
+            log::warn!("Blossom: mod layer {layer}: take entry {entry} matches no file in the jar");
         }
     }
     ResourceSource::indexed(
@@ -4253,7 +4253,7 @@ pub fn live_switch(content: &Content) -> std::result::Result<(), &'static str> {
 }
 
 /// In a root built by [`build`]: its warnings, one per line.
-const WARNINGS: &str = "horizon-mod-content-warnings.txt";
+const WARNINGS: &str = "blossom-mod-content-warnings.txt";
 
 /// In a root built by [`resource_root`]: what it was built from.
 const STAMP: &str = "horizon-mod-content.stamp";
@@ -4334,7 +4334,7 @@ fn stamp(
     );
     let base = std::path::absolute(base)?;
     parts.push(
-        String::from_utf8_lossy(&fs::read(base.join("horizon-resources.json"))?).into_owned(),
+        String::from_utf8_lossy(&fs::read(base.join("blossom-resources.json"))?).into_owned(),
     );
     for name in JSON_TABLES.iter().chain(&NBT_TABLES).chain(&TAG_BUNDLES) {
         if base.join(name).exists() {

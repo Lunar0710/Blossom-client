@@ -137,7 +137,7 @@ impl Game<'_> {
         self.client_logging_out();
         if let Err(error) = self.join_server(address, name, None, cookies, lan, realm, server_name)
         {
-            log::warn!("Horizon: could not join server: {error}");
+            log::warn!("Blossom: could not join server: {error}");
             // A failed transfer leaves no packs of the connection it replaced behind.
             self.server_packs_disconnect();
             let skip = self.settings.file.bool("skipMultiplayerWarning");
@@ -347,7 +347,7 @@ impl Game<'_> {
                     }
                     Ok(_) => ServicesKeys::Missing,
                     Err(why) => {
-                        log::error!("Horizon: {why}");
+                        log::error!("Blossom: {why}");
                         ServicesKeys::Missing
                     }
                 };

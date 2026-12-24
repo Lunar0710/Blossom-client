@@ -23,7 +23,7 @@ fn base(name: &str) -> PathBuf {
         ),
         ("items.json", "{}"),
         ("assets/minecraft/blockstates/stone.json", "{}"),
-        ("horizon-resources.json", "{}"),
+        ("blossom-resources.json", "{}"),
     ] {
         fs::write(base.join(file), text).unwrap();
     }

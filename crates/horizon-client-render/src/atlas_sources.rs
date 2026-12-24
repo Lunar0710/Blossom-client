@@ -680,7 +680,7 @@ pub fn atlases(
             let sources = match decode(&source.read_to_string(&file).ok()?) {
                 Ok(sources) => sources,
                 Err(error) => {
-                    log::warn!("Horizon: atlas {namespace}:{name} skipped: {error}");
+                    log::warn!("Blossom: atlas {namespace}:{name} skipped: {error}");
                     return None;
                 }
             };

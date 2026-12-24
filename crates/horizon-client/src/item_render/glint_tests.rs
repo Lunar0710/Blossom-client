@@ -441,7 +441,7 @@ fn glint_atlas_reads_prepared_images_and_metadata_together() {
     png(&image, 512, 256, [255; 4]);
     let metadata = image.with_extension("png.mcmeta");
     fs::write(&metadata, r#"{"texture":[]}"#).unwrap();
-    fs::write(root.join("horizon-resources.json"), "{}").unwrap();
+    fs::write(root.join("blossom-resources.json"), "{}").unwrap();
     horizon_core::prepared_files::write(&root).unwrap();
     // The renderer reads the prepared snapshot, even if loose files now differ.
     fs::write(&metadata, r#"{"texture":{"blur":true}}"#).unwrap();

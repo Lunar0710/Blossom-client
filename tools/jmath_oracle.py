@@ -77,7 +77,7 @@ def main():
     print(f"{platform.machine()} seed={args.seed} rows={count}")
     subprocess.run(["java", "-version"], check=True)
     oracle = subprocess.check_output(
-        ["java", "-Xbatch", lab.ROOT / "mods/horizon/src/test/java/dev/horizonlab/parity/VanillaJmathOracle.java"], input=data
+        ["java", "-Xbatch", lab.ROOT / "mods/horizon/src/test/java/dev/blossomlab/parity/VanillaJmathOracle.java"], input=data
     )
     actual = subprocess.check_output([probe], input=data)
     mismatches = dict.fromkeys(FUNCTIONS, 0)

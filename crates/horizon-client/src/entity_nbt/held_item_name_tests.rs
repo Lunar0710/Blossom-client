@@ -5,7 +5,7 @@ fn horse_head_and_body_survive_save_load_and_drop_independently() {
     use crate::mobs::drops::{self, Death, Drop};
     use horizon_world::loot::{LootData, PackOverlay};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() || !root.join("data").exists() {
         return;
@@ -100,7 +100,7 @@ fn horse_head_and_body_survive_save_load_and_drop_independently() {
 #[test]
 fn a_worn_piece_keeps_its_damage_and_name_through_the_save() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -147,7 +147,7 @@ fn a_worn_piece_keeps_its_damage_and_name_through_the_save() {
 #[test]
 fn replacing_a_named_item_does_not_restore_its_old_name_on_save() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;

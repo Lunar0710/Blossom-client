@@ -1117,7 +1117,7 @@ fn a_horizon_server_of_the_real_recipes_leaves_the_clients_book_as_it_is() {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("registries.json").exists() {

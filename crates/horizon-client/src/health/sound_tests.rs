@@ -17,7 +17,7 @@ fn posted_sounds(player: &mut crate::motion::PlayerMotion) -> Vec<&'static str> 
 fn a_blocked_hit_still_plays_the_hurt_sound() {
     use horizon_world::blocking_rules::{BlockingRules, DamageReduction, ItemDamageFunction};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("movement-properties.nbt").exists() {
         return;
@@ -76,7 +76,7 @@ fn a_blocked_hit_still_plays_the_hurt_sound() {
 #[test]
 fn a_dying_player_posts_its_death_sound_for_the_players_around() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("movement-properties.nbt").exists() {
         return;

@@ -120,8 +120,8 @@ def main():
     cp = os.pathsep.join(map(str, [jars['server'], *libraries]))
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none', '-nowarn',
                     '-sourcepath', source, '-cp', cp, '-d', classes,
-                    source / 'dev/horizonlab/parity/LocatorBarClient.java'], check=True)
-    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.horizonlab.parity.LocatorBarClient']
+                    source / 'dev/blossomlab/parity/LocatorBarClient.java'], check=True)
+    client = ['java', '-Xmx512m', '-cp', str(classes) + os.pathsep + cp, 'dev.blossomlab.parity.LocatorBarClient']
     vanilla = ['java', '-Xmx1g', '-Duser.timezone=UTC', '-cp', cp, 'net.minecraft.server.Main', 'nogui']
     if args.binary:
         binary = args.binary.resolve(strict=True)

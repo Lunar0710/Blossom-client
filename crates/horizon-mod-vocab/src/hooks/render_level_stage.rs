@@ -8,14 +8,14 @@ pub trait Hooks {
     #[notes = r#"## World render stages
 
 `Hooks::render_level_stage` is the client counterpart of NeoForge 26.3's
-`RenderLevelStageEvent` for the stages Horizon draws, as one hook with a `RenderLevelStage`:
+`RenderLevelStageEvent` for the stages Blossom draws, as one hook with a `RenderLevelStage`:
 `AfterSky` (behind everything else, for backdrops and atmosphere), `AfterOpaqueBlocks` (after
 solid and cutout terrain, before entities), `AfterTranslucentBlocks` (after water and stained
 glass, before translucent particles), `AfterWeather` (after rain and snow, before the world
 border) and `AfterLevel` (with `Hooks::submit_custom_geometry`, before the hand). It is asked
 for each stage in that order, every view of a world, and never on title or connect screens.
 
-Horizon gathers a view's geometry before rendering it, so every stage is asked as the view is
+Blossom gathers a view's geometry before rendering it, so every stage is asked as the view is
 extracted, in stage order, with `Hooks::submit_custom_geometry` and the debug renderers asked
 just before `AfterLevel`. All take the same `WorldRenderView` and `WorldDrawContext`:
 [the custom geometry limits and rules](#custom-world-geometry) apply and are shared by all stages. Only where it is drawn differs. `draw_model_instances` copies

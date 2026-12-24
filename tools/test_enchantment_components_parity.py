@@ -65,7 +65,7 @@ def main():
     report_path = build / 'report.json'
     report_path.unlink(missing_ok=True)
     lock, jars, libraries = base.verify_artifacts()
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaEnchantmentComponentsOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaEnchantmentComponentsOracle.java'
     probe = lab.ROOT / 'crates/horizon-items/examples/enchantment_components_probe.rs'
     sources = [Path(__file__), Path(lab.__file__), Path(base.__file__), oracle,
                oracle.with_name('ParityData.java'), probe, lab.ROOT / 'Cargo.lock',
@@ -99,7 +99,7 @@ def main():
     references = []
     for side, jar in jars.items():
         run(['java', '-Xmx1G', '-cp', os.pathsep.join(map(str, [classes, jar, *libraries])),
-             'dev.horizonlab.parity.VanillaEnchantmentComponentsOracle', inputs, build / f'{side}.txt'], side)
+             'dev.blossomlab.parity.VanillaEnchantmentComponentsOracle', inputs, build / f'{side}.txt'], side)
         matched = base.compare(build / f'{side}.txt', build / 'rust.txt')
         references.append({'side': side, 'jar_sha256': lab.digest(jar, 'sha256'), 'matched_lines': matched})
         print(f'{side}: {matched} enchantment component lines match Rust', flush=True)

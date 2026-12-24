@@ -13,7 +13,7 @@ except ImportError:
     import test_rust_parity as base
 
 RESOURCES = lab.RESOURCES
-PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+PARITY = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
 
 
 def work_dir(name):
@@ -43,7 +43,7 @@ class Vanilla:
 
     def run(self, oracle, *args, heap='2G'):
         subprocess.run(['java', f'-Xmx{heap}', '-cp', str(self.classes) + os.pathsep + self.deps,
-                        'dev.horizonlab.parity.' + oracle, *map(str, args)], check=True)
+                        'dev.blossomlab.parity.' + oracle, *map(str, args)], check=True)
 
 
 def cargo_example(package, example, *args, profile=None):

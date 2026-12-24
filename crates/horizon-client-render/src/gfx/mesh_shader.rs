@@ -337,14 +337,14 @@ pub(super) fn features_for(
         let info = adapter.get_info();
         if picked.is_empty() {
             log::warn!(
-                "Horizon renderer: mesh shaders requested ({mode:?}), but {} on {:?} cannot use \
+                "Blossom renderer: mesh shaders requested ({mode:?}), but {} on {:?} cannot use \
                  EXPERIMENTAL_MESH_SHADER ({offer:?}); staying on MDI",
                 info.name,
                 info.backend
             );
         } else {
             log::info!(
-                "Horizon renderer: hardware mesh shaders enabled ({mode:?}, {} on {:?})",
+                "Blossom renderer: hardware mesh shaders enabled ({mode:?}, {} on {:?})",
                 info.name,
                 info.backend
             );
@@ -1170,7 +1170,7 @@ impl MeshSectionStore {
                 });
                 if pollster::block_on(oom.pop()).is_some() {
                     log::warn!(
-                        "Horizon renderer: out of GPU memory allocating mesh buffers for page \
+                        "Blossom renderer: out of GPU memory allocating mesh buffers for page \
                          {page} ({res_cap} meshlets, {slice_cap} slices); retrying next frame"
                     );
                     return false;
@@ -1224,7 +1224,7 @@ impl MeshSectionStore {
             std::collections::btree_map::Entry::Occupied(mut slot) => {
                 if pollster::block_on(oom.pop()).is_some() {
                     log::warn!(
-                        "Horizon renderer: out of GPU memory growing mesh buffers for page \
+                        "Blossom renderer: out of GPU memory growing mesh buffers for page \
                          {page} ({res_cap} meshlets, {slice_cap} slices); keeping previous \
                          capacity and retrying next frame"
                     );
@@ -2011,7 +2011,7 @@ impl MeshTerrain {
             && outcome.recommended_backend != super::mesh_autotune::TerrainBackend::Mesh
         {
             log::info!(
-                "Horizon terrain autotune: Auto selected {} for {} ({:?}; mdi={:?}ns); \
+                "Blossom terrain autotune: Auto selected {} for {} ({:?}; mdi={:?}ns); \
                  keeping non-mesh terrain pipeline",
                 outcome.recommended_backend.as_str(),
                 info.name,
@@ -2070,7 +2070,7 @@ impl MeshTerrain {
     ) -> Option<Self> {
         let store = new_store(device, hiz_read_layout, config)?;
         let module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon terrain direct mesh shader"),
+            label: Some("Blossom terrain direct mesh shader"),
             source: wgpu::ShaderSource::Wgsl(shader_with(config).into()),
         });
         let layout = pipeline_layout(device, group0, group1, store.bind_group_layout());
@@ -2128,7 +2128,7 @@ impl MeshTerrain {
             (None, None)
         };
         let vis_module = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon terrain visbuffer direct mesh shader"),
+            label: Some("Blossom terrain visbuffer direct mesh shader"),
             source: wgpu::ShaderSource::Wgsl(vis_shader_with(config).into()),
         });
         let vis_opaque = create_vis_mesh_pipeline(

@@ -25,7 +25,7 @@ use {
 pub fn directory(world: &Path) -> PathBuf {
     let dir = directory_path(world);
     if let Err(e) = std::fs::create_dir_all(&dir) {
-        log::warn!("Horizon: {} is not created: {e}", dir.display());
+        log::warn!("Blossom: {} is not created: {e}", dir.display());
     }
     dir
 }
@@ -186,7 +186,7 @@ pub fn save_owner(guest: &Guest, level: &mut Level, world: &Path) -> bool {
     // file the owner loads next is the one just written. Rewriting it drops a legacy
     // `Data.Player`, which the file now replaces.
     if let Err(e) = level.write_without_player(world) {
-        log::warn!("Horizon: the owner's playerdata is not saved: {e}");
+        log::warn!("Blossom: the owner's playerdata is not saved: {e}");
     }
     true
 }
@@ -250,7 +250,7 @@ pub fn migrate_owner(world: &Path, level: &mut Level, old: u128, new: u128) -> b
         put(&mut tag, "UUID", uuid_tag(new_ints));
         if let Err(e) = write_dat(&new_file, tag.clone()) {
             log::warn!(
-                "Horizon: cannot move the owner's playerdata to {}: {e}",
+                "Blossom: cannot move the owner's playerdata to {}: {e}",
                 new_file.display()
             );
             return false;
@@ -271,7 +271,7 @@ pub fn migrate_owner(world: &Path, level: &mut Level, old: u128, new: u128) -> b
     // after. Written before the account's first session saves, so an interrupted first
     // open still finds the file written above.
     if let Err(e) = level.write(world) {
-        log::warn!("Horizon: cannot save the migrated owner: {e}");
+        log::warn!("Blossom: cannot save the migrated owner: {e}");
         return false;
     }
     true
@@ -496,7 +496,7 @@ pub fn save_disk(guest: &Guest, world: &Path, provenance: bool) -> bool {
     match write(&file, tag) {
         Ok(()) => true,
         Err(e) => {
-            log::warn!("Horizon: {} is not saved: {e}", file.display());
+            log::warn!("Blossom: {} is not saved: {e}", file.display());
             false
         }
     }
@@ -596,7 +596,7 @@ impl Autosaves {
                 }) {
                 Ok(thread) => self.writer = Some(PlayerWriter { send, done, thread }),
                 Err(error) => {
-                    log::warn!("Horizon: cannot start player writer, saving inline: {error}")
+                    log::warn!("Blossom: cannot start player writer, saving inline: {error}")
                 }
             }
         }
@@ -632,7 +632,7 @@ impl Autosaves {
                 true
             }
             Err(error) => {
-                log::warn!("Horizon: {error}");
+                log::warn!("Blossom: {error}");
                 self.error = Some(error);
                 self.landed(uuid, false);
                 false
@@ -671,7 +671,7 @@ impl Autosaves {
                 }
                 Err(error) => {
                     let error = format!("{error} (player {} is not saved)", guest.name);
-                    log::warn!("Horizon: {error}");
+                    log::warn!("Blossom: {error}");
                     self.error = Some(error);
                 }
             }
@@ -715,7 +715,7 @@ impl Autosaves {
                     match result {
                         Ok(player) => saved.push(player),
                         Err(error) => {
-                            log::warn!("Horizon: {error}");
+                            log::warn!("Blossom: {error}");
                             self.error = Some(error);
                         }
                     }
@@ -724,7 +724,7 @@ impl Autosaves {
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.lost = true;
                     self.error = Some("the player writer stopped".into());
-                    log::warn!("Horizon: the player writer stopped");
+                    log::warn!("Blossom: the player writer stopped");
                     self.pending = 0;
                     if let Some(writer) = self.writer.take() {
                         drop(writer.send);

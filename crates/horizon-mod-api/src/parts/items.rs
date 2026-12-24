@@ -2038,7 +2038,7 @@ impl ItemsRegistrar for PartRegistrar {
                     if !TOOLTIP_DETAILS.contains(&anchor.as_str()) =>
                 {
                     Some(format!(
-                        "{} anchors a tooltip appender for {component:?} to {anchor:?}, which is not a component detail Horizon lists",
+                        "{} anchors a tooltip appender for {component:?} to {anchor:?}, which is not a component detail Blossom lists",
                         self.mod_id
                     ))
                 }

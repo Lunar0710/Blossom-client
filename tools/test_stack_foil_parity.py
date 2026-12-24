@@ -46,7 +46,7 @@ def main():
     report_path.unlink(missing_ok=True)
     inputs = build / 'cases.jsonl'
     inputs.write_text(''.join(json.dumps(c) + '\n' for c in corpus()), encoding='utf-8')
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaStackFoilOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaStackFoilOracle.java'
     flags_oracle = oracle.with_name('VanillaStackModelFlagsOracle.java')
     flags_inputs = build / 'flags-cases.jsonl'
     flags_inputs.write_text(''.join(json.dumps(c) + '\n' for c in flags_corpus()), encoding='utf-8')
@@ -76,14 +76,14 @@ def main():
     for side, jar in jars.items():
         output = build / f'{side}.jsonl'
         subprocess.run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jar), deps]),
-                        'dev.horizonlab.parity.VanillaStackFoilOracle', str(inputs), str(output)], check=True)
+                        'dev.blossomlab.parity.VanillaStackFoilOracle', str(inputs), str(output)], check=True)
         expected = rows(output)
         assert len(actual) == len(expected) == len(list(corpus())), f'{side}: output length differs'
         assert actual == expected, f'{side}: stack foil differs: {[(a,b) for a,b in zip(actual,expected) if a != b][:3]}'
         native.append({'side': side, 'sha256': lab.digest(jar, 'sha256'), 'matched': len(expected)})
     flags_output = build / 'client-flags.jsonl'
     subprocess.run(['java', '-Xmx512M', '-cp', os.pathsep.join([str(classes), str(jars['client']), deps]),
-                    'dev.horizonlab.parity.VanillaStackModelFlagsOracle', str(flags_inputs), str(flags_output)], check=True)
+                    'dev.blossomlab.parity.VanillaStackModelFlagsOracle', str(flags_inputs), str(flags_output)], check=True)
     actual_flags, expected_flags = rows(build / 'rust-flags.jsonl'), rows(flags_output)
     assert len(actual_flags) == len(expected_flags) == len(list(flags_corpus())), 'Custom model flag output length differs'
     assert actual_flags == expected_flags, f'Custom model flags differ: {[(a,b) for a,b in zip(actual_flags,expected_flags) if a != b][:3]}'

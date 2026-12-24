@@ -739,7 +739,7 @@ fn shader_loop_proofs() {
         if std::env::var("HORIZON_SHADER_LOOP_PROOFS").as_deref() == Ok("0") {
             naga::back::bounded_loop::set_enabled(false);
             log::info!(
-                "Horizon renderer: HORIZON_SHADER_LOOP_PROOFS=0: every shader loop keeps wgpu's bound"
+                "Blossom renderer: HORIZON_SHADER_LOOP_PROOFS=0: every shader loop keeps wgpu's bound"
             );
         }
     });
@@ -996,7 +996,7 @@ fn surface_pass<'e>(
         }));
     }
     encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-        label: Some("Horizon world, pack terrain"),
+        label: Some("Blossom world, pack terrain"),
         timestamp_writes,
         color_attachments: &targets,
         depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
@@ -2713,7 +2713,7 @@ fn layer_split_in(
     if layers > split * arrays {
         return Err(format!(
             "GPU supports {max_layers} texture layers per array; {layers} block textures need \
-             more than the {arrays} arrays of {split} Horizon draws from"
+             more than the {arrays} arrays of {split} Blossom draws from"
         ));
     }
     Ok(split)
@@ -2806,7 +2806,7 @@ pub(crate) fn await_adapter() {
         // No renderer is coming: later loads must not each wait this out again.
         wait.expected = false;
         log::warn!(
-            "Horizon: no renderer reported its GPU within {} s; block textures are planned \
+            "Blossom: no renderer reported its GPU within {} s; block textures are planned \
              for the {SPRITE_ARRAYS} sprite arrays every GPU binds",
             ADAPTER_WAIT_LIMIT.as_secs()
         );
@@ -3248,7 +3248,7 @@ pub use device::*;
 /// only sign of where the game stopped. The log file is written unbuffered;
 /// the flush is for loggers that buffer.
 fn startup_step(step: std::fmt::Arguments) {
-    log::info!("Horizon renderer: {step}");
+    log::info!("Blossom renderer: {step}");
     log::logger().flush();
 }
 /// How far the first frame on a new device got, for `startup_step`.
@@ -3430,7 +3430,7 @@ impl Renderer {
             let hdr_output = hdr::output(&caps);
             if previous.is_none() {
                 log::info!(
-                    "Horizon renderer: HDR output {}",
+                    "Blossom renderer: HDR output {}",
                     hdr_output.map_or("not offered by this display", hdr::Output::name)
                 );
             }
@@ -3476,7 +3476,7 @@ impl Renderer {
                 && previous.is_none()
             {
                 log::info!(
-                    "Horizon renderer: HDR output {} offscreen (HORIZON_HDR_OUTPUT)",
+                    "Blossom renderer: HDR output {} offscreen (HORIZON_HDR_OUTPUT)",
                     output.name()
                 );
             }
@@ -3488,7 +3488,7 @@ impl Renderer {
         let float_ok = draws_frame(adapter.get_texture_format_features(LINEAR_FRAME));
         if request.linear_pack && !float_ok {
             log::warn!(
-                "Horizon renderer: the device can't draw a float frame; the shader API 0.2 pack runs on the 8-bit one"
+                "Blossom renderer: the device can't draw a float frame; the shader API 0.2 pack runs on the 8-bit one"
             );
         }
         let frame_gen_supported = frame_gen::FrameGen::supported(&adapter, &device);
@@ -3532,7 +3532,7 @@ impl Renderer {
         let terrain_step = crate::spans::startup::step("renderer.terrain_pipelines");
         let gpu_timer = timing::GpuTimer::new(&device, &queue);
         let shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon terrain"),
+            label: Some("Blossom terrain"),
             source: wgpu::ShaderSource::Wgsl(terrain_shader().into()),
         });
         let entry = |binding, visibility, ty| wgpu::BindGroupLayoutEntry {
@@ -3544,7 +3544,7 @@ impl Renderer {
         let vf = wgpu::ShaderStages::VERTEX_FRAGMENT;
         let sprite_arrays = layers.div_ceil(split).max(1);
         if sprite_arrays > 1 {
-            log::info!("Horizon: {layers} block textures in {sprite_arrays} arrays");
+            log::info!("Blossom: {layers} block textures in {sprite_arrays} arrays");
         }
         let sprite_constants = [
             ("SPRITE_ARRAYS", f64::from(sprite_arrays)),
@@ -3556,11 +3556,11 @@ impl Renderer {
             native_material::terrain_entries()
         };
         let bindings = kept.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
-            label: Some("Horizon terrain bindings"),
+            label: Some("Blossom terrain bindings"),
             entries: &terrain_entries,
         });
         let layout = kept.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-            label: Some("Horizon terrain layout"),
+            label: Some("Blossom terrain layout"),
             bind_group_layouts: &[Some(&bindings)],
             ..Default::default()
         });
@@ -4093,7 +4093,7 @@ impl Renderer {
                 mapped_at_creation: false,
             })
         };
-        let globals = make_globals("Horizon globals");
+        let globals = make_globals("Blossom globals");
         let hand_globals = make_globals("First-person hand globals");
         let celestial_after_solid_globals = make_globals("Sky celestial globals");
         let crosshair_globals = make_globals("Debug crosshair globals");
@@ -4271,7 +4271,7 @@ impl Renderer {
             hdr_stats::EmissionStats::new(&device, split, sprite_textures.len() as u32);
         let group = terrain_group(
             &device,
-            "Horizon terrain resources",
+            "Blossom terrain resources",
             &bindings,
             &globals,
             &sprite_views,
@@ -4464,11 +4464,11 @@ impl Renderer {
         hud.atlas_texture = Some(atlas.clone());
         let entity_step = crate::spans::startup::step("renderer.entity_pipelines");
         let entity_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon entities"),
+            label: Some("Blossom entities"),
             source: wgpu::ShaderSource::Wgsl(entity_shader().into()),
         });
         let static_entity_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon static block entities"),
+            label: Some("Blossom static block entities"),
             source: wgpu::ShaderSource::Wgsl(static_entity_shader().into()),
         });
         let entity_bindings = kept.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
@@ -5174,7 +5174,7 @@ impl Renderer {
             ..Default::default()
         });
         let border_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon world border"),
+            label: Some("Blossom world border"),
             source: wgpu::ShaderSource::Wgsl(border_shader().into()),
         });
         let border_attributes = wgpu::vertex_attr_array![0=>Float32x3,1=>Float32x2];
@@ -5237,7 +5237,7 @@ impl Renderer {
             cache: None,
         });
         let screen_shader = kept.create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: Some("Horizon screen effects"),
+            label: Some("Blossom screen effects"),
             source: wgpu::ShaderSource::Wgsl(include_str!("screen.wgsl").into()),
         });
         let screen_attributes =
@@ -5406,7 +5406,7 @@ impl Renderer {
         let (solid, solid_opaque, solid_cutout, solid_mirror, flipped) = match &flat {
             Some(f) => {
                 let pulled_layout = kept.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                    label: Some("Horizon terrain layout (pulled)"),
+                    label: Some("Blossom terrain layout (pulled)"),
                     bind_group_layouts: &[Some(&bindings), Some(&f.draw_layout)],
                     ..Default::default()
                 });
@@ -5458,7 +5458,7 @@ impl Renderer {
             .filter(|_| visbuffer::wanted(&device))
             .map(|f| {
                 log::info!(
-                    "Horizon: solid terrain through a visibility buffer (HORIZON_VISBUFFER)"
+                    "Blossom: solid terrain through a visibility buffer (HORIZON_VISBUFFER)"
                 );
                 visbuffer::Visbuffer::new(
                     &device,
@@ -5476,7 +5476,7 @@ impl Renderer {
         let translucent = match &flat {
             Some(f) if translucent_pulled(&adapter.get_info(), multi_draw, true) => {
                 let layout = kept.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
-                    label: Some("Horizon terrain layout (pulled)"),
+                    label: Some("Blossom terrain layout (pulled)"),
                     bind_group_layouts: &[Some(&bindings), Some(&f.draw_layout)],
                     ..Default::default()
                 });
@@ -5638,7 +5638,7 @@ impl Renderer {
         reuse.finish(generation);
         if previous.is_some() {
             log::info!(
-                "Horizon renderer: rebuilt on the same device ({} shader modules, layouts and pipelines kept)",
+                "Blossom renderer: rebuilt on the same device ({} shader modules, layouts and pipelines kept)",
                 reuse.len()
             );
         }
@@ -6314,7 +6314,7 @@ impl Renderer {
         self.given_up += 1;
         if self.given_up >= GIVEN_UP_LIMIT {
             panic!(
-                "Horizon renderer: video memory is full: {GIVEN_UP_LIMIT} frames in a row could                  not be drawn (#13624)"
+                "Blossom renderer: video memory is full: {GIVEN_UP_LIMIT} frames in a row could                  not be drawn (#13624)"
             );
         }
     }
@@ -6376,7 +6376,7 @@ impl Renderer {
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("Horizon atlas patches"),
+                label: Some("Blossom atlas patches"),
             });
         self.hud
             .upload_patches(&mut self.uploads, &mut encoder, &self.handed_patches);
@@ -6459,7 +6459,7 @@ impl Renderer {
         );
         if let Err(e) = &configured {
             log::warn!(
-                "Horizon renderer: the new window surface did not configure ({e}); retrying"
+                "Blossom renderer: the new window surface did not configure ({e}); retrying"
             );
         }
         self.surface_unconfigured = configured.is_err();
@@ -6471,7 +6471,7 @@ impl Renderer {
     fn depth(device: &wgpu::Device, config: &wgpu::SurfaceConfiguration) -> wgpu::TextureView {
         device
             .create_texture(&wgpu::TextureDescriptor {
-                label: Some("Horizon depth"),
+                label: Some("Blossom depth"),
                 size: wgpu::Extent3d {
                     width: config.width,
                     height: config.height,
@@ -7938,7 +7938,7 @@ impl Renderer {
             return;
         }
         log::info!(
-            "Horizon: compact solid terrain {}",
+            "Blossom: compact solid terrain {}",
             if want { "on" } else { "off" }
         );
         self.packed_quads = want;
@@ -8305,7 +8305,7 @@ impl Renderer {
         );
         self.configure_failed = configured.is_err();
         if let Err(e) = configured {
-            log::warn!("Horizon renderer: the window surface did not configure ({e})");
+            log::warn!("Blossom renderer: the window surface did not configure ({e})");
             self.frame_gen.refused = true;
             self.surface_refused();
         }
@@ -8731,7 +8731,7 @@ impl Renderer {
                 s.ray_looks = Default::default();
             }
             log::info!(
-                "Horizon renderer: ray scene looks {}",
+                "Blossom renderer: ray scene looks {}",
                 if rays {
                     "on".to_owned()
                 } else {
@@ -8755,7 +8755,7 @@ impl Renderer {
     /// game meshes the world again.
     fn set_terrain_looks(&mut self, on: bool) {
         log::info!(
-            "Horizon renderer: terrain quad looks {}",
+            "Blossom renderer: terrain quad looks {}",
             if on { "on" } else { "off" }
         );
         self.terrain_looks = on;
@@ -9220,7 +9220,7 @@ impl Renderer {
                     && !std::mem::replace(&mut self.frame_kept_logged, true)
                 {
                     log::info!(
-                        "Horizon renderer: the {:?} frame stays until the renderer is made again; a shader pack picked or dropped since runs on it",
+                        "Blossom renderer: the {:?} frame stays until the renderer is made again; a shader pack picked or dropped since runs on it",
                         self.output.frame.format
                     );
                 }
@@ -9259,7 +9259,7 @@ impl Renderer {
             && !std::mem::replace(&mut self.frame_kept_logged, true)
         {
             log::info!(
-                "Horizon renderer: the {:?} frame stays until the renderer is made again; a shader pack picked or dropped since runs on it",
+                "Blossom renderer: the {:?} frame stays until the renderer is made again; a shader pack picked or dropped since runs on it",
                 self.output.frame.format
             );
         }
@@ -9532,7 +9532,7 @@ impl Renderer {
         self.sprite_views_generation = self.sprite_views_generation.wrapping_add(1);
         self.group = terrain_group(
             &self.device,
-            "Horizon terrain resources",
+            "Blossom terrain resources",
             &self.terrain_layout,
             &self.globals,
             &self.sprite_views,
@@ -9882,7 +9882,7 @@ impl Renderer {
         // The shader finds a layer's array as layer / layers: every array but the last full.
         if size * n > self.device.limits().max_texture_dimension_2d || layers != self.sprite_split {
             log::warn!(
-                "Horizon: the LabPBR maps' {n} arrays of {size} px don't stack on this device; native shader packs see the first {layers} layers' maps"
+                "Blossom: the LabPBR maps' {n} arrays of {size} px don't stack on this device; native shader packs see the first {layers} layers' maps"
             );
             return arrays.first().cloned();
         }
@@ -9943,12 +9943,12 @@ impl Renderer {
         self.queue.submit([encoder.finish()]);
         if let Some(e) = checks.pop() {
             log::warn!(
-                "Horizon: the LabPBR maps' {n} arrays of {size} px didn't stack on this device ({e}); native shader packs see the first {layers} layers' maps"
+                "Blossom: the LabPBR maps' {n} arrays of {size} px didn't stack on this device ({e}); native shader packs see the first {layers} layers' maps"
             );
             return arrays.first().cloned();
         }
         log::info!(
-            "Horizon: LabPBR maps stacked for native shader packs: {n} arrays of {layers} layers at {size} px"
+            "Blossom: LabPBR maps stacked for native shader packs: {n} arrays of {layers} layers at {size} px"
         );
         self.native_pbr_maps = Some(stacked.clone());
         Some(stacked)
@@ -10099,7 +10099,7 @@ impl Renderer {
             let mut encoder = section_copies.unwrap_or_else(|| {
                 self.device
                     .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                        label: Some("Horizon atlas patches"),
+                        label: Some("Blossom atlas patches"),
                     })
             });
             self.hud
@@ -10183,7 +10183,7 @@ impl Renderer {
         let depth = Self::depth(&self.device, &config);
         if let Some(e) = checks.pop() {
             log::warn!(
-                "Horizon renderer: no memory for a {}x{} screenshot ({e}); trying half the size",
+                "Blossom renderer: no memory for a {}x{} screenshot ({e}); trying half the size",
                 size[0],
                 size[1]
             );
@@ -10241,7 +10241,7 @@ impl Renderer {
         // The last frame, landed now, given up on the submit thread or not (#13624).
         if self.queue.copies_lost() {
             panic!(
-                "Horizon renderer: video memory is full: the section copies could not be                  submitted, and their terrain cannot be drawn again (#13624)"
+                "Blossom renderer: video memory is full: the section copies could not be                  submitted, and their terrain cannot be drawn again (#13624)"
             );
         }
         let lost_there = self.queue.take_lost();
@@ -10431,7 +10431,7 @@ impl Renderer {
             if let Some(reason) = reason
                 && self.frame_gen.logged_refusal.as_deref() != Some(reason)
             {
-                log::info!("Horizon renderer: frame generation off while enabled ({reason})");
+                log::info!("Blossom renderer: frame generation off while enabled ({reason})");
                 self.frame_gen.logged_refusal = Some(reason.to_owned());
             }
         }
@@ -10559,7 +10559,7 @@ impl Renderer {
         let mut encoder = self
             .device
             .create_command_encoder(&wgpu::CommandEncoderDescriptor {
-                label: Some("Horizon frame"),
+                label: Some("Blossom frame"),
             });
         // Horizon's own passes are timed like a shader pack's, from the frame's first pass.
         if self.own_timing.is_some() != self.pass_timing {
@@ -11089,7 +11089,7 @@ impl Renderer {
             gpu_frame = prepared == gpu_culling::Prepared::Gpu;
             if prepared == gpu_culling::Prepared::OutOfMemory {
                 log::warn!(
-                    "Horizon renderer: GPU culling off until the next start: its buffers do not fit in video memory"
+                    "Blossom renderer: GPU culling off until the next start: its buffers do not fit in video memory"
                 );
                 self.offer_gpu_culling(crate::graphics::GpuCullingOffer::OutOfMemory);
                 let _ = self.set_gpu_culling(false);
@@ -14092,7 +14092,7 @@ impl Renderer {
             })];
             let world_pixels = pixel_count(world_depth);
             let first_pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
-                label: Some("Horizon world"),
+                label: Some("Blossom world"),
                 timestamp_writes: self.own_timing.as_mut().and_then(|t| t.writes("World")),
                 color_attachments: &attachments,
                 depth_stencil_attachment: Some(wgpu::RenderPassDepthStencilAttachment {
@@ -16715,7 +16715,7 @@ impl Renderer {
             // Out of memory on the way: the PNG would be black; taken again at half the size.
             if let Some(e) = failed {
                 log::warn!(
-                    "Horizon renderer: a {}x{} screenshot failed ({e}); trying half the size",
+                    "Blossom renderer: a {}x{} screenshot failed ({e}); trying half the size",
                     self.config.width,
                     self.config.height
                 );
@@ -16764,7 +16764,7 @@ impl Renderer {
                 && let Some(marker) = self.hdr_marker.take()
             {
                 let _ = std::fs::remove_file(marker);
-                log::info!("Horizon renderer: HDR output presented its first frame");
+                log::info!("Blossom renderer: HDR output presented its first frame");
             }
             if reconfigure {
                 self.configure_surface();
@@ -17297,7 +17297,7 @@ pub(crate) fn copy_frame(
     [width, height]: [u32; 2],
 ) -> wgpu::Buffer {
     let buffer = device.create_buffer(&wgpu::BufferDescriptor {
-        label: Some("Horizon screenshot"),
+        label: Some("Blossom screenshot"),
         size: u64::from(padded_row(width)) * u64::from(height),
         usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
         mapped_at_creation: false,
@@ -17525,7 +17525,7 @@ fn texture_within_limit(label: &str, width: u32, height: u32, limit: u32) -> boo
         true
     } else {
         log::warn!(
-            "Horizon: {label} texture {width}x{height} exceeds device limit {limit}px or is empty; using 1x1 fallback"
+            "Blossom: {label} texture {width}x{height} exceeds device limit {limit}px or is empty; using 1x1 fallback"
         );
         false
     }

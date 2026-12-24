@@ -262,7 +262,7 @@ def main():
         lab.prepare()
     lock, jars, libraries = base.verify_artifacts()
     resources = lab.RESOURCES
-    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaTradingOracle.java'
+    oracle = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaTradingOracle.java'
     sources = [oracle, Path(__file__), lab.ROOT / 'crates/horizon-client/examples/probe/trading_fixture.rs',
                lab.ROOT / 'crates/horizon-client/src/merchant.rs', lab.ROOT / 'crates/horizon-client/src/menu.rs']
     tested = base.source_hashes([s for s in sources if s.exists()])
@@ -289,7 +289,7 @@ def main():
              and stamp.read_text() == inputs.read_text())
     if not reuse:
         run(['java', '-Xmx2G', '-cp', os.pathsep.join([str(classes), str(jars['server']), deps]),
-             'dev.horizonlab.parity.VanillaTradingOracle', inputs, build / 'server.txt', universe], 'server')
+             'dev.blossomlab.parity.VanillaTradingOracle', inputs, build / 'server.txt', universe], 'server')
         stamp.write_text(inputs.read_text())
     vanilla = (build / 'server.txt').read_text().splitlines()
     errors = [l for l in vanilla if ' error ' in l]

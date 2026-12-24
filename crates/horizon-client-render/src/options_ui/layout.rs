@@ -221,22 +221,20 @@ impl OptionsUi {
                     let y = y + 28.0 * (i + 1) as f32;
                     out.push(inactive(button(x, y, 210.0, tr(key), Act::None)));
                 }
-                // horizon-extras: a build without them says where the official one is.
-                if !horizon_extras() {
-                    out.push(Widget {
-                        x: 0.0,
-                        y: (y + 92.0).min(h - 42.0),
-                        w,
-                        h: 9.0,
-                        kind: WKind::Text {
-                            text: tr("horizon.plain.official"),
-                            color: 0xFFA0A0A0,
-                            centered: true,
-                        },
-                        list: false,
-                        row: 0,
-                    });
-                }
+                // The licence's credit: what Blossom is built on.
+                out.push(Widget {
+                    x: 0.0,
+                    y: (y + 92.0).min(h - 42.0),
+                    w,
+                    h: 9.0,
+                    kind: WKind::Text {
+                        text: tr("horizon.plain.official"),
+                        color: 0xFFA0A0A0,
+                        centered: true,
+                    },
+                    list: false,
+                    row: 0,
+                });
                 out.push(done(h - 27.0));
                 top = 0.0;
                 bottom = 0.0;

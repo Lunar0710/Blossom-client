@@ -492,7 +492,7 @@ fn a_held_pose_outranks_the_glide_end_pose_for_its_owner() {
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("movement-properties.nbt").exists() {
@@ -2710,7 +2710,7 @@ fn a_guests_frozen_ticks_go_to_its_client() {
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("movement-properties.nbt").exists() {
@@ -2745,7 +2745,7 @@ fn a_guests_no_gravity_flag_reaches_its_client() {
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|| {
             std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../.local/horizon-client")
+                .join("../../.local/blossom")
                 .join(horizon_core::VANILLA_VERSION)
         });
     if !root.join("movement-properties.nbt").exists() {
@@ -4435,7 +4435,7 @@ fn memory_connection_first_view_sends_every_ready_column() {
     });
     assert!(
         hub.next_batch(0, &world, None).is_some(),
-        "a Horizon client's chunks do not wait"
+        "a Blossom client's chunks do not wait"
     );
     hub.guests.update(0, |g| {
         g.brand = String::new();

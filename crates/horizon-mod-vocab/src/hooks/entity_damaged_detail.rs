@@ -11,7 +11,7 @@ pub trait Hooks {
     #[hook(
         side = "server",
         contract = "listen",
-        neoforge = "none (an armor stand is a LivingEntity there; Horizon's is not)",
+        neoforge = "none (an armor stand is a LivingEntity there; Blossom's is not)",
         paper = "EntityDamageEvent"
     )]
     fn entity_damaged_detail(entity: u32, kind: &str, damage_type: &str, causing: u32);

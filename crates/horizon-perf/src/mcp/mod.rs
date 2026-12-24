@@ -16,7 +16,7 @@ pub use tools::ToolName;
 use crate::cli::Env;
 use crate::wire::vocab;
 
-const INSTRUCTIONS: &str = "Read Horizon performance captures (.hzperf). Start with perf_summary: it ends with the exact drill-down queries. perf_query takes the ids the summary prints. perf_follow reads a capture that is still being written: pass back the cursor it returns.";
+const INSTRUCTIONS: &str = "Read Blossom performance captures (.hzperf). Start with perf_summary: it ends with the exact drill-down queries. perf_query takes the ids the summary prints. perf_follow reads a capture that is still being written: pass back the cursor it returns.";
 
 const PROTOCOL_VERSIONS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 

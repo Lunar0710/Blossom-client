@@ -55,7 +55,7 @@ impl Game<'_> {
                             }
                         }
                     }
-                    Err(e) => log::debug!("Horizon: a bad head rotation sync: {e}"),
+                    Err(e) => log::debug!("Blossom: a bad head rotation sync: {e}"),
                 }
             }
             // A mod-declared general entity paired by the server.
@@ -134,7 +134,7 @@ impl Game<'_> {
             C::Login(p) => {
                 // A client's parts, from the tags it plays with.
                 if let Err(e) = self.bind_parts() {
-                    log::warn!("Horizon: {e}");
+                    log::warn!("Blossom: {e}");
                 }
                 // Configuration's tags, over the block ids the parts just bound.
                 self.install_remote_tags();

@@ -606,7 +606,7 @@ impl Flat {
         let internal = pollster::block_on(internal.pop());
         let validation = pollster::block_on(validation.pop());
         if let Some(error) = internal.or(validation) {
-            log::warn!("Horizon renderer: drawing terrain per section ({error})");
+            log::warn!("Blossom renderer: drawing terrain per section ({error})");
             return None;
         }
         let storage_usage = wgpu::BufferUsages::STORAGE;

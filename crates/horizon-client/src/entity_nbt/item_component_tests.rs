@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn a_spawn_egg_beats_the_biome_variant() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -64,7 +64,7 @@ fn a_spawn_egg_beats_the_biome_variant() {
 #[test]
 fn a_fox_or_frog_spawn_egg_picks_its_variant_component() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -108,7 +108,7 @@ fn a_fox_or_frog_spawn_egg_picks_its_variant_component() {
 #[test]
 fn a_horse_or_llama_spawn_egg_picks_its_variant_component() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;
@@ -171,7 +171,7 @@ fn a_horse_or_llama_spawn_egg_picks_its_variant_component() {
 #[test]
 fn a_spawn_eggs_entity_data_reaches_the_mob_it_spawned() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("items.json").exists() {
         return;

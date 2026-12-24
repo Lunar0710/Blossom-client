@@ -66,8 +66,8 @@ def main():
                  lab.ROOT / 'crates/horizon-client-render/src/collisions.rs',
                  lab.ROOT / 'crates/horizon-world/src/block_collision.rs',
                  lab.ROOT / 'crates/horizon-world/src/collision_context.rs',
-                 lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaBlockUpdateOracle.java',
-                 lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity/ParityData.java'])
+                 lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaBlockUpdateOracle.java',
+                 lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity/ParityData.java'])
 
 
 if __name__ == '__main__':

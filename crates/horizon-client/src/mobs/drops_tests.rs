@@ -41,7 +41,7 @@ fn loot_with_items(tag: &str, items: &str) -> LootData {
 /// without prepared resources.
 fn vanilla_loot() -> Option<LootData> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("data").exists() {
         return None;

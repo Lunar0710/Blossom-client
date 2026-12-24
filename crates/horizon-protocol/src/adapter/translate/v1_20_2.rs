@@ -620,7 +620,7 @@ mod tests {
             assert_eq!(p.container, 7);
             assert_eq!(
                 p.title,
-                horizon_core::nbt::Tag::String("Horizon menu".into())
+                horizon_core::nbt::Tag::String("Blossom menu".into())
             );
             if name == "minecraft:merchant" {
                 assert_eq!(p.menu, 20);
@@ -645,7 +645,7 @@ mod tests {
         let mut invalid = Writer::new();
         invalid.varint(7);
         invalid.varint(24);
-        invalid.string(r#"{"text":"Horizon menu"}"#);
+        invalid.string(r#"{"text":"Blossom menu"}"#);
         assert!(
             super::super::clientbound(&old_session, State::Play, cb::OPEN_SCREEN, &invalid.data)
                 .is_err()

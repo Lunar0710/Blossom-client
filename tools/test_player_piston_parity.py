@@ -37,8 +37,8 @@ def main():
         'crates/horizon-client/src/game/network/remote/player_state.rs',
         'crates/horizon-client/src/game/blocks/piston_push.rs', 'crates/horizon-client/src/motion.rs',
         'crates/horizon-world/src/entity_move.rs', 'crates/horizon-world/src/piston_movement.rs',
-        'mods/horizon/src/test/java/dev/horizonlab/parity/VanillaPlayerTickOracle.java',
-        f'mods/horizon/src/test/java/dev/horizonlab/parity/{ORACLE}.java'))]
+        'mods/horizon/src/test/java/dev/blossomlab/parity/VanillaPlayerTickOracle.java',
+        f'mods/horizon/src/test/java/dev/blossomlab/parity/{ORACLE}.java'))]
     hashes = base.source_hashes(sources)
     classes, dependencies, _ = harness.compile_oracle(
         build, ORACLE, jars, baking.client_libraries(), lock['minecraft']['java_major'])

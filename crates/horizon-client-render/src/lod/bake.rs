@@ -248,7 +248,7 @@ impl LodBake {
         let current = fs::read_to_string(dir.join(FINGERPRINT)).ok();
         if current.as_deref() != Some(fingerprint.as_str()) {
             if current.is_some() {
-                log::info!("Horizon: baked far terrain is out of date; baking it again");
+                log::info!("Blossom: baked far terrain is out of date; baking it again");
             }
             let reset = || -> std::io::Result<()> {
                 if dir.exists() {
@@ -259,7 +259,7 @@ impl LodBake {
             };
             if let Err(e) = reset() {
                 log::warn!(
-                    "Horizon: far terrain will not be baked ({}): {e}",
+                    "Blossom: far terrain will not be baked ({}): {e}",
                     dir.display()
                 );
                 return None;
@@ -308,7 +308,7 @@ impl LodBake {
                     size -= len;
                     removed += len;
                 }
-                Err(e) => log::warn!("Horizon: baked far terrain {name}: {e}"),
+                Err(e) => log::warn!("Blossom: baked far terrain {name}: {e}"),
             }
         }
         if removed > 0 {
@@ -336,7 +336,7 @@ impl LodBake {
         let slot = guard.get_or_insert_with(|| match Bucket::open(&self.dir.join(&name)) {
             Ok(bucket) => Some(bucket),
             Err(e) => {
-                log::warn!("Horizon: baked far terrain {name}: {e}");
+                log::warn!("Blossom: baked far terrain {name}: {e}");
                 None
             }
         });
@@ -378,7 +378,7 @@ impl LodBake {
                         self.size
                             .fetch_add((4 + KEY_BYTES + body.len()) as u64, Ordering::Relaxed);
                     }
-                    Err(e) => log::warn!("Horizon: baking far terrain: {e}"),
+                    Err(e) => log::warn!("Blossom: baking far terrain: {e}"),
                 }
             }
             Some(())

@@ -379,7 +379,7 @@ def main():
         classes, dependencies, _ = oracle_harness.compile_oracle(build, 'VanillaSculkOracle', jars, baking.client_libraries(),
                                                                 lock['minecraft']['java_major'])
         oracle_harness.run_logged(['java', '-Xmx3g', '-Djava.awt.headless=true', '-cp', str(classes) + os.pathsep + dependencies,
-                                   'dev.horizonlab.parity.VanillaSculkOracle', inputs, build / 'vanilla.txt'],
+                                   'dev.blossomlab.parity.VanillaSculkOracle', inputs, build / 'vanilla.txt'],
                                   build, 'vanilla', timeout=3600)
     if not args.java_only:
         oracle_harness.run_logged(fast_bins.command('horizon-client'),

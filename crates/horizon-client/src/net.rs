@@ -1040,7 +1040,7 @@ fn status(send: &ingress::Producer<Event>, text: &str) {
 }
 
 /// Shown when an online-mode server asks a client without an account to authenticate.
-pub const NOT_SIGNED_IN: &str = "This server is in online mode. Sign in with your Microsoft account in the Horizon launcher to join it.";
+pub const NOT_SIGNED_IN: &str = "This server is in online mode. Sign in with your Microsoft account in the Blossom launcher to join it.";
 
 /// A translation, or the key itself (Language.getOrDefault).
 fn tr(lang: &Language, key: &str) -> String {
@@ -3023,7 +3023,7 @@ fn configure(
                 .map_err(|error| refused(error, &server_build))?;
                 if silent {
                     log::info!(
-                        "The server did not answer horizon:payloads: Horizon's negotiated extensions are off"
+                        "The server did not answer horizon:payloads: Blossom's negotiated extensions are off"
                     );
                 }
                 if payloads.epoch().is_none() {
@@ -3899,7 +3899,7 @@ mod tests {
         let _looks = crate::mobs::pack_variants::looks_test_guard();
         let (result, endpoint, send) = configure_with_horizon_server("raw-protocol-silent", &[]);
         if let Err(error) = result {
-            panic!("older Horizon server refused: {}", error.text);
+            panic!("older Blossom server refused: {}", error.text);
         }
         let epoch = endpoint.transport().epoch().unwrap();
         assert!(epoch.peer.silent());
@@ -3940,7 +3940,7 @@ mod tests {
             &[Control::Offer(Manifest::default()).encode().unwrap()],
         );
         if let Err(error) = result {
-            panic!("current Horizon server refused: {}", error.text);
+            panic!("current Blossom server refused: {}", error.text);
         }
         let (result, ..) = configure_on("raw-protocol-reconfigure-silent", &payloads, false, &[]);
         assert!(result.err().unwrap().text.contains("missing response"));
@@ -3955,9 +3955,9 @@ mod tests {
         for (server, shown) in [
             (
                 Some("Nightly 2000-01-01 · 0000000"),
-                "Horizon Nightly 2000-01-01 · 0000000",
+                "Blossom Nightly 2000-01-01 · 0000000",
             ),
-            (None, "an older Horizon build"),
+            (None, "an older Blossom build"),
         ] {
             let payloads =
                 crate::raw_payloads::Transport::capture(crate::raw_payloads::Side::Client).unwrap();
@@ -3971,7 +3971,7 @@ mod tests {
             let error = result.err().unwrap();
             assert!(
                 error.text.starts_with(&format!(
-                    "This server runs {shown}; your game is Horizon {this}."
+                    "This server runs {shown}; your game is Blossom {this}."
                 )),
                 "{}",
                 error.text
@@ -4015,7 +4015,7 @@ mod tests {
             &[Control::Offer(Manifest::default()).encode().unwrap()],
         );
         if let Err(error) = result {
-            panic!("current Horizon server refused: {}", error.text);
+            panic!("current Blossom server refused: {}", error.text);
         }
         assert!(!endpoint.transport().epoch().unwrap().peer.silent());
         let Err(error) = receive_application(

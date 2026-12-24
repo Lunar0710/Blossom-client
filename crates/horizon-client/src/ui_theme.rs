@@ -17,7 +17,7 @@ use std::{cell::RefCell, collections::HashMap, path::Path};
 /// (`key:value` lines), so vanilla's options file stays exactly as vanilla
 /// writes it.
 pub fn preference(dir: &Path, key: &str) -> Option<String> {
-    let text = std::fs::read_to_string(dir.join("horizon.txt")).ok()?;
+    let text = std::fs::read_to_string(dir.join("blossom.txt")).ok()?;
     text.lines().find_map(|l| {
         let (k, v) = l.split_once(':')?;
         (k.trim() == key).then(|| v.trim().to_owned())
@@ -25,7 +25,7 @@ pub fn preference(dir: &Path, key: &str) -> Option<String> {
 }
 /// Set (or with None remove) one preference, keeping the others.
 pub(crate) fn set_preference(dir: &Path, key: &str, value: Option<&str>) {
-    let text = std::fs::read_to_string(dir.join("horizon.txt")).unwrap_or_default();
+    let text = std::fs::read_to_string(dir.join("blossom.txt")).unwrap_or_default();
     let mut lines: Vec<String> = text
         .lines()
         .filter(|l| l.split_once(':').is_none_or(|(k, _)| k.trim() != key))
@@ -36,7 +36,7 @@ pub(crate) fn set_preference(dir: &Path, key: &str, value: Option<&str>) {
     }
     let mut out = lines.join("\n");
     out.push('\n');
-    let _ = std::fs::write(dir.join("horizon.txt"), out);
+    let _ = std::fs::write(dir.join("blossom.txt"), out);
 }
 
 /// The overlays' palette (`menu_style`) in the HUD's colour encoding, plus the
@@ -867,17 +867,6 @@ fn draw_boot_at(atlas: &HudAtlas, batch: &mut HudBatch, t: f32) {
         }
         let c = color::hex(mix(BOOT_GLOW, 0xFFFFFF, 0.35 + 0.65 * cool), 255);
         ui.text(Face::SemiBold, size, x, top, c, &word[i..i + ch.len_utf8()]);
-    }
-    let tag = smooth(1.3, 1.9, t);
-    if tag > 0.0 {
-        ui.text_centered(
-            Face::Mono,
-            small,
-            ui.w / 2.0,
-            top + size * 1.45 + small * 0.6,
-            alpha(mix(BOOT_GLOW, 0x9BA1A6, tag), tag),
-            "Based on Horizon",
-        );
     }
     ui.finish();
 }

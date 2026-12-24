@@ -7,8 +7,8 @@ use crate::pyjson::Value;
 use crate::{artifacts::Lock, read_json, write_json, OUTPUT_VERSION, SCHEMA};
 use std::path::Path;
 
-/// The file beside `horizon-resources.json` naming the preparer's `OUTPUT_VERSION`.
-pub const STAMP: &str = "horizon-prepare.json";
+/// The file beside `blossom-resources.json` naming the preparer's `OUTPUT_VERSION`.
+pub const STAMP: &str = "blossom-prepare.json";
 
 pub(crate) fn write_stamp(resources: &Path) -> Result<(), String> {
     write_json(
@@ -34,7 +34,7 @@ pub(crate) fn remove_stamp(resources: &Path) -> Result<(), String> {
 /// empty when they are complete and current. Err when `root` has no readable research-lock.json.
 pub fn check(root: &Path, resources: &Path) -> Result<Vec<String>, String> {
     let lock = Lock::read(root)?;
-    let manifest_path = resources.join("horizon-resources.json");
+    let manifest_path = resources.join("blossom-resources.json");
     if !manifest_path.is_file() {
         return Ok(vec![format!(
             "{} is not prepared: horizon-prepare --prepare",
@@ -214,7 +214,7 @@ mod tests {
         let root = folder("complete");
         let out = root.join("out");
         file(
-            &out.join("horizon-resources.json"),
+            &out.join("blossom-resources.json"),
             format!(r#"{{"schema": {SCHEMA}, "minecraft": "9.9"}}"#).as_bytes(),
         );
         write_stamp(&out).unwrap();

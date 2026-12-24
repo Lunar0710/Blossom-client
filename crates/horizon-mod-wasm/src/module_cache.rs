@@ -28,7 +28,7 @@ pub(crate) enum Source {
 type ChildCommand = fn(&Path, &str) -> std::process::Command;
 type ChildCompile = Option<(ChildCommand, std::time::Duration)>;
 
-pub(crate) const CACHE_DIR: &str = ".horizon-cache/wasm";
+pub(crate) const CACHE_DIR: &str = ".blossom-cache/wasm";
 
 pub(crate) struct ModuleCache {
     pub(super) root: PathBuf,
@@ -59,7 +59,7 @@ impl std::fmt::Display for CompileUnavailable {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "cannot enforce compilation budget {}: {}; restore a private writable .horizon-cache/wasm directory and a working compiler executable",
+            "cannot enforce compilation budget {}: {}; restore a private writable .blossom-cache/wasm directory and a working compiler executable",
             self.budget, self.why
         )
     }

@@ -281,7 +281,7 @@ def setup_commands():
 
 
 def dump_agent_jar(work, lock, jars, libraries):
-    parity = lab.ROOT / 'mods/horizon/src/test/java/dev/horizonlab/parity'
+    parity = lab.ROOT / 'mods/horizon/src/test/java/dev/blossomlab/parity'
     sources = [parity / 'StateDumpAgent.java', parity / 'StateDump.java']
     classes = Path(work) / 'state-dump-agent'
     shutil.rmtree(classes, ignore_errors=True)
@@ -289,7 +289,7 @@ def dump_agent_jar(work, lock, jars, libraries):
     subprocess.run(['javac', '--release', str(lock['minecraft']['java_major']), '-proc:none',
                     '-cp', classpath, '-d', str(classes), *map(str, sources)], check=True)
     jar = Path(work) / 'state-dump-agent.jar'
-    manifest = 'Manifest-Version: 1.0\r\nPremain-Class: dev.horizonlab.parity.StateDumpAgent\r\n\r\n'
+    manifest = 'Manifest-Version: 1.0\r\nPremain-Class: dev.blossomlab.parity.StateDumpAgent\r\n\r\n'
     with zipfile.ZipFile(jar, 'w') as archive:
         archive.writestr(zipfile.ZipInfo('META-INF/MANIFEST.MF', seed_agent.STAMP), manifest)
         for path in sorted(classes.rglob('*.class')):

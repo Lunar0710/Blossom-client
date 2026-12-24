@@ -14,7 +14,7 @@ use horizon_world::move_gate::MoveGate;
 #[test]
 fn a_negative_age_is_a_baby_only_where_can_be_a_baby_allows_it() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("entity-types.json").exists() {
         return;
@@ -115,7 +115,7 @@ fn a_mob_probe_follows_the_frame() {
 #[test]
 fn a_mob_bounces_off_a_bouncy_block_and_not_off_stone() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("entity-types.json").exists() || !root.join("movement-properties.nbt").exists() {
         return;
@@ -247,7 +247,7 @@ fn a_mob_bounces_off_a_bouncy_block_and_not_off_stone() {
 #[test]
 fn a_ridden_horse_floats_in_deep_water() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("entity-types.json").exists() || !root.join("movement-properties.nbt").exists() {
         return;
@@ -402,7 +402,7 @@ fn a_swimming_drowned_is_not_pushed_by_the_current() {
 #[test]
 fn a_falling_mob_lands_on_a_shulker_or_a_held_happy_ghast() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../.local/horizon-client")
+        .join("../../.local/blossom")
         .join(horizon_core::VANILLA_VERSION);
     if !root.join("entity-types.json").exists() || !root.join("movement-properties.nbt").exists() {
         return;

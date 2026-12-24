@@ -476,7 +476,7 @@ fn describe(status: &Value) -> String {
         out += &format!("Updating: {busy}\n");
     } else if let Some(tag) = update["available"].as_str() {
         out += &format!(
-            "Horizon {tag} is out (this server runs {}): `horizon-server update` installs it\n",
+            "Blossom {tag} is out (this server runs {}): `horizon-server update` installs it\n",
             update["installed"].as_str().unwrap_or("?")
         );
     }
