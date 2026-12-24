@@ -1,1 +1,2 @@
 pickedShaderPack:horizon:blossom_light
+shadowCache:true

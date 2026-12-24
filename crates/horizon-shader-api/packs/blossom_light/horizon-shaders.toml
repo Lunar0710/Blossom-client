@@ -21,9 +21,9 @@ files = ["light.wgsl"]
 
 [shadow]
 option = "shadows"
-resolution = 2048
+resolution = 1024
 resolution_option = "shadow_resolution"
-distance = 96.0
+distance = 64.0
 
 [[post]]
 file = "post/glow.wgsl"
@@ -45,7 +45,7 @@ id = "shadow_resolution"
 name = "Shadow quality"
 type = "choice"
 values = ["1024", "2048", "4096"]
-default = "2048"
+default = "1024"
 
 [[options]]
 id = "shadow_strength"

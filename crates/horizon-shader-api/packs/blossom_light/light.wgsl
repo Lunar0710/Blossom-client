@@ -5,10 +5,8 @@ override shadow_strength: f32 = 0.85;
 override colored: f32 = 0.75;
 override warmth: f32 = 0.6;
 
-const TAPS = array<vec2<f32>, 8>(
-    vec2<f32>(-0.33, -0.89), vec2<f32>(0.52, -0.62), vec2<f32>(-0.88, -0.16), vec2<f32>(0.11, -0.14),
-    vec2<f32>(0.94, 0.09), vec2<f32>(-0.44, 0.47), vec2<f32>(0.39, 0.55), vec2<f32>(-0.09, 0.97),
-);
+// Each tap is already smoothed over 2x2 texels, so three are enough.
+const TAPS = array<vec2<f32>, 3>(vec2<f32>(0.0, -0.8), vec2<f32>(0.69, 0.4), vec2<f32>(-0.69, 0.4));
 
 // 1 where the sun (the moon by night) reaches the point, 0 in full shadow. The taps are turned
 // by a noise of the pixel, which hides their pattern in a fine grain.
@@ -28,15 +26,15 @@ fn sun_reaches(position: vec3<f32>, normal: vec3<f32>, screen: vec2<f32>) -> f32
     let turn = fract(52.9829189 * fract(dot(floor(pixel), vec2<f32>(0.06711056, 0.00583715)))) * 6.2831853;
     let s = sin(turn);
     let c = cos(turn);
-    let radius = 1.7 / frame.shadow_resolution;
+    let radius = 1.3 / frame.shadow_resolution;
     var lit = 0.0;
     var taps = TAPS;
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < 3; i++) {
         let t = taps[i];
         let offset = vec2<f32>(t.x * c - t.y * s, t.x * s + t.y * c) * radius;
         lit += textureSampleCompareLevel(shadow_map, shadow_sampler, p.xy + offset, p.z);
     }
-    return mix(lit / 8.0, 1.0, fade);
+    return mix(lit / 3.0, 1.0, fade);
 }
 
 // `lightmap` is vanilla's light colour, `light` the block and sky level, `facing` how much the surface
