@@ -1,0 +1,2 @@
+enableVsync:false
+maxFps:260
