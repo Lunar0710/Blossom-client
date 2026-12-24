@@ -156,6 +156,7 @@ pub mod nether_portal;
 pub mod no_resources;
 pub mod offline_name;
 pub mod old_world;
+pub mod module_menu;
 pub mod osk;
 pub mod patrol;
 pub mod perf_net;

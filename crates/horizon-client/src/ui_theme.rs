@@ -178,6 +178,8 @@ enum Key {
     Glyph(Face, u16, u16),
     /// A quarter disc (`false`) or a 1px quarter ring of this radius in pixels.
     Corner(u16, bool),
+    /// An icon of the module menu, this many pixels wide.
+    Icon(u16, u16),
 }
 #[derive(Clone, Copy)]
 struct Cached {
@@ -316,6 +318,46 @@ impl Cache {
             self.entries.insert(key, made);
         }
         made
+    }
+    /// Icon `index` of the module menu, its mask averaged down to `side` pixels.
+    fn icon(&mut self, atlas: &HudAtlas, index: usize, side: u16) -> Option<Rect> {
+        use crate::module_menu::{ICON_MASKS, ICON_SIDE};
+        let key = Key::Icon(index as u16, side);
+        if let Some(c) = self.entries.get(&key) {
+            return c.rect;
+        }
+        let start = index * ICON_SIDE * ICON_SIDE;
+        let mask = ICON_MASKS.get(start..start + ICON_SIDE * ICON_SIDE)?;
+        let n = usize::from(side);
+        // 4x4 samples in each pixel, each between its four texels.
+        let texel = |x: f32, y: f32| {
+            let at = |v: f32| (v.max(0.0) as usize).min(ICON_SIDE - 1);
+            f32::from(mask[at(y) * ICON_SIDE + at(x)]) / 255.0
+        };
+        let sample = |x: f32, y: f32| {
+            let (x, y) = (x - 0.5, y - 0.5);
+            let (fx, fy) = (x - x.floor(), y - y.floor());
+            let (x, y) = (x.floor(), y.floor());
+            let top = texel(x, y) * (1.0 - fx) + texel(x + 1.0, y) * fx;
+            let low = texel(x, y + 1.0) * (1.0 - fx) + texel(x + 1.0, y + 1.0) * fx;
+            top * (1.0 - fy) + low * fy
+        };
+        let step = ICON_SIDE as f32 / n as f32;
+        let mut alpha = vec![0.0; n * n];
+        for (i, a) in alpha.iter_mut().enumerate() {
+            let (x, y) = ((i % n) as f32, (i / n) as f32);
+            for s in 0..16 {
+                let (sx, sy) = ((s % 4) as f32, (s / 4) as f32);
+                let x = (x + (sx + 0.5) / 4.0) * step;
+                *a += sample(x, (y + (sy + 0.5) / 4.0) * step) / 16.0;
+            }
+        }
+        let rect = self.upload(atlas, u32::from(side), u32::from(side), &alpha);
+        if rect.is_some() {
+            let (left, top) = (0.0, 0.0);
+            self.entries.insert(key, Cached { rect, left, top });
+        }
+        rect
     }
     fn corner(&mut self, atlas: &HudAtlas, r: u16, ring: bool) -> Option<Rect> {
         let key = Key::Corner(r, ring);
@@ -516,6 +558,65 @@ impl<'a> Ui<'a> {
         self.raw_fill(x0, y0 + r, x0 + r, y1 - r, color);
         self.raw_fill(x1 - r, y0 + r, x1, y1 - r, color);
         self.corners(x0, y0, x1, y1, r, false, color);
+    }
+    /// The upper (`top`) or lower part of a card cut in two: only its outer corners are round.
+    pub(crate) fn rounded_part(
+        &mut self,
+        x: f32,
+        y: f32,
+        w: f32,
+        h: f32,
+        radius: f32,
+        top: bool,
+        color: u32,
+    ) {
+        let (x0, y0) = (self.px_x(x), self.px_y(y));
+        let (x1, y1) = (self.px_x(x + w), self.px_y(y + h));
+        let r = (radius * self.density).round();
+        let r = r.min(((x1 - x0) / 2.0).floor()).min(y1 - y0).max(0.0);
+        // The strip between the corners, then the rest at full width.
+        let (strip, rest, cy) = if top {
+            ((y0, y0 + r), (y0 + r, y1), y0)
+        } else {
+            ((y1 - r, y1), (y0, y1 - r), y1 - r)
+        };
+        self.raw_fill(x0 + r, strip.0, x1 - r, strip.1, color);
+        self.raw_fill(x0, rest.0, x1, rest.1, color);
+        if r < 1.0 {
+            return;
+        }
+        let atlas = self.atlas;
+        if let Some(rect) = with_cache(atlas, |c| c.corner(atlas, r as u16, false)) {
+            self.corner_quad(rect, x0, cy, r, (false, !top), color);
+            self.corner_quad(rect, x1 - r, cy, r, (true, !top), color);
+        }
+    }
+    /// Blurs the game behind a rounded rectangle.
+    pub(crate) fn glass(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, strength: f32) {
+        let k = self.density / self.scale;
+        let rect = [x * k, y * k, w * k, h * k];
+        let strength = strength * self.density;
+        self.batch.blur_region(rect, radius * k, strength);
+    }
+    /// Cuts what was drawn since vertex `start` to a rectangle.
+    pub(crate) fn clip(&mut self, start: usize, x: f32, y: f32, w: f32, h: f32) {
+        let k = self.density / self.scale;
+        let (x1, y1) = ((x + w) * k, (y + h) * k);
+        self.batch.clip_since(start, x * k, y * k, x1, y1);
+    }
+    /// How many dp a GUI pixel is.
+    pub(crate) fn dp_per_gui(&self) -> f32 {
+        self.scale / self.density
+    }
+    /// An icon of the module menu, `side` dp wide.
+    pub(crate) fn icon(&mut self, index: usize, x: f32, y: f32, side: f32, color: u32) {
+        let n = (side * self.density).round().max(1.0);
+        let atlas = self.atlas;
+        if let Some(rect) = with_cache(atlas, |c| c.icon(atlas, index, n as u16)) {
+            let (x, y, s) = (self.px_x(x), self.px_y(y), self.scale);
+            self.batch
+                .rect_uv(x / s, y / s, n / s, n / s, rect, color);
+        }
     }
     /// A 1px rounded border.
     pub(crate) fn border(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, color: u32) {

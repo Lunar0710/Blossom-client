@@ -6,6 +6,7 @@
 use super::{Game, Screen};
 use horizon_client::{
     hud::{HudBatch, rgba},
+    module_menu::{ModuleMenu, Outcome},
     pvp::Opt,
     pvp_hud::{self, Layout, Place, WidgetId},
     text::Text,
@@ -20,6 +21,10 @@ pub(super) struct HudEditor {
     guides: (Option<f32>, Option<f32>),
     /// Opened from the PvP & HUD page: Done goes back there.
     from_options: bool,
+    /// Blossom's module menu, over the game in place of the editor.
+    menu: Option<ModuleMenu>,
+    /// The menu the editor was opened from: Done goes back to it.
+    behind: Option<ModuleMenu>,
 }
 
 /// The style buttons, two to a row, then Reset and Done.
@@ -74,6 +79,21 @@ impl Game<'_> {
     }
     pub(super) fn close_hud_editor(&mut self) {
         self.settings.save(&Self::options_path());
+        if let Some(e) = &mut self.pvp.editor {
+            if let Some(menu) = e.behind.take() {
+                e.menu = Some(menu);
+                e.drag = None;
+                e.guides = (None, None);
+                return;
+            }
+            if e.menu.as_mut().is_some_and(ModuleMenu::back) {
+                return;
+            }
+        }
+        self.leave_hud_editor();
+    }
+    /// Closes the editor and the menu, wherever they are.
+    fn leave_hud_editor(&mut self) {
         if self.pvp.editor.as_ref().is_some_and(|e| e.from_options) {
             self.open_options_at(false, horizon_client::options_ui::Page::Pvp);
         } else {
@@ -90,20 +110,30 @@ impl Game<'_> {
     }
     /// The editor key, from the game.
     pub(super) fn hud_editor_key_press(&mut self, name: &str) -> bool {
-        if self.screen != Screen::Playing
-            || self.settings.extras.pvp.editor_key != name
-            || name == "key.keyboard.unknown"
-        {
+        if self.settings.extras.pvp.editor_key != name || name == "key.keyboard.unknown" {
             return false;
         }
-        // Blossom: the module list; the HUD editor is its first button.
-        self.open_options_at(false, horizon_client::options_ui::Page::Pvp);
-        self.capture(false);
-        self.screen == Screen::Options
+        // Blossom: the module menu; the HUD editor is one of its buttons. The key closes it too.
+        match self.screen {
+            Screen::Playing => {
+                self.open_hud_editor(false);
+                if let Some(e) = &mut self.pvp.editor {
+                    e.menu = Some(ModuleMenu::default());
+                }
+                self.screen == Screen::HudEditor
+            }
+            Screen::HudEditor => {
+                self.settings.save(&Self::options_path());
+                self.leave_hud_editor();
+                true
+            }
+            _ => false,
+        }
     }
     /// Whether the HUD draws the editor's stand-ins for widgets that have nothing to show.
     pub(super) fn hud_editing(&self) -> bool {
         self.screen == Screen::HudEditor
+            && self.pvp.editor.as_ref().is_none_or(|e| e.menu.is_none())
     }
     fn style_label(&self, opt: Opt) -> Text {
         let p = &self.settings.extras.pvp;
@@ -126,6 +156,14 @@ impl Game<'_> {
     }
     pub(super) fn draw_hud_editor(&mut self, batch: &mut HudBatch) {
         self.draw_screen_phase(batch, horizon_client::screen_draw::RenderPhase::Background);
+        let cursor = self.cursor.pixel();
+        if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
+            let mut ui = horizon_client::ui_theme::Ui::new(&self.gui.atlas, batch, cursor);
+            menu.draw(&mut ui, &self.settings.extras.pvp);
+            ui.finish();
+            self.draw_screen_phase(batch, horizon_client::screen_draw::RenderPhase::Foreground);
+            return;
+        }
         let atlas = &self.gui.atlas;
         let (w, h) = (batch.width, batch.height);
         let colour = |c: u32| {
@@ -172,6 +210,26 @@ impl Game<'_> {
     /// A press: a button, else the widget under the cursor (right button: back to its corner).
     pub(super) fn hud_editor_press(&mut self, right: bool) {
         let cursor = self.cursor.input();
+        if let Some(e) = &mut self.pvp.editor
+            && let Some(menu) = &mut e.menu
+        {
+            let outcome = menu.press(cursor, right, &mut self.settings.extras.pvp);
+            if outcome == Outcome::MoveHud {
+                e.behind = e.menu.take();
+            }
+            if outcome != Outcome::Nothing {
+                self.audio.play_button_click();
+            }
+            match outcome {
+                Outcome::Changed => self.settings.save(&Self::options_path()),
+                Outcome::Close => {
+                    self.settings.save(&Self::options_path());
+                    self.leave_hud_editor();
+                }
+                _ => {}
+            }
+            return;
+        }
         let size = self.gui_size();
         for (i, &(x, y)) in buttons(size).iter().enumerate() {
             if right || !ui::hovered(cursor, x, y, BUTTON_W, BUTTON_H) {
@@ -234,6 +292,10 @@ impl Game<'_> {
     }
     /// The wheel over a widget resizes it by 10%.
     pub(super) fn hud_editor_scroll(&mut self, amount: f64) {
+        if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
+            menu.scroll(amount as f32);
+            return;
+        }
         let Some((id, _)) = self.widget_under_cursor() else {
             return;
         };
