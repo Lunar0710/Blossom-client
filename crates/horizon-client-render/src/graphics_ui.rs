@@ -360,11 +360,6 @@ pub fn rows() -> Vec<(Page, Vec<(&'static str, Vec<Setting>)>)> {
                             "Raises Resolution Scale toward 100% while the frame rate allows it.",
                         ),
                         h(
-                            H::TargetFps,
-                            Low,
-                            "The frame rate Dynamic Resolution keeps.",
-                        ),
-                        h(
                             H::Antialiasing,
                             Medium,
                             "FXAA: softer. TAA: may trail. 4x MSAA: terrain and foliage, more GPU memory.",

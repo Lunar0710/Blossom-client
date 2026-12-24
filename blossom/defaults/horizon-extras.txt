@@ -1,1 +1,9 @@
 dynamicLights:false
+hudFps:true
+hudCps:true
+hudArmour:true
+hudEffects:true
+hudEditorKey:key.keyboard.right.shift
+outline:true
+outlineColour:magenta
+outlineOpacity:80

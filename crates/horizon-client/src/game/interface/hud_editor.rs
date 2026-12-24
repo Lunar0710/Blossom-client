@@ -96,8 +96,10 @@ impl Game<'_> {
         {
             return false;
         }
-        self.open_hud_editor(false);
-        self.screen == Screen::HudEditor
+        // Blossom: the module list; the HUD editor is its first button.
+        self.open_options_at(false, horizon_client::options_ui::Page::Pvp);
+        self.capture(false);
+        self.screen == Screen::Options
     }
     /// Whether the HUD draws the editor's stand-ins for widgets that have nothing to show.
     pub(super) fn hud_editing(&self) -> bool {

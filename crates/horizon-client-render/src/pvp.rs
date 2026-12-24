@@ -60,7 +60,7 @@ impl Colour {
             Colour::Green => "Green",
             Colour::Cyan => "Cyan",
             Colour::Blue => "Blue",
-            Colour::Magenta => "Magenta",
+            Colour::Magenta => "Pink",
             Colour::Black => "Black",
         }
     }
@@ -81,7 +81,7 @@ impl Colour {
             Colour::Green => 0xFF40_FF40,
             Colour::Cyan => 0xFF40_FFFF,
             Colour::Blue => 0xFF40_80FF,
-            Colour::Magenta => 0xFFFF_40FF,
+            Colour::Magenta => 0xFFFF_4FAB,
             Colour::Black => 0xFF00_0000,
         }
     }
@@ -797,7 +797,7 @@ impl Default for Pvp {
             tweaks: Tweaks::default(),
             chat: ChatOptions::default(),
             layout: crate::pvp_hud::Layout::default(),
-            editor_key: "key.keyboard.unknown".into(),
+            editor_key: "key.keyboard.right.shift".into(),
             combat: Combat::default(),
         }
     }

@@ -367,7 +367,10 @@ fn copy_indexed(
     }
     let mut total: u64 = 0;
     let mut copies = Vec::with_capacity(wanted.len());
-    for (name, info) in &wanted {
+    for (done, (name, info)) in wanted.iter().enumerate() {
+        if done > 0 && done % 250 == 0 {
+            log(&format!("{label} assets: {done} of {}", wanted.len()));
+        }
         let hash = info
             .get("hash")
             .and_then(Value::as_str)

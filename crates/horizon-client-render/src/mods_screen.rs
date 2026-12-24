@@ -98,7 +98,7 @@ impl Entry {
     fn horizon() -> Self {
         Self {
             id: "horizon".into(),
-            name: "Horizon".into(),
+            name: "Blossom".into(),
             version: horizon_core::release::VERSION.into(),
             authors: "Ludovic Marie and the Horizon contributors".into(),
             license: "MIT".into(),

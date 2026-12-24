@@ -9,6 +9,13 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{SC_KEYMENU, WM_SYSCOMMAND};
 
 const SUBCLASS_ID: usize = 0x485a_4b4d;
 
+/// Windows no longer swaps a busy window for a white "not responding" copy: the first start
+/// compiles shaders for some seconds, and players closed the game there.
+pub fn no_ghost_window() {
+    // SAFETY: takes no arguments and only sets a flag of this process.
+    unsafe { windows_sys::Win32::UI::WindowsAndMessaging::DisableProcessWindowsGhosting() }
+}
+
 /// Swallows `SC_KEYMENU` on the window at `hwnd`; call it on the thread that owns the window.
 pub fn suppress(hwnd: isize) {
     // SAFETY: `hwnd` is a live window of the calling thread; `procedure` is a plain function

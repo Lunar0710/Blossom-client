@@ -745,7 +745,7 @@ impl<'a> Ui<'a> {
 
 /// The ice blue the boot wordmark's letters glow in while they decode, before
 /// they cool to white over a grey tagline (`0x9BA1A6`).
-const BOOT_GLOW: u32 = 0x5AB4FF;
+const BOOT_GLOW: u32 = 0xFF4FAB;
 
 /// When the first boot frame was drawn: the animation's clock.
 static BOOT_START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
@@ -792,7 +792,7 @@ fn draw_boot_at(atlas: &HudAtlas, batch: &mut HudBatch, t: f32) {
     let small = (size * 0.25).clamp(micro(), 18.0);
     let block = size * 1.45 + small * 0.6 + small * 1.5;
     let top = (ui.h - block) / 2.0;
-    let word = "Horizon";
+    let word = "Blossom";
     let left = (ui.w - ui.measure(Face::SemiBold, size, word)) / 2.0;
     let d = ui.density;
     let fill = |ui: &mut Ui, x: f32, y: f32, w: f32, h: f32, c: u32| {
@@ -876,7 +876,7 @@ fn draw_boot_at(atlas: &HudAtlas, batch: &mut HudBatch, t: f32) {
             ui.w / 2.0,
             top + size * 1.45 + small * 0.6,
             alpha(mix(BOOT_GLOW, 0x9BA1A6, tag), tag),
-            "Rust based minecraft client",
+            "Based on Horizon",
         );
     }
     ui.finish();

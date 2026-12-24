@@ -1122,7 +1122,7 @@ impl Default for Graphics {
             particle_culling: ParticleCullingMode::Off,
             leaf_culling: LeafCullingMode::Off,
             opaque_ice: false,
-            greedy_meshing: false,
+            greedy_meshing: true,
             // The caches leave the picture as it is, so they are on unless the player turns one off.
             cache_shulker_boxes: true,
             cache_signs: true,
@@ -1148,7 +1148,7 @@ impl Default for Graphics {
             overlay: Overlay::Off,
             resolution_scale: 100,
             dynamic_resolution: false,
-            target_fps: 60,
+            target_fps: 144,
             fxaa: false,
             taa: false,
             msaa4x: false,
@@ -1313,7 +1313,8 @@ impl Graphics {
                 "workers" => g.workers = number(g.workers).min(64),
                 "resolutionScale" => g.resolution_scale = number(g.resolution_scale).clamp(50, 200),
                 "dynamicResolution" => g.dynamic_resolution = flag(g.dynamic_resolution),
-                "targetFps" => g.target_fps = number(g.target_fps).clamp(30, 240),
+                // No longer a setting: Dynamic Resolution aims at the default.
+                "targetFps" => {}
                 "fxaa" => g.fxaa = flag(g.fxaa),
                 "taa" => g.taa = flag(g.taa),
                 "msaa4x" => g.msaa4x = flag(g.msaa4x),
@@ -1835,7 +1836,7 @@ mod tests {
             overlay: Overlay::Graph,
             resolution_scale: 75,
             dynamic_resolution: false,
-            target_fps: 60,
+            target_fps: 144,
             fxaa: true,
             taa: true,
             msaa4x: false,

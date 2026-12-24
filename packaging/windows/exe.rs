@@ -14,7 +14,7 @@ pub fn resources(bin: &str) {
     let manifest_dir = std::path::PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     let ico = manifest_dir
         .join("../..")
-        .join("packaging/icons/horizon.ico");
+        .join("packaging/icons/blossom-gold.ico");
     let target_os =
         std::env::var("CARGO_CFG_TARGET_OS").expect("Cargo must provide the build target OS");
     println!("cargo:rerun-if-changed={}", ico.display());
@@ -55,6 +55,11 @@ pub fn resources(bin: &str) {
         };
         let mut resource = winresource::WindowsResource::new();
         resource.set_icon(&resource_icon);
+        // The name Windows shows (firewall, SmartScreen, task manager).
+        resource.set("FileDescription", "Blossom Game");
+        resource.set("ProductName", "Blossom Game");
+        resource.set("OriginalFilename", "Blossom Game.exe");
+        resource.set("InternalName", "Blossom Game");
         if std::env::var_os("CARGO_FEATURE_WINDOWS_SEGMENT_HEAP").is_some() {
             let manifest = manifest_dir.join("../horizon-client/windows-segment-heap.manifest");
             println!("cargo:rerun-if-changed={}", manifest.display());
