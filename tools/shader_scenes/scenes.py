@@ -278,8 +278,8 @@ def _alive(pid):
     if os.name == "nt":
         # os.kill(pid, 0) would terminate the process on Windows: ask the OS instead.
         done = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"],
-                              capture_output=True, text=True)
-        return str(pid) in done.stdout
+                              capture_output=True, text=True, errors="replace")
+        return str(pid) in (done.stdout or "")
     try:
         os.kill(pid, 0)
         return True
@@ -373,7 +373,7 @@ class Session:
                     shutil.copy(pack, self.home / "shaderpacks")
                 self.env["HORIZON_SHADER_PACK"] = pack.name
             if world:
-                shutil.copytree(world, self.home / "saves" / "T")
+                shutil.copytree(world, self.home / "saves" / "T", ignore=shutil.ignore_patterns("session.lock"))
 
             display = self.start_display()
             if display is not None:
@@ -632,7 +632,7 @@ def pregen(spec_path, displays=None, resources=None, game=None, ctl=None):
         shutil.rmtree(staging, ignore_errors=True)
         shutil.rmtree(previous, ignore_errors=True)
         try:
-            shutil.copytree(session.home / "saves" / "T", staging)
+            shutil.copytree(session.home / "saves" / "T", staging, ignore=shutil.ignore_patterns("session.lock"))
         except BaseException:
             shutil.rmtree(staging, ignore_errors=True)
             raise

@@ -44,6 +44,7 @@ jobs:
           target/fast/horizon-client.exe --launch-api
           target/fast/horizon-prepare.exe --help > /dev/null
           mkdir dist && cp target/fast/horizon-{client,prepare,ctl}.exe research-lock.json LICENSE THIRD_PARTY_NOTICES.md dist/
+          cp -r blossom/defaults dist/defaults && mkdir dist/defaults/shaderpacks && cp -r crates/horizon-shader-api/packs/blossom_light dist/defaults/shaderpacks/
       - uses: actions/upload-artifact@v4
         with:
           name: blossom-windows

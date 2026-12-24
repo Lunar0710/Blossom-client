@@ -1,0 +1,137 @@
+schema = 1
+id = "blossom_light"
+name = "Blossom Light"
+version = "1.0.0"
+api = "0.2"
+description = "Soft sun shadows, warm evenings and coloured light from torches, lava and lamps."
+authors = ["Blossom"]
+license = "MIT"
+shared = ["common.wgsl"]
+
+[sky]
+file = "sky.wgsl"
+
+[material]
+file = "material.wgsl"
+files = ["light.wgsl"]
+
+[entity]
+file = "entity.wgsl"
+files = ["light.wgsl"]
+
+[shadow]
+option = "shadows"
+resolution = 2048
+resolution_option = "shadow_resolution"
+distance = 96.0
+
+[[post]]
+file = "post/glow.wgsl"
+name = "Glow"
+
+[[post]]
+file = "post/grade.wgsl"
+name = "Colour grade"
+
+[[options]]
+id = "shadows"
+name = "Sun shadows"
+description = "Blocks and mobs cast shadows. Costs the most frames of all options here."
+type = "bool"
+default = true
+
+[[options]]
+id = "shadow_resolution"
+name = "Shadow quality"
+type = "choice"
+values = ["1024", "2048", "4096"]
+default = "2048"
+
+[[options]]
+id = "shadow_strength"
+name = "Shadow strength"
+type = "float"
+default = 0.85
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "colored"
+name = "Coloured light"
+description = "How strongly torches, lava and lamps tint what they light."
+type = "float"
+default = 0.75
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "warmth"
+name = "Warm sun"
+type = "float"
+default = 0.6
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[options]]
+id = "glow"
+name = "Glow"
+description = "The soft halo around the sun, lava and lamps."
+type = "float"
+default = 0.3
+min = 0.0
+max = 1.0
+step = 0.05
+
+[[tags]]
+id = "plants"
+sprites = ["block/*_leaves", "block/short_grass", "block/tall_grass_*", "block/fern", "block/large_fern_*", "block/*_sapling", "block/*_tulip", "block/dandelion", "block/poppy", "block/cornflower", "block/oxeye_daisy", "block/allium", "block/azure_bluet", "block/wheat_stage*", "block/vine", "block/sugar_cane", "block/pink_petals*"]
+
+[[lights]]
+color = [0.25, 0.75, 1.0]
+blocks = ["soul_*"]
+
+[[lights]]
+color = [1.0, 0.16, 0.1]
+blocks = ["redstone_*", "deepslate_redstone_ore"]
+
+[[lights]]
+color = [1.0, 0.36, 0.1]
+blocks = ["lava", "lava_cauldron", "magma_block", "fire", "campfire"]
+
+[[lights]]
+color = [0.55, 0.95, 1.0]
+blocks = ["sea_lantern", "conduit", "beacon", "sea_pickle"]
+
+[[lights]]
+color = [0.72, 0.35, 1.0]
+blocks = ["*amethyst*", "crying_obsidian", "nether_portal", "respawn_anchor", "ender_chest", "enchanting_table"]
+
+[[lights]]
+color = [1.0, 0.85, 1.0]
+blocks = ["end_rod"]
+
+[[lights]]
+color = [1.0, 0.62, 0.86]
+blocks = ["pearlescent_froglight"]
+
+[[lights]]
+color = [0.72, 1.0, 0.68]
+blocks = ["verdant_froglight", "glow_lichen"]
+
+[[lights]]
+color = [1.0, 0.86, 0.55]
+blocks = ["ochre_froglight", "glowstone"]
+
+[[lights]]
+color = [0.45, 1.0, 0.6]
+blocks = ["copper_torch", "copper_wall_torch", "*copper_lantern"]
+
+[[lights]]
+color = [1.0, 0.64, 0.32]
+blocks = ["*torch", "*lantern", "*candle*", "*furnace", "smoker", "*copper_bulb", "shroomlight", "jack_o_lantern", "cave_vines*"]
+
+[budget]
+gpu_ms = 3.0
