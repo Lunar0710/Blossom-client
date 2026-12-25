@@ -2,6 +2,9 @@ dynamicLights:false
 fullbright:true
 zoom:true
 zoomKey:key.keyboard.c
+zoomScroll:true
+freelook:true
+freelookKey:key.keyboard.left.alt
 hudFps:true
 hudCps:true
 hudArmour:true

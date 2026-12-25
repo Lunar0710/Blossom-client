@@ -241,7 +241,7 @@ fn icon_of(opt: Opt) -> usize {
         Opt::NumericEnchants => "star",
         Opt::GlintColour => "petal",
         Opt::FireLower => "lightbulb",
-        Opt::ClearWater | Opt::ClearLava => "eye",
+        Opt::ClearWater | Opt::ClearLava | Opt::Freelook => "eye",
         Opt::SneakSnap => "move",
         Opt::LegacyCrouchPose => "user",
         Opt::ViewTime => "sun",

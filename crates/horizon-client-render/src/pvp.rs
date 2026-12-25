@@ -1041,8 +1041,13 @@ pub struct Play {
     pub zoom_level: u8,
     /// Which of [`ZOOM_KEYS`] zooms while held; `None` for a key written into the file by hand.
     pub zoom_key: Option<u8>,
+    /// The wheel changes the zoom while its key is held.
+    pub zoom_scroll: bool,
+    /// Look around without turning, while its key (of [`ZOOM_KEYS`] too) is held.
+    pub freelook: bool,
+    pub freelook_key: Option<u8>,
 }
-/// The keys the menu offers for the zoom, by their place on an American keyboard.
+/// The keys the menu offers for the zoom and for looking around, by their place on an American keyboard.
 pub const ZOOM_KEYS: [&str; 10] = [
     "key.keyboard.c",
     "key.keyboard.v",
@@ -1056,6 +1061,10 @@ pub const ZOOM_KEYS: [&str; 10] = [
     "key.mouse.5",
 ];
 pub const ZOOM_LEVELS: (u8, u8) = (2, 10);
+fn held_key(name: &str) -> Option<u8> {
+    let place = ZOOM_KEYS.iter().position(|key| *key == name);
+    place.map(|i| i as u8)
+}
 impl Default for Play {
     fn default() -> Self {
         // Written out: `Settings::default()` holds one of these itself.
@@ -1078,6 +1087,9 @@ impl Default for Play {
             zoom: false,
             zoom_level: 4,
             zoom_key: Some(0),
+            zoom_scroll: true,
+            freelook: false,
+            freelook_key: Some(7),
         }
     }
 }
@@ -1107,10 +1119,10 @@ impl Play {
             fov: s.fov.round().clamp(30.0, 110.0) as u8,
             zoom: e.zoom,
             zoom_level: e.zoom_level,
-            zoom_key: ZOOM_KEYS
-                .iter()
-                .position(|key| *key == e.zoom_key)
-                .map(|i| i as u8),
+            zoom_key: held_key(&e.zoom_key),
+            zoom_scroll: e.zoom_scroll,
+            freelook: e.freelook,
+            freelook_key: held_key(&e.freelook_key),
         }
     }
     /// Writes back what differs; true when something did.
@@ -1130,6 +1142,11 @@ impl Play {
         e.zoom_level = self.zoom_level;
         if let Some(key) = self.zoom_key.and_then(|i| ZOOM_KEYS.get(usize::from(i))) {
             e.zoom_key = (*key).into();
+        }
+        e.zoom_scroll = self.zoom_scroll;
+        e.freelook = self.freelook;
+        if let Some(key) = self.freelook_key.and_then(|i| ZOOM_KEYS.get(usize::from(i))) {
+            e.freelook_key = (*key).into();
         }
         s.toggle_sprint = self.toggle_sprint;
         s.toggle_crouch = self.toggle_sneak;
@@ -1169,6 +1186,8 @@ impl Play {
             "playFov" => part(&mut self.fov, FOVS),
             "playZoom" => on(&mut self.zoom),
             "playZoomLevel" => part(&mut self.zoom_level, ZOOM_LEVELS),
+            "playZoomScroll" => on(&mut self.zoom_scroll),
+            "playFreelook" => on(&mut self.freelook),
             _ => {}
         }
     }
@@ -1176,7 +1195,7 @@ impl Play {
         use std::fmt::Write;
         let _ = write!(
             out,
-            "playFullbright:{}\nplayDynamicLights:{}\nplayNoBlockParticles:{}\nplayAutoReconnect:{}\nplayChatAnimation:{}\nplaySkinLayers:{}\nplayToggleSprint:{}\nplayToggleSneak:{}\nplayBobbing:{}\nplayEntityShadows:{}\nplayVignette:{}\nplayHurtTilt:{}\nplayFovEffects:{}\nplayDistortion:{}\nplayFov:{}\nplayZoom:{}\nplayZoomLevel:{}\n",
+            "playFullbright:{}\nplayDynamicLights:{}\nplayNoBlockParticles:{}\nplayAutoReconnect:{}\nplayChatAnimation:{}\nplaySkinLayers:{}\nplayToggleSprint:{}\nplayToggleSneak:{}\nplayBobbing:{}\nplayEntityShadows:{}\nplayVignette:{}\nplayHurtTilt:{}\nplayFovEffects:{}\nplayDistortion:{}\nplayFov:{}\nplayZoom:{}\nplayZoomLevel:{}\nplayZoomScroll:{}\nplayFreelook:{}\n",
             self.fullbright,
             self.dynamic_lights,
             self.no_block_particles,
@@ -1194,6 +1213,8 @@ impl Play {
             self.fov,
             self.zoom,
             self.zoom_level,
+            self.zoom_scroll,
+            self.freelook,
         );
     }
 }
@@ -1766,6 +1787,9 @@ opts! {
     Zoom, "zoom", "Zoom", "Brings far things near while you hold the key.";
     ZoomKey, "zoom_key", "Zoom key", "Click for the next key. Hold it in the game to zoom.";
     ZoomLevel, "zoom_level", "Zoom strength", "How many times nearer things come.";
+    ZoomScroll, "zoom_scroll", "Zoom with the mouse wheel", "Turn the wheel while you zoom to get nearer or further away.";
+    Freelook, "freelook", "Freelook", "Look around you without turning, while you hold the key.";
+    FreelookKey, "freelook_key", "Freelook key", "Click for the next key. Hold it in the game to look around.";
     FireLower, "fire_lower", "Lower fire",
         "Moves the flames you see while burning down, so they cover less of the screen.";
     ShieldSize, "shield_size", "Shield size", "The size of the shield in your hand, in first person.";
@@ -1925,8 +1949,9 @@ pub fn rows() -> Vec<Result<Opt, &'static str>> {
 }
 /// The settings the game keeps elsewhere, as modules ([`Play`]); the options page has them on its
 /// own pages, so [`rows`] leaves them out.
-pub const PLAY: [Opt; 14] = [
+pub const PLAY: [Opt; 15] = [
     Opt::Zoom,
+    Opt::Freelook,
     Opt::ToggleSprint,
     Opt::ToggleSneak,
     Opt::Fullbright,
@@ -1970,7 +1995,8 @@ impl Opt {
             | OverlayPumpkin | OverlaySnow | OverlayPortal | OverlayVignette
             | OverlayDistortion => Some(Overlays),
             Overlays | SneakSnap | LegacyCrouchPose => None,
-            ZoomKey | ZoomLevel => Some(Zoom),
+            ZoomKey | ZoomLevel | ZoomScroll => Some(Zoom),
+            FreelookKey => Some(Freelook),
             opt if PLAY.contains(&opt) => None,
             ViewTime | ViewWeather => None,
             ChatTimestamps | ChatCompact | ChatCopy | ChatSearch => None,
@@ -2005,6 +2031,8 @@ impl Opt {
             Opt::Overlays => p.tweaks.overlays,
             Opt::OverlayVignette => p.play.vignette,
             Opt::Zoom => p.play.zoom,
+            Opt::ZoomScroll => p.play.zoom_scroll,
+            Opt::Freelook => p.play.freelook,
             Opt::Fullbright => p.play.fullbright,
             Opt::DynamicLights => p.play.dynamic_lights,
             Opt::NoBlockParticles => p.play.no_block_particles,
@@ -2072,8 +2100,13 @@ impl Opt {
             Opt::FovEffects => format!("{}%", p.play.fov_effects),
             Opt::Fov => format!("{}°", p.play.fov),
             Opt::ZoomLevel => format!("{}x", p.play.zoom_level),
-            Opt::ZoomKey => {
-                let key = p.play.zoom_key.and_then(|i| ZOOM_KEYS.get(usize::from(i)));
+            Opt::ZoomKey | Opt::FreelookKey => {
+                let key = if self == Opt::ZoomKey {
+                    p.play.zoom_key
+                } else {
+                    p.play.freelook_key
+                };
+                let key = key.and_then(|i| ZOOM_KEYS.get(usize::from(i)));
                 key.map_or_else(
                     || "?".into(),
                     |key| crate::keybinds::display_name(key).plain(),
@@ -2317,6 +2350,12 @@ impl Opt {
             Opt::Overlays => t.overlays = !t.overlays,
             Opt::OverlayVignette => g.vignette = !g.vignette,
             Opt::Zoom => g.zoom = !g.zoom,
+            Opt::ZoomScroll => g.zoom_scroll = !g.zoom_scroll,
+            Opt::Freelook => g.freelook = !g.freelook,
+            Opt::FreelookKey => {
+                let all: Vec<u8> = (0..ZOOM_KEYS.len() as u8).collect();
+                g.freelook_key = Some(step(&all, g.freelook_key.unwrap_or(7), back));
+            }
             Opt::ZoomLevel => {
                 g.zoom_level = step_by(g.zoom_level, ZOOM_LEVELS, 1, back);
             }

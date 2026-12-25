@@ -525,6 +525,10 @@ impl Game<'_> {
                 },
                 |b| b.delta_rotation,
             );
+        let (yaw, pitch, yaw_o) = match self.freelook() {
+            Some((yaw, pitch)) => (yaw, pitch, yaw),
+            None => (self.yaw, self.pitch, self.yaw - ride_turn),
+        };
         let entity = CameraEntity {
             position: [p.position.x, p.position.y, p.position.z],
             previous: [
@@ -534,10 +538,10 @@ impl Game<'_> {
             ],
             // Entity.turn moves the old rotation with the new: the mouse
             // turns the view every frame without interpolation.
-            x_rot: self.pitch,
-            y_rot: self.yaw,
-            x_rot_o: self.pitch,
-            y_rot_o: self.yaw - ride_turn,
+            x_rot: pitch,
+            y_rot: yaw,
+            x_rot_o: pitch,
+            y_rot_o: yaw_o,
             eye_height: p.dimensions.eye_height,
             living: Some(LivingCamera {
                 scale,

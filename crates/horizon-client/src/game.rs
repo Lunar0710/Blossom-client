@@ -8927,9 +8927,10 @@ impl Game<'_> {
         // What faces the camera (particles, item sprites, block entity text) faces a mod's.
         // A spectated entity's view is not the local player's yaw and pitch
         // (`Camera.setup` reads the camera entity), so it is kept too.
-        let spectating = self.spectated_camera_snapshot().is_some();
+        // So is the view of a player looking around.
+        let apart = self.spectated_camera_snapshot().is_some() || self.freelook().is_some();
         self.posed_rotation = view
-            .filter(|posed| spectating || Some(*posed) != vanilla)
+            .filter(|posed| apart || Some(*posed) != vanilla)
             .map(|(_, yaw, pitch)| (yaw, pitch));
         let eye = view.map(|_| {
             (
@@ -10693,6 +10694,9 @@ impl Game<'_> {
                     // menu) takes the wheel only when no screen is open; a
                     // book, lectern, sign or prompt drawn over gameplay is one.
                     if self.hotbar_takes_wheel() {
+                        if self.zoom_wheel(raw_y) {
+                            return Ok(());
+                        }
                         let scroll =
                             self.mouse
                                 .on_scroll(raw_x, raw_y, discrete, wheel_sensitivity);

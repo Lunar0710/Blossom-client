@@ -225,8 +225,12 @@ fn play_reads_and_writes_the_games_settings() {
     play.fov = 95;
     play.zoom_level = 6;
     play.zoom_key = Some(1);
+    play.zoom_scroll = false;
+    play.freelook = true;
+    play.freelook_key = Some(4);
     assert!(play.put(&mut s));
     assert_eq!(s.extras.zoom_key, ZOOM_KEYS[1]);
+    assert_eq!(s.extras.freelook_key, ZOOM_KEYS[4]);
     assert_eq!(Play::of(&s), play);
     assert_eq!((s.fov, s.file.double("damageTiltStrength")), (95.0, 0.0));
 }

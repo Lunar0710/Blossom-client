@@ -7,10 +7,12 @@ mod reconnect;
 
 use super::{Dim, Game, Screen};
 use horizon_client::{
+    camera::CameraType,
     extras::{Corner, Cps, FpsCounter, fov_target},
     extras_hud::{self, Corners},
     hud::{HudBatch, MINIMAP_SPRITE},
     minimap::{self, Layer, Minimap, View},
+    mouse::Rotation,
 };
 use std::{collections::HashSet, time::Duration};
 use winit::event::MouseButton;
@@ -24,6 +26,10 @@ pub(super) struct ExtrasState {
     minimap: Minimap,
     /// The zoom's key is down.
     zoom_held: bool,
+    /// What the wheel made of the zoom while its key is down; `None` until it turns.
+    zoom_factor: Option<f32>,
+    /// Looking around: the camera's yaw and pitch, and the camera type to go back to.
+    freelook: Option<(f32, f32, CameraType)>,
     /// The dimension the minimap's tiles belong to.
     minimap_dim: Option<Dim>,
     /// Captured before pre listeners; shared by the draw and post listeners.
@@ -31,6 +37,13 @@ pub(super) struct ExtrasState {
 }
 /// CPU time the minimap's tiles may take per frame.
 const MINIMAP_BUDGET: Duration = Duration::from_micros(300);
+
+/// One wheel step brings things a quarter nearer or further, between no zoom and [`MOST_ZOOM`].
+fn wheel_zoom(now: f32, steps: f64) -> f32 {
+    (now * 1.25_f32.powf(steps.clamp(-4.0, 4.0) as f32)).clamp(1.0, MOST_ZOOM)
+}
+/// The field-of-view modifier goes no lower than a tenth.
+const MOST_ZOOM: f32 = 10.0;
 
 pub(super) fn release_raw_mouse_buttons(
     mouse: &mut [bool; 2],
@@ -76,7 +89,65 @@ impl Game<'_> {
         if self.settings.extras.zoom_key == name {
             self.extras.zoom_held =
                 pressed && self.settings.extras.zoom && self.screen == Screen::Playing;
+            self.extras.zoom_factor = None;
         }
+        if self.settings.extras.freelook_key == name {
+            if pressed {
+                self.begin_freelook();
+            } else {
+                self.end_freelook();
+            }
+        }
+    }
+    /// The wheel while the zoom's key is held: true when it took the turn from the hotbar.
+    pub(super) fn zoom_wheel(&mut self, steps: f64) -> bool {
+        let e = &self.settings.extras;
+        if !self.extras.zoom_held || !e.zoom || !e.zoom_scroll || self.scoping() {
+            return false;
+        }
+        let now = self.extras.zoom_factor.unwrap_or(f32::from(e.zoom_level));
+        self.extras.zoom_factor = Some(wheel_zoom(now, steps));
+        true
+    }
+    /// The camera goes behind the player and turns alone until the key is let go.
+    fn begin_freelook(&mut self) {
+        if !self.settings.extras.freelook
+            || self.extras.freelook.is_some()
+            || !self.hotbar_takes_wheel()
+            || self.replay.playing()
+            || self.spectated_camera_snapshot().is_some()
+        {
+            return;
+        }
+        self.extras.freelook = Some((self.yaw, self.pitch, self.camera_type));
+        self.apply_camera_type(CameraType::ThirdPersonBack);
+    }
+    fn end_freelook(&mut self) {
+        // A view changed meanwhile (F5, a new world) stays.
+        if let Some((_, _, from)) = self.extras.freelook.take()
+            && self.camera_type == CameraType::ThirdPersonBack
+        {
+            self.apply_camera_type(from);
+        }
+    }
+    /// The camera's own yaw and pitch while looking around.
+    pub(super) fn freelook(&self) -> Option<(f32, f32)> {
+        self.extras.freelook.map(|(yaw, pitch, _)| (yaw, pitch))
+    }
+    /// Turns the camera alone while looking around; false leaves the turn to the player.
+    pub(super) fn freelook_turn(&mut self, x: f64, y: f64) -> bool {
+        let Some((yaw, pitch, _)) = self.extras.freelook.as_mut() else {
+            return false;
+        };
+        let mut turned = Rotation {
+            x_rot: *pitch,
+            y_rot: *yaw,
+            x_rot_o: *pitch,
+            y_rot_o: *yaw,
+        };
+        turned.turn(x, y);
+        (*yaw, *pitch) = (turned.y_rot, turned.x_rot);
+        true
     }
     /// Once per frame: the frame's time, and keys let go behind screens.
     pub(super) fn extras_frame(&mut self, elapsed: Duration) {
@@ -86,6 +157,9 @@ impl Game<'_> {
         if !playing {
             self.extras.mouse = [false; 2];
             self.extras.zoom_held = false;
+        }
+        if !playing || self.screen_over_playing() || !self.settings.extras.freelook {
+            self.end_freelook();
         }
         self.sync_reconnect_setting();
         self.update_minimap();
@@ -195,7 +269,7 @@ impl Game<'_> {
     fn zoom_now(&self) -> (f32, bool, f64) {
         if self.extras.zoom_held && self.playing() && !self.scoping() {
             let e = &self.settings.extras;
-            let factor = f32::from(e.zoom_level);
+            let factor = self.extras.zoom_factor.unwrap_or(f32::from(e.zoom_level));
             let turn = if e.zoom_sensitivity {
                 1.0 / f64::from(factor)
             } else {

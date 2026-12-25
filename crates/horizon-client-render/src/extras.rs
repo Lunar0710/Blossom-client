@@ -138,6 +138,11 @@ pub struct Extras {
     pub zoom_smooth: bool,
     /// Divide mouse turning by the zoom.
     pub zoom_sensitivity: bool,
+    /// The wheel zooms further in and out while the zoom's key is held.
+    pub zoom_scroll: bool,
+    /// Look around without turning the player while `freelook_key` is held.
+    pub freelook: bool,
+    pub freelook_key: String,
     /// Keep a scoped look's sideways screen speed near the poles: the yaw of a spyglass turn
     /// is scaled by `1/cos(pitch)`, capped at 8× (`spyglass_polar_look::yaw_scale`). Off by
     /// default: vanilla turns both axes at the same rate, and the maintainer decides whether
@@ -258,6 +263,9 @@ impl Default for Extras {
             zoom_level: 4,
             zoom_smooth: true,
             zoom_sensitivity: true,
+            zoom_scroll: true,
+            freelook: false,
+            freelook_key: "key.keyboard.left.alt".into(),
             spyglass_polar_look: false,
             lod_zoom_detail: false,
             fps: false,
@@ -405,6 +413,9 @@ impl Extras {
                 }
                 "zoomSmooth" => e.zoom_smooth = flag(e.zoom_smooth),
                 "zoomSensitivity" => e.zoom_sensitivity = flag(e.zoom_sensitivity),
+                "zoomScroll" => e.zoom_scroll = flag(e.zoom_scroll),
+                "freelook" => e.freelook = flag(e.freelook),
+                "freelookKey" if value.starts_with("key.") => e.freelook_key = value.to_owned(),
                 "spyglassPolarLook" => e.spyglass_polar_look = flag(e.spyglass_polar_look),
                 "lodZoomDetail" => e.lod_zoom_detail = flag(e.lod_zoom_detail),
                 "fps" => e.fps = flag(e.fps),
@@ -499,7 +510,7 @@ impl Extras {
     }
     pub fn serialize(&self) -> String {
         let mut text = format!(
-            "packBrowser:{}\n{}:{}\nfullbright:{}\ndynamicLights:{}\nzoom:{}\nzoomKey:{}\nzoomLevel:{}\nzoomSmooth:{}\nzoomSensitivity:{}\nlodZoomDetail:{}\nfps:{}\nfpsCorner:{}\nfpsLows:{}\nkeystrokes:{}\nkeystrokesCorner:{}\nkeystrokesCps:{}\nmovedToMods:{}\nminimap:{}\nminimapCorner:{}\nminimapSize:{}\nminimapShape:{}\nminimapZoom:{}\nminimapRotate:{}\nautoReconnect:{}\nuiSoundReserve:{}\nskipModdedSplashesIfVanillaModified:{}\nhideBlockParticles:{}\nchatAnimation:{}\nchatIndicator:{}\n{}:{}\nagentControl:{}\nreproKeys:{}\nsplitscreen:{}\nsplitscreenTwo:{}\nsplitscreenThree:{}\nsplitscreenNames:{}\nwheelCyclesListSettings:{}\nmusicOff:{}\nmusicPage:{}\n{}:{}\nspyglassPolarLook:{}\nmacosShiftHotbarScrollFix:{}\ntitleBannerMode:{}\n",
+            "packBrowser:{}\n{}:{}\nfullbright:{}\ndynamicLights:{}\nzoom:{}\nzoomKey:{}\nzoomLevel:{}\nzoomSmooth:{}\nzoomSensitivity:{}\nzoomScroll:{}\nfreelook:{}\nfreelookKey:{}\nlodZoomDetail:{}\nfps:{}\nfpsCorner:{}\nfpsLows:{}\nkeystrokes:{}\nkeystrokesCorner:{}\nkeystrokesCps:{}\nmovedToMods:{}\nminimap:{}\nminimapCorner:{}\nminimapSize:{}\nminimapShape:{}\nminimapZoom:{}\nminimapRotate:{}\nautoReconnect:{}\nuiSoundReserve:{}\nskipModdedSplashesIfVanillaModified:{}\nhideBlockParticles:{}\nchatAnimation:{}\nchatIndicator:{}\n{}:{}\nagentControl:{}\nreproKeys:{}\nsplitscreen:{}\nsplitscreenTwo:{}\nsplitscreenThree:{}\nsplitscreenNames:{}\nwheelCyclesListSettings:{}\nmusicOff:{}\nmusicPage:{}\n{}:{}\nspyglassPolarLook:{}\nmacosShiftHotbarScrollFix:{}\ntitleBannerMode:{}\n",
             bool_text(self.pack_browser),
             BETTER_GRASS_KEY,
             match self.better_grass {
@@ -515,6 +526,9 @@ impl Extras {
             self.zoom_level,
             bool_text(self.zoom_smooth),
             bool_text(self.zoom_sensitivity),
+            bool_text(self.zoom_scroll),
+            bool_text(self.freelook),
+            self.freelook_key,
             bool_text(self.lod_zoom_detail),
             bool_text(self.fps),
             self.fps_corner.name(),
@@ -1120,6 +1134,9 @@ mod tests {
         e.zoom = true;
         e.zoom_key = "key.keyboard.c".into();
         e.zoom_level = 6;
+        e.zoom_scroll = false;
+        e.freelook = true;
+        e.freelook_key = "key.keyboard.v".into();
         e.fps_corner = Corner::BottomRight;
         e.keystrokes = true;
         e.keystrokes_cps = false;
