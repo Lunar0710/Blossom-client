@@ -40,10 +40,11 @@ jobs:
           cache-on-failure: true
       - run: sudo apt-get update -q && sudo apt-get install -qy libasound2-dev libudev-dev
       - name: Check
-        run: cargo check --locked --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare
+        run: bash .github/annotate.sh check cargo check -q --message-format short --locked --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare
       - name: Formatting
+        if: always()
         continue-on-error: true
-        run: cargo fmt -p horizon-client -p horizon-client-render -- --check
+        run: bash .github/annotate.sh format cargo fmt -p horizon-client -p horizon-client-render -- --check
       # The game's test program needs more memory than the runner has: without swap the machine stopped answering.
       - name: Memory for the tests
         run: |
@@ -53,13 +54,13 @@ jobs:
         timeout-minutes: 40
         env:
           CARGO_BUILD_JOBS: "2"
-        run: cargo test --locked -p horizon-client-render --lib -- pvp graphics::tests::an_older_file graphics::tests::hdr_look
+        run: bash .github/annotate.sh options cargo test --locked -p horizon-client-render --lib -- pvp graphics::tests::an_older_file graphics::tests::hdr_look
       - name: Menu tests
         timeout-minutes: 60
         env:
           CARGO_BUILD_JOBS: "2"
           CARGO_PROFILE_TEST_OPT_LEVEL: "0"
-        run: cargo test --locked -p horizon-client --lib -- module_menu
+        run: bash .github/annotate.sh menu cargo test --locked -p horizon-client --lib -- module_menu
   windows:
     # The branch blossom-check only compiles and tests; a build there would cost an hour.
     if: github.ref == 'refs/heads/blossom'
