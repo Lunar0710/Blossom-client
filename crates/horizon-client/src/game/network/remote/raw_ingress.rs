@@ -306,6 +306,7 @@ impl Game<'_> {
                         return self.packet_error(&why.to_string());
                     }
                     self.last_server.joined();
+                    self.load_server_profile();
                     self.close_dialogs();
                     if let Some(r) = self.remote.as_mut() {
                         r.joined = true;

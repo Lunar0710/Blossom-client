@@ -5,6 +5,8 @@
 use std::{fs, path::Path};
 
 pub const FILE: &str = "blossom-graphics.txt";
+/// Which defaults a file was written under ([`Graphics::newer_defaults`]).
+const DEFAULTS_KEY: &str = "blossomDefaults";
 /// Written beside it before a window's HDR output is switched on, naming the graphics driver it
 /// starts on ([`hdr_marker_text`]), and removed once the first HDR frame is presented. Found at
 /// the next start, it means HDR output took the game down there: HDR output is held back on
@@ -587,11 +589,15 @@ impl HdrLook {
     pub const ALL: [Self; 2] = [Self::Horizon, Self::Vanilla];
     pub fn name(self) -> &'static str {
         match self {
-            Self::Horizon => "horizon",
+            Self::Horizon => "blossom",
             Self::Vanilla => "vanilla",
         }
     }
     fn parse(value: &str) -> Option<Self> {
+        // The name until Blossom's beta 8.
+        if value == "horizon" {
+            return Some(Self::Horizon);
+        }
         Self::ALL.into_iter().find(|look| look.name() == value)
     }
 }
@@ -1183,7 +1189,11 @@ fn bool_text(v: bool) -> &'static str {
 impl Graphics {
     pub fn load(dir: &Path) -> Self {
         let mut g: Self = fs::read_to_string(dir.join(FILE))
-            .map(|t| Self::parse(&t))
+            .map(|t| {
+                let mut g = Self::parse(&t);
+                g.newer_defaults(&t);
+                g
+            })
             .unwrap_or_default();
         let marker = dir.join(HDR_MARKER);
         if let Ok(text) = fs::read_to_string(&marker)
@@ -1225,6 +1235,17 @@ impl Graphics {
     /// ([`Graphics::watchdog_api`]), else the player's configured [`Graphics::api`].
     pub fn effective_api(&self) -> GraphicsApi {
         self.watchdog_api.unwrap_or(self.api)
+    }
+    /// Takes over the faster defaults a file from before them doesn't know: it holds the old
+    /// ones, as every save writes every option. A file with the marker is the player's word.
+    fn newer_defaults(&mut self, text: &str) {
+        if text.lines().any(|l| l.starts_with(DEFAULTS_KEY)) {
+            return;
+        }
+        self.greedy_meshing = true;
+        if self.simple_distant_chunks == 0 {
+            self.simple_distant_chunks = 16;
+        }
     }
     pub fn parse(text: &str) -> Self {
         let mut g = Self::default();
@@ -1390,7 +1411,7 @@ impl Graphics {
     }
     pub fn serialize(&self) -> String {
         let mut text = format!(
-            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nentityCullingPrecheck:{}\nparticleCulling:{}\nleafCulling:{}\nopaqueIce:{}\ngreedyMeshing:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\npbrBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\nsimpleDistantChunks:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\ndynamicResolution:{}\ntargetFps:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nupscalingSharpness:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiNits:{}\nhdrColorBoost:{}\nhdrLook:{}\nbatteryMode:{}\nshadowCache:{}\nrayTracing:{}\ngraphicsApi:{}\npickedShaderPack:{}\nbatchTranslucent:{}\ngpuCulling:{}\nparallelTick:{}\n",
+            "preset:{}\nlodDistance:{}\nfarDetail:{}\ncaveCulling:{}\nentityCulling:{}\nentityCullingPrecheck:{}\nparticleCulling:{}\nleafCulling:{}\nopaqueIce:{}\ngreedyMeshing:{}\nblockEntityCacheShulkerBoxes:{}\nblockEntityCacheSigns:{}\nblockEntityCacheDecoratedPots:{}\nblockEntityCacheBells:{}\nblockEntityCacheChests:{}\nblockEntityCacheBanners:{}\nblockEntityCacheCopperGolemStatues:{}\nchunkUpdates:{}\nuploadBudgetKiB:{}\ntextureBudgetMiB:{}\npbrBudgetMiB:{}\nsky:{}\nfog:{}\nweather:{}\nanimatedTextures:{}\nditherCutoutMips:{}\nsimpleDistantChunks:{}\npresentMode:{}\nframePacing:{}\nworkers:{}\noverlay:{}\nresolutionScale:{}\ndynamicResolution:{}\nfxaa:{}\ntaa:{}\nupscaling:{}\nupscalingSharpness:{}\nscreenshotQuality:{}\nframeGeneration:{}\nhdr:{}\nhdrPaperWhite:{}\nhdrPeak:{}\nhdrBlackLevel:{}\nhdrUiNits:{}\nhdrColorBoost:{}\nhdrLook:{}\nbatteryMode:{}\nshadowCache:{}\nrayTracing:{}\ngraphicsApi:{}\npickedShaderPack:{}\nbatchTranslucent:{}\ngpuCulling:{}\nparallelTick:{}\n{DEFAULTS_KEY}:2\n",
             self.preset.name(),
             self.lod_distance,
             self.far_detail.name(),
@@ -1431,7 +1452,6 @@ impl Graphics {
             },
             self.resolution_scale,
             bool_text(self.dynamic_resolution),
-            self.target_fps,
             bool_text(self.fxaa),
             bool_text(self.taa),
             self.upscaling.name(),
@@ -1653,6 +1673,20 @@ mod tests {
             );
             assert!(!saved.contains("hdrLighting"), "{file}");
         }
+    }
+
+    #[test]
+    fn an_older_file_gets_the_faster_defaults_once() {
+        let old = "greedyMeshing:false\nsimpleDistantChunks:0\nhdrLook:horizon\ntargetFps:144\n";
+        let mut g = Graphics::parse(old);
+        g.newer_defaults(old);
+        assert!(g.greedy_meshing && g.simple_distant_chunks == 16);
+        (g.greedy_meshing, g.simple_distant_chunks) = (false, 0);
+        let saved = g.serialize();
+        assert!(!saved.contains("targetFps") && !saved.contains("horizon"), "{saved}");
+        let mut again = Graphics::parse(&saved);
+        again.newer_defaults(&saved);
+        assert!(!again.greedy_meshing && again.simple_distant_chunks == 0);
     }
 
     #[test]

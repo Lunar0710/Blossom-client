@@ -111,6 +111,34 @@ pub fn face() -> u32 {
 fn face_hover() -> u32 {
     hex(b().face_hover, 255)
 }
+/// What reads on [`face`]: dark on a bright one (Blossom Rust's gold), else white.
+pub fn on_face() -> u32 {
+    let [_, r, g, blue] = b().face.to_be_bytes().map(u32::from);
+    if r * 299 + g * 587 + blue * 114 > 130_000 {
+        hex(0x1C_1303, 255)
+    } else {
+        WHITE
+    }
+}
+/// A button of the screens around the game (title, pause): dark glass with an edge of the accent,
+/// the accent's face with a light rim under the cursor. Returns its label's colour.
+pub(crate) fn menu_button(
+    batch: &mut HudBatch,
+    atlas: &HudAtlas,
+    [x, y, w, h]: [f32; 4],
+    (active, lit): (bool, bool),
+) -> u32 {
+    let rect = [x, y, w, h];
+    if active && lit {
+        fill(batch, atlas, rect, face());
+        batch.fill(atlas, x, y, w, 1.0, hex(0x00FF_E9A8, 255));
+        batch.fill(atlas, x, y + h - 1.0, w, 1.0, hex(0x009A_6612, 255));
+        return on_face();
+    }
+    fill(batch, atlas, rect, hex(b().page, if active { 0xC8 } else { 0x90 }));
+    ring(batch, atlas, rect, hex(b().accent, if active { 0x8C } else { 0x30 }));
+    if active { hex(b().ink, 255) } else { muted() }
+}
 /// A tick box's edge when off.
 fn box_edge() -> u32 {
     hex(b().ink_soft, 89)
@@ -355,7 +383,11 @@ pub fn button_with_room(
     if hover && live {
         ring(batch, atlas, rect, WHITE);
     }
-    let color = if live { WHITE } else { muted() };
+    let color = match (live, primary) {
+        (false, _) => muted(),
+        (true, true) => on_face(),
+        (true, false) => WHITE,
+    };
     let ty = y + ((h - 8.0) / 2.0).floor();
     let left = x + 2.0 + room;
     scrolling_label(
@@ -457,6 +489,7 @@ pub fn segment(
     }
     let color = match (live, picked || hover) {
         (false, _) => muted(),
+        (true, _) if picked && !vanilla_surfaces() => on_face(),
         (true, true) => WHITE,
         (true, false) => soft(),
     };

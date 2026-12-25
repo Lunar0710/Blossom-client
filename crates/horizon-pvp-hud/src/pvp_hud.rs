@@ -295,9 +295,15 @@ pub fn hundredths(n: u32) -> String {
 pub fn tenths(n: u32) -> String {
     format!("{}.{}", n / 10, n % 10)
 }
-/// The local time as "14:05".
-pub fn clock(hour: u8, minute: u8) -> String {
-    format!("{hour:02}:{minute:02}")
+/// The local time as "14:05", with its seconds or (`half`) as "2:05 PM".
+pub fn clock(hour: u8, minute: u8, second: Option<u8>, half: bool) -> String {
+    let seconds = second.map_or_else(String::new, |s| format!(":{s:02}"));
+    if !half {
+        return format!("{hour:02}:{minute:02}{seconds}");
+    }
+    let (hour, noon) = (hour % 12, if hour < 12 { "AM" } else { "PM" });
+    let hour = if hour == 0 { 12 } else { hour };
+    format!("{hour}:{minute:02}{seconds} {noon}")
 }
 
 /// The keystrokes widget's keys, in drawing order.
@@ -698,8 +704,10 @@ mod tests {
 
     #[test]
     fn the_clock_reads_hours_and_minutes() {
-        assert_eq!(clock(14, 5), "14:05");
-        assert_eq!(clock(0, 0), "00:00");
+        assert_eq!(clock(14, 5, None, false), "14:05");
+        assert_eq!(clock(0, 0, None, false), "00:00");
+        assert_eq!(clock(14, 5, Some(9), true), "2:05:09 PM");
+        assert_eq!(clock(0, 0, None, true), "12:00 AM");
     }
 
     #[test]

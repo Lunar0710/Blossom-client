@@ -8728,7 +8728,7 @@ impl Game<'_> {
                 .map(|v| v.server_progress());
             let view = starting.handle.load_view().clone();
             let drawn_progress = view.has_progress().then_some(self.loading_progress);
-            let mut style = mod_api::LevelLoadingStyle::new();
+            let mut style = horizon_client::level_loading::stock_level_style();
             self.native_level_loading_style(
                 mod_api::DimensionTransitionReason::Other,
                 drawn_progress,
@@ -10307,6 +10307,14 @@ impl Game<'_> {
             }
             return;
         }
+        // Blossom's module menu: what is typed there searches its modules.
+        if let WindowEvent::KeyboardInput { event, .. } = &event
+            && event.state == ElementState::Pressed
+            && let PhysicalKey::Code(key) = event.physical_key
+            && self.module_menu_key(key, event.text.as_deref())
+        {
+            return;
+        }
         let mut typed: Option<String> = None;
         if let WindowEvent::KeyboardInput {
             event: key_event, ..
@@ -11033,7 +11041,9 @@ impl Game<'_> {
                         {
                             self.hud_editor_press(button == MouseButton::Right)
                         }
-                        Screen::HudEditor if button == MouseButton::Left => {
+                        Screen::HudEditor
+                            if matches!(button, MouseButton::Left | MouseButton::Right) =>
+                        {
                             self.hud_editor_release()
                         }
                         Screen::ConfirmLink if pressed && button == MouseButton::Left => {

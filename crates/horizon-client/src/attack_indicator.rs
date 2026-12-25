@@ -16,7 +16,11 @@ pub fn draw(ui: &mut Ui, a: &Attack, part: f32, centre: (f32, f32)) {
     if ready && !a.always {
         return;
     }
-    let colour = a.ready.filter(|_| ready).unwrap_or(a.colour);
+    let colour = match a.ready {
+        _ if a.rainbow => Colour::rainbow(),
+        Some(colour) if ready => colour,
+        _ => a.colour,
+    };
     let ink = hud_colour(colour.argb(), alpha(a.opacity));
     let dark = if colour == Colour::Black { 0xFFFFFF } else { 0 };
     let track = hud_colour(dark, alpha(a.opacity) / 2);

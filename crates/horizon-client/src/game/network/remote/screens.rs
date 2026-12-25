@@ -117,7 +117,7 @@ impl Game<'_> {
             let progress = view
                 .filter(|v| v.has_progress())
                 .map(|_| self.loading_progress);
-            let mut style = mod_api::LevelLoadingStyle::new();
+            let mut style = horizon_client::level_loading::stock_level_style();
             self.native_level_loading_style(
                 Self::dimension_transition_reason(r.level_load.reason),
                 progress,

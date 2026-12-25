@@ -146,6 +146,7 @@ impl Loading {
         if let Some(hwnd) = hwnd(&window) {
             horizon_threads::system_menu::no_ghost_window();
             horizon_threads::system_menu::suppress(hwnd);
+            horizon_threads::system_menu::class_icons(hwnd);
         }
         drop(window_step);
         // The renderer takes seconds to build and winit's window sits white

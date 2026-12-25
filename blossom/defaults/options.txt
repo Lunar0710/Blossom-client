@@ -1,3 +1,5 @@
 enableVsync:false
 maxFps:260
 tutorialStep:none
+renderDistance:12
+simulationDistance:8

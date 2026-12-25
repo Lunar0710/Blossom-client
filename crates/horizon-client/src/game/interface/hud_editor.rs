@@ -7,9 +7,12 @@ use super::{Game, Screen};
 use horizon_client::{
     hud::HudBatch,
     module_menu::{self, ModuleMenu, Outcome},
+    options_ui::Event,
+    pvp::Play,
     pvp_hud::{self, Layout, Place, WidgetId},
     ui,
 };
+use winit::keyboard::KeyCode;
 
 #[derive(Default)]
 pub(super) struct HudEditor {
@@ -46,8 +49,78 @@ impl Game<'_> {
         });
         self.capture(false);
     }
-    pub(super) fn close_hud_editor(&mut self) {
+    /// The options are saved, and the active profile follows them.
+    fn save_modules(&mut self) {
+        self.read_play();
         self.settings.save(&Self::options_path());
+        if let Some(e) = &mut self.pvp.editor
+            && let Some(menu) = e.menu.as_mut().or(e.behind.as_mut())
+        {
+            menu.saved(&self.settings.extras.pvp);
+        }
+    }
+    /// The module menu's copy of the settings kept elsewhere, as they are now.
+    fn read_play(&mut self) {
+        self.settings.extras.pvp.play = Play::of(&self.settings);
+    }
+    /// What the menu changed in that copy goes to the settings themselves, applied as on the
+    /// options pages.
+    fn write_play(&mut self) {
+        let play = self.settings.extras.pvp.play;
+        if play.put(&mut self.settings)
+            && let Err(e) = self.handle_option_events(vec![Event::Changed])
+        {
+            log::warn!("Blossom: a module's setting is not applied: {e}");
+        }
+    }
+    /// The module menu, while it is open.
+    fn module_menu(&mut self) -> Option<&mut ModuleMenu> {
+        if self.screen != Screen::HudEditor {
+            return None;
+        }
+        self.pvp.editor.as_mut()?.menu.as_mut()
+    }
+    /// Characters for the module menu's search or a profile's name; false when it has no text.
+    pub(super) fn module_menu_type(&mut self, text: &str) -> bool {
+        self.module_menu().is_some_and(|menu| menu.type_text(text))
+    }
+    /// A key press while the module menu is open, with the characters it types; true: the menu
+    /// took it. The menu's own key closes it unless a text was begun.
+    pub(super) fn module_menu_key(&mut self, key: KeyCode, text: Option<&str>) -> bool {
+        let own = horizon_client::keybinds::key_name(key)
+            .is_some_and(|name| name == self.settings.extras.pvp.editor_key);
+        let whole = self.modifiers.control_key();
+        let Some(menu) = self.module_menu() else {
+            return false;
+        };
+        match key {
+            KeyCode::Backspace => menu.erase(whole),
+            KeyCode::Enter | KeyCode::NumpadEnter => menu.enter(),
+            _ if own && !menu.typing() => false,
+            _ if whole => false,
+            _ => text.is_some_and(|text| menu.type_text(text)),
+        }
+    }
+    /// Joined a server: the profile that names its address loads.
+    pub(super) fn load_server_profile(&mut self) {
+        let Some(address) = self.last_server.address().map(str::to_owned) else {
+            return;
+        };
+        let mut store = module_menu::profiles::Store::open(&Self::options_path());
+        let Some(slot) = store.for_server(&address).filter(|s| store.active != Some(*s)) else {
+            return;
+        };
+        self.read_play();
+        if store.load(slot, &mut self.settings.extras.pvp) {
+            self.write_play();
+            self.settings.save(&Self::options_path());
+            let name = store.get(slot).map_or("", |p| &p.name);
+            let line = horizon_client::lang::tr("blossom.profiles.loaded", &[&name]);
+            self.show_action_bar(horizon_client::text::Text::literal(line));
+        }
+    }
+    pub(super) fn close_hud_editor(&mut self) {
+        self.save_modules();
         if let Some(e) = &mut self.pvp.editor {
             if let Some(menu) = e.behind.take() {
                 e.menu = Some(menu);
@@ -87,12 +160,12 @@ impl Game<'_> {
             Screen::Playing => {
                 self.open_hud_editor(false);
                 if let Some(e) = &mut self.pvp.editor {
-                    e.menu = Some(ModuleMenu::default());
+                    e.menu = Some(ModuleMenu::open(&Self::options_path()));
                 }
                 self.screen == Screen::HudEditor
             }
             Screen::HudEditor => {
-                self.settings.save(&Self::options_path());
+                self.save_modules();
                 self.leave_hud_editor();
                 true
             }
@@ -117,6 +190,7 @@ impl Game<'_> {
     pub(super) fn draw_hud_editor(&mut self, batch: &mut HudBatch) {
         self.draw_screen_phase(batch, horizon_client::screen_draw::RenderPhase::Background);
         let cursor = self.cursor.pixel();
+        self.read_play();
         if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
             let mut ui = horizon_client::ui_theme::Ui::new(&self.gui.atlas, batch, cursor);
             menu.draw(&mut ui, &self.settings.extras.pvp);
@@ -140,6 +214,7 @@ impl Game<'_> {
     /// A press: a button, else the widget under the cursor (right button: back to its corner).
     pub(super) fn hud_editor_press(&mut self, right: bool) {
         let cursor = self.cursor.input();
+        self.read_play();
         if let Some(e) = &mut self.pvp.editor
             && let Some(menu) = &mut e.menu
         {
@@ -151,9 +226,12 @@ impl Game<'_> {
                 self.audio.play_button_click();
             }
             match outcome {
-                Outcome::Changed => self.settings.save(&Self::options_path()),
+                Outcome::Changed => {
+                    self.write_play();
+                    self.save_modules();
+                }
                 Outcome::Close => {
-                    self.settings.save(&Self::options_path());
+                    self.save_modules();
                     self.leave_hud_editor();
                 }
                 _ => {}
@@ -185,8 +263,10 @@ impl Game<'_> {
     /// The cursor moved: the held widget follows, snapping to edges near it.
     pub(super) fn hud_editor_drag(&mut self) {
         let cursor = self.cursor.input();
+        self.read_play();
         if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
             menu.drag(cursor, &mut self.settings.extras.pvp);
+            self.write_play();
             return;
         }
         let Some((id, dx, dy)) = self.pvp.editor.as_ref().and_then(|e| e.drag) else {
@@ -210,7 +290,7 @@ impl Game<'_> {
     pub(super) fn hud_editor_release(&mut self) {
         if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
             if menu.release() {
-                self.settings.save(&Self::options_path());
+                self.save_modules();
             }
             return;
         }

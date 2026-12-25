@@ -657,6 +657,7 @@ impl ApplicationHandler for Game<'_> {
         #[cfg(target_os = "windows")]
         if let Some(hwnd) = hwnd(&window) {
             horizon_threads::system_menu::suppress(hwnd);
+            horizon_threads::system_menu::class_icons(hwnd);
         }
         drop(window_step);
         match self.new_renderer(window.clone()) {

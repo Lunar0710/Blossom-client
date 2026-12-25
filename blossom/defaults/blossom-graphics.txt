@@ -3,3 +3,6 @@ shadowCache:true
 entityCulling:async
 particleCulling:async
 gpuCulling:auto
+greedyMeshing:true
+simpleDistantChunks:16
+blossomDefaults:2

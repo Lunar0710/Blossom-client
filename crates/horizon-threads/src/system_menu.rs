@@ -16,6 +16,30 @@ pub fn no_ghost_window() {
     unsafe { windows_sys::Win32::UI::WindowsAndMessaging::DisableProcessWindowsGhosting() }
 }
 
+/// Gives the window's class the executable's icon (resource 1). Winit sets the window's own icon
+/// only, which Windows has to ask the window for: while the start keeps the window busy it gets no
+/// answer, and the task bar showed the plain one.
+pub fn class_icons(hwnd: isize) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        GCLP_HICON, GCLP_HICONSM, GWLP_HINSTANCE, GetSystemMetrics, GetWindowLongPtrW, IMAGE_ICON,
+        LR_SHARED, LoadImageW, SM_CXICON, SM_CXSMICON, SetClassLongPtrW,
+    };
+    let hwnd = hwnd as HWND;
+    // SAFETY: `hwnd` is a live window of the calling thread, the resource's name is the number 1
+    // as `MAKEINTRESOURCE` has it, and a shared icon lives as long as its module.
+    unsafe {
+        let module = GetWindowLongPtrW(hwnd, GWLP_HINSTANCE) as *mut core::ffi::c_void;
+        for (slot, metric) in [(GCLP_HICON, SM_CXICON), (GCLP_HICONSM, SM_CXSMICON)] {
+            let side = GetSystemMetrics(metric);
+            let name = 1usize as *const u16;
+            let icon = LoadImageW(module, name, IMAGE_ICON, side, side, LR_SHARED);
+            if !icon.is_null() {
+                SetClassLongPtrW(hwnd, slot, icon as isize);
+            }
+        }
+    }
+}
+
 /// Swallows `SC_KEYMENU` on the window at `hwnd`; call it on the thread that owns the window.
 pub fn suppress(hwnd: isize) {
     // SAFETY: `hwnd` is a live window of the calling thread; `procedure` is a plain function

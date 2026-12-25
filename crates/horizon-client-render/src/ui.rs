@@ -849,8 +849,12 @@ fn button_with_room_and_sprites(
             .or_else(|| atlas.sprites.get(custom.normal))
             .copied()
     });
+    let mut ink = None;
     if let Some(rect) = custom_rect {
         batch.rect_uv(x, y, w, h, rect, u32::MAX);
+    } else if !crate::graphics_style::vanilla_surfaces() {
+        let state = (active, hover || focused);
+        ink = Some(crate::graphics_style::menu_button(batch, atlas, [x, y, w, h], state));
     } else {
         let sprite = if !active {
             "gui/sprites/widget/button_disabled"
@@ -861,11 +865,11 @@ fn button_with_room_and_sprites(
         };
         nine_slice(batch, atlas, sprite, x, y, w, h, u32::MAX);
     }
-    let color = if active {
+    let color = ink.unwrap_or(if active {
         rgba(255, 255, 255, 255)
     } else {
         rgba(160, 160, 160, 255)
-    };
+    });
     let label_offset = sprites
         .map(|custom| custom.label_offset)
         .filter(|[dx, dy]| dx.is_finite() && dy.is_finite())

@@ -410,6 +410,7 @@ impl Title {
         }
         match &self.mode {
             Mode::Main => {
+                draw_gold(atlas, batch, cursor, self.started.elapsed().as_secs_f32());
                 phases(crate::screen_draw::RenderPhase::Background, batch);
                 if self.title_banner_mode.get().active()
                     && crate::options_ui::HORIZON_EXTRAS.load(std::sync::atomic::Ordering::Relaxed)

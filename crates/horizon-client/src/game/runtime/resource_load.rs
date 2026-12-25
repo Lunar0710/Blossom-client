@@ -995,7 +995,7 @@ pub(super) fn load_resources_with_source(
                     "Blossom: rest-ready after {} ms",
                     started.elapsed().as_millis()
                 );
-                write_prepared_files(vanilla_root);
+                write_prepared_files(vanilla_root, AFTER_START);
                 Ok(())
             })?;
         Some(WorldRestLoader {
@@ -1092,21 +1092,27 @@ pub(super) fn load_resources_with_source(
     })
 }
 
+/// How long the data file waits on a normal start: the first frames build their pipelines and
+/// the first world loads then, and thousands of files read beside them held both up.
+const AFTER_START: std::time::Duration = std::time::Duration::from_secs(45);
+
 /// Write the prepared folder's `blossom-data.bin` when it has none the game
 /// can use: on a thread of its own, at idle priority, once the start is done.
 /// This start has just read the folder's files (they are in the disk cache);
 /// the next starts read them from one file (arismoko/horizon#1961).
-pub(super) fn write_prepared_files(root: PathBuf) {
+pub(super) fn write_prepared_files(root: PathBuf, after: std::time::Duration) {
     use horizon_core::prepared_files;
     if prepared_files::open(&root).is_some() || !root.join("blossom-resources.json").is_file() {
         return;
     }
-    let pending = horizon_core::background_writes::begin();
+    // A start that waits doesn't hold up closing the game: only the writing itself does.
+    let pending = after.is_zero().then(horizon_core::background_writes::begin);
     let spawned = horizon_guest_stack::builder()
         .name("Prepared data file".into())
         .spawn(move || {
-            let _pending = pending;
             horizon_threads::idle_current();
+            std::thread::sleep(after);
+            let _pending = pending.unwrap_or_else(horizon_core::background_writes::begin);
             let started = Instant::now();
             match prepared_files::write(&root) {
                 Ok(()) => log::info!(
@@ -1154,7 +1160,7 @@ pub(super) fn prepare_caches(
     // recipe snapshot's key, top-level files included, so a `blossom-data.bin` created
     // afterwards would invalidate the snapshot just written and the next start would
     // build it again. An existing file skips the write, as on an ordinary start.
-    write_prepared_files(vanilla_root);
+    write_prepared_files(vanilla_root, std::time::Duration::ZERO);
     let data_file_done =
         horizon_core::background_writes::wait_idle(std::time::Duration::from_secs(300));
     // The data a world's first entry reads, where the recipe snapshot is made.

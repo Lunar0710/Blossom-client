@@ -489,7 +489,19 @@ fn fill_corners(batch: &mut HudBatch, atlas: &HudAtlas, [x0, y0, x1, y1]: [i32; 
 /// The overlay's plain style: black, with no logo, in place of `LoadingOverlay`'s
 /// Mojang logo on red. Colors are public ARGB.
 pub fn stock_style() -> LoadingOverlayStyle {
-    LoadingOverlayStyle::new(0xFF00_0000)
+    let mut style = LoadingOverlayStyle::new(0xFF00_0000);
+    style.bar_fill = GOLD;
+    style.bar_border = GOLD;
+    style
+}
+/// Blossom Rust's gold, ARGB.
+const GOLD: u32 = 0xFFF5_C04A;
+/// The world loading screen's look before a mod changes it.
+pub fn stock_level_style() -> LevelLoadingStyle {
+    let mut style = LevelLoadingStyle::new();
+    style.bar_background = 0xFF2D_2921;
+    style.bar_fill = GOLD;
+    style
 }
 
 /// Convert between public ARGB and the HUD vertex's little-endian RGBA.

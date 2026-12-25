@@ -133,6 +133,7 @@ fn edition_rect(w: f32) -> [f32; 4] {
 }
 
 fn draw_minecraft_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
+    let start = batch.vertices.len();
     batch.texture_blit(
         atlas,
         "gui/title/minecraft",
@@ -140,11 +141,61 @@ fn draw_minecraft_logo(atlas: &HudAtlas, batch: &mut HudBatch, w: f32) {
         [0.0; 2],
         [256.0, 64.0],
     );
+    gild(batch, start);
 }
 
 fn draw_static_edition(atlas: &HudAtlas, batch: &mut HudBatch, rect: [f32; 4]) {
     // The edition banner is generated in the atlas for Horizon's branding.
     batch.sprite_region(atlas, crate::title_edition::SPRITE, rect, 128.0, 16.0);
+}
+
+/// The main menu's gold: a warm light rising from the bottom, and petals drifting down.
+fn draw_gold(atlas: &HudAtlas, batch: &mut HudBatch, cursor: (f32, f32), seconds: f32) {
+    use horizon_client_render::menu_style::hud_colour;
+    const GOLD: u32 = 0x00F5_C04A;
+    let mut ui = crate::ui_theme::Ui::new(atlas, batch, cursor);
+    let (w, h) = (ui.w, ui.h);
+    ui.fade([0.0, h * 0.45, w, h * 0.55], false, hud_colour(GOLD, 0), hud_colour(GOLD, 0x34));
+    ui.fade([0.0, 0.0, w, h * 0.3], false, hud_colour(0x000A_0702, 0x78), hud_colour(0x000A_0702, 0));
+    let petal = crate::module_menu::icon_index("petal");
+    let k = 1.0 / ui.dp_per_gui();
+    for i in 0..26_u32 {
+        let r = |salt: u32| {
+            let n = (i * 7 + salt).wrapping_mul(0x9E37_79B9) ^ salt.wrapping_mul(0x85EB_CA6B);
+            let n = (n ^ n >> 15).wrapping_mul(0x2C1B_3C6D);
+            ((n ^ n >> 13) & 0xFFFF) as f32 / 65536.0
+        };
+        let side = [11.0, 15.0, 20.0][i as usize % 3];
+        // Nearer petals are bigger, fall faster and show more.
+        let near = side / 20.0;
+        let fall = (seconds * (0.018 + 0.03 * near) + r(1)).fract();
+        let sway = (seconds * (0.4 + r(2) * 0.5) + r(3) * std::f32::consts::TAU).sin();
+        let x = (r(4) * 1.1 + fall * 0.12 - 0.08) * w + sway * 18.0;
+        let y = fall * (h + 60.0) - 30.0;
+        let turn = seconds * (0.3 + 0.6 * r(5)) * if i % 2 == 0 { 1.0 } else { -1.0 } + r(6) * 6.0;
+        let colour = [GOLD, 0x00FF_E08A, 0x00D9_9A28][(i / 3) as usize % 3];
+        let start = ui.batch.vertices.len();
+        ui.icon(petal, 0.0, 0.0, side, hud_colour(colour, (80.0 + 120.0 * near) as u8));
+        // Moved as a whole, not by pixels: a slow petal would jump otherwise.
+        let (sin, cos) = turn.sin_cos();
+        let half = side / 2.0 * k;
+        for v in &mut ui.batch.vertices[start..] {
+            let (px, py) = (v.pos[0] - half, v.pos[1] - half);
+            v.pos = [px * cos - py * sin + x * k, px * sin + py * cos + y * k];
+        }
+    }
+    ui.finish();
+}
+/// Tints what was drawn since `from` from light gold at the top to deep gold at the bottom.
+fn gild(batch: &mut HudBatch, from: usize) {
+    let quads = &mut batch.vertices[from..];
+    let ys = || quads.iter().map(|v| v.pos[1]);
+    let (top, bottom) = (ys().fold(f32::MAX, f32::min), ys().fold(f32::MIN, f32::max));
+    let middle = (top + bottom) / 2.0;
+    for v in quads {
+        let tint: u32 = if v.pos[1] < middle { 0x00FF_E9B0 } else { 0x00E3_A02A };
+        v.color = horizon_client_render::menu_style::hud_colour(tint, (v.color >> 24) as u8);
+    }
 }
 
 /// `LogoRenderer.extractRenderState`: the logo's top 44 of 64 rows, then the

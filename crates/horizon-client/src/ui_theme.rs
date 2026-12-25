@@ -912,16 +912,17 @@ impl<'a> Ui<'a> {
 
 // ---- the boot screen ----
 
-/// The ice blue the boot wordmark's letters glow in while they decode, before
-/// they cool to white over a grey tagline (`0x9BA1A6`).
-const BOOT_GLOW: u32 = 0xFF4FAB;
+/// The gold the boot wordmark's letters glow in while they decode, and the light one they
+/// cool to.
+const BOOT_GLOW: u32 = 0xF5C04A;
+const BOOT_WORD: u32 = 0xFFE5A3;
 
 /// When the first boot frame was drawn: the animation's clock.
 static BOOT_START: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
 
 /// The boot screen while the menu is not ready yet: on pure black, the
 /// wordmark decodes from glowing blocks into its letters, left to right, then
-/// cools to white with its tagline (about two seconds, then it holds).
+/// cools to light gold (about two seconds, then it holds).
 /// Its sound, the player's own Minecraft beacon activation from the prepared resources at
 /// `root`, starts with the first frame at `volume` (the master volume, 0..1) on the output
 /// named `device` (the player's pick; empty for the system default).
@@ -1018,7 +1019,7 @@ fn draw_boot_at(atlas: &HudAtlas, batch: &mut HudBatch, t: f32) {
             }
             continue;
         }
-        // Locked: the letter glows blue, then cools to white.
+        // Locked: the letter flashes white, then cools to light gold.
         let cool = smooth(locks, locks + 0.7, t);
         let glow = 1.0 - cool;
         if glow > 0.0 {
@@ -1034,7 +1035,7 @@ fn draw_boot_at(atlas: &HudAtlas, batch: &mut HudBatch, t: f32) {
                 );
             }
         }
-        let c = color::hex(mix(BOOT_GLOW, 0xFFFFFF, 0.35 + 0.65 * cool), 255);
+        let c = color::hex(mix(0xFFFFFF, BOOT_WORD, cool), 255);
         ui.text(Face::SemiBold, size, x, top, c, &word[i..i + ch.len_utf8()]);
     }
     ui.finish();
@@ -1127,14 +1128,15 @@ mod tests {
     }
 
     #[test]
-    fn the_boot_wordmark_decodes_in_blue_then_settles_white_and_centred() {
+    fn the_boot_wordmark_decodes_in_gold_then_settles_light_and_centred() {
         reset_atlas();
         let atlas = HudAtlas::boot();
-        let blue = |batch: &HudBatch| {
-            batch
-                .vertices
-                .iter()
-                .any(|v| v.color >> 24 != 0 && (v.color >> 16) & 0xFF > (v.color & 0xFF) + 0x20)
+        // Red far over blue: the gold's glow, never the light gold it settles to.
+        let deep = |batch: &HudBatch| {
+            batch.vertices.iter().any(|v| {
+                let [r, _, b, a] = v.color.to_le_bytes().map(u32::from);
+                a > 0 && r > b + 0x70
+            })
         };
 
         let mut batch = HudBatch::scratch([1280, 720]);
@@ -1145,12 +1147,12 @@ mod tests {
         assert!(bg.iter().all(|v| v.color == 0xFF00_0000));
         assert!(bg.iter().all(|v| v.pos[0] == 0.0 || v.pos[0] == w));
         assert!(bg.iter().all(|v| v.pos[1] == 0.0 || v.pos[1] == h));
-        assert!(blue(&batch), "mid-decode, the letters glow blue");
+        assert!(deep(&batch), "mid-decode, the letters glow gold");
 
         let mut batch = HudBatch::scratch([1280, 720]);
         // Every letter, the glow and the tagline have settled by 2.2 s.
         draw_boot_at(&atlas, &mut batch, 2.7);
-        assert!(!blue(&batch), "once settled, only white and grey are left");
+        assert!(!deep(&batch), "once settled, only light gold is left");
         assert!(
             !batch.patches.is_empty(),
             "the glyphs are queued for the atlas"

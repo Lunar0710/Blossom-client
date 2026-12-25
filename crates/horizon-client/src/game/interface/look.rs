@@ -67,6 +67,16 @@ impl Game<'_> {
     pub(super) fn fire_lower(&self) -> f32 {
         self.look().fire_lower
     }
+    /// How much of a camera overlay shows (1 is vanilla's).
+    pub(super) fn overlay_share(&self, overlay: mod_api::CameraOverlay) -> f32 {
+        let look = self.look();
+        match overlay {
+            mod_api::CameraOverlay::Equipment => look.pumpkin,
+            mod_api::CameraOverlay::PowderSnow => look.powder_snow,
+            mod_api::CameraOverlay::Portal => look.portal,
+            _ => 1.0,
+        }
+    }
     /// Lava's fog as with fire resistance, and water's as fully adapted.
     pub(super) fn clear_fluids(&self) -> (bool, bool) {
         let look = self.look();

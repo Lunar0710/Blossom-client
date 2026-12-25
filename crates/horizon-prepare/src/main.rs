@@ -380,6 +380,7 @@ fn complete_resources(
     )?;
     let lacking = horizon_prepare::check(&options.root, &resources)?;
     if lacking.is_empty() {
+        write_data_file(&resources);
         return Ok(resources);
     }
     for line in &lacking {
@@ -389,6 +390,20 @@ fn complete_resources(
         "the resources are not complete: {}",
         lacking.join("; ")
     ))
+}
+
+/// The prepared folder's small files in one, which the game reads at each start. Written here, the
+/// first start neither opens thousands of files nor writes it beside its first frames. The game
+/// writes it itself when it is missing, so a failure is only said.
+fn write_data_file(resources: &std::path::Path) {
+    use horizon_core::prepared_files::{open, write_with_readers};
+    if open(resources).is_some() {
+        return;
+    }
+    let readers = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    if let Err(e) = write_with_readers(resources, readers) {
+        eprintln!("the resources' data file is not written: {e}");
+    }
 }
 
 /// `{"key": "text"}` on one line: `--progress json`'s `message` and `error` (docs/api/launch.md).

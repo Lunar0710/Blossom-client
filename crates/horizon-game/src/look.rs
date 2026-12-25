@@ -27,7 +27,7 @@ pub(crate) fn give_menus() {
             accent: blocks.accent,
             face: blocks.face,
             // The face's hover, lighter than `face`: the settings screen's own shade.
-            face_hover: 0xd63a8c,
+            face_hover: 0xffcf66,
             success: blocks.success,
             warn: blocks.warn,
             danger: blocks.danger,

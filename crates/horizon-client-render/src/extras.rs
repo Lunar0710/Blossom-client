@@ -494,6 +494,7 @@ impl Extras {
                 }
             }
         }
+        e.pvp.older(text);
         e
     }
     pub fn serialize(&self) -> String {

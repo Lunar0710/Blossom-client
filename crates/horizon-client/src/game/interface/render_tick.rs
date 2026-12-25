@@ -419,7 +419,11 @@ impl Game<'_> {
             size[1] as i32,
             &overlays,
             &mut scope,
-            &mut |overlay, texture, alpha| self.ask_camera_overlay(overlay, texture, alpha),
+            &mut |overlay, texture, alpha| {
+                let asked = self.ask_camera_overlay(overlay, texture, alpha)?;
+                let share = self.overlay_share(overlay);
+                (share > 0.0).then_some(asked * share)
+            },
         );
         self.screen_fx.build(&ScreenInputs {
             sprites: &self.gui.atlas.sprites,

@@ -62,14 +62,27 @@ fn gap_thickness_shape_and_dot_change_the_pixels() {
         picture(&x.mask(), 2),
         ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]
     );
-    let square = Crosshair {
-        shape: Shape::Square,
+    let brackets = Crosshair {
+        shape: Shape::Brackets,
         size: 2,
+        gap: 1,
         ..Default::default()
     };
     assert_eq!(
-        picture(&square.mask(), 2),
-        ["#####", "#...#", "#...#", "#...#", "#####"]
+        picture(&brackets.mask(), 3),
+        [
+            ".......", "###.###", "#.....#", "#..#..#", "#.....#", "###.###", ".......",
+        ]
+    );
+    // The painted one: a plus with a gap, until the player draws another.
+    let painted = Crosshair {
+        shape: Shape::Custom,
+        ..Default::default()
+    };
+    assert_eq!(
+        picture(&painted.mask(), 4)[4],
+        "###.#.###",
+        "the middle row"
     );
     let ring = Crosshair {
         shape: Shape::Circle,
@@ -158,6 +171,61 @@ fn options_round_trip_and_cycle_both_ways() {
     assert!(p.parse_line("crosshairColour", "plaid") && p.crosshair.colour == Colour::White);
     assert!(!p.parse_line("fullbright", "true"));
     assert!(p.parse_line("totemSize", "5") && p.tweaks.totem_size == TOTEM_SIZES.0);
+}
+
+/// A file from before: no square crosshair, the overlays it had set stay on, and the pink that
+/// was the default is gold.
+#[test]
+fn an_older_file_keeps_what_the_player_set() {
+    let read = |text: &str| {
+        let mut p = Pvp::default();
+        for (k, v) in text.lines().filter_map(|l| l.split_once(':')) {
+            p.parse_line(k, v);
+        }
+        p.older(text);
+        p
+    };
+    let p = read("crosshairShape:square\nlowFire:40\noutlineColour:magenta\nattackReady:magenta");
+    assert_eq!(p.crosshair.shape, Shape::Cross);
+    assert!(p.tweaks.overlays && p.look().fire_lower == 0.4);
+    assert_eq!(p.outline.colour, Colour::Gold);
+    assert!(!read("lowFire:0\nshieldSize:100\nglintColour:off").tweaks.overlays);
+    // A file of today: the switch and the colour are the player's.
+    let p = read("blossomLook:gold\nlowFire:40\noverlays:false\noutlineColour:magenta");
+    assert!(!p.tweaks.overlays && p.look().fire_lower == 0.0);
+    assert_eq!(p.outline.colour, Colour::Magenta);
+}
+
+#[test]
+fn a_profile_brings_everything_back_but_the_menus_key() {
+    let mut p = Pvp::default();
+    for opt in rows().into_iter().flatten().chain(PLAY) {
+        opt.cycle(&mut p, false);
+    }
+    p.crosshair.pixels = paint(|x, y| x == y);
+    let text = p.profile();
+    let mut q = Pvp {
+        editor_key: "key.keyboard.y".into(),
+        ..Pvp::default()
+    };
+    q.read_profile(&text);
+    assert_eq!(q.editor_key, "key.keyboard.y");
+    q.editor_key.clone_from(&p.editor_key);
+    assert_eq!(q, p);
+}
+
+/// The menu's copy of the settings kept elsewhere, there and back.
+#[test]
+fn play_reads_and_writes_the_games_settings() {
+    let mut s = crate::settings::Settings::default();
+    let mut play = Play::of(&s);
+    assert!(!play.put(&mut s), "nothing to write");
+    play.toggle_sprint = !play.toggle_sprint;
+    play.hurt_tilt = 0;
+    play.fov = 95;
+    assert!(play.put(&mut s));
+    assert_eq!(Play::of(&s), play);
+    assert_eq!((s.fov, s.file.double("damageTiltStrength")), (95.0, 0.0));
 }
 
 #[test]
@@ -342,6 +410,8 @@ fn view_time_weather_and_sizes_reach_the_look() {
     pvp.tweaks.weather = Some(ViewWeather::Thunder);
     pvp.tweaks.totem_size = 50;
     pvp.tweaks.fire_lower = 40;
+    assert_eq!(pvp.look().fire_lower, 0.0, "the Overlays module is off");
+    pvp.tweaks.overlays = true;
     let look = pvp.look();
     assert_eq!(look.day_time(9 * 24000 + 5000), 9 * 24000 + 18000);
     assert_eq!(look.weather, Some((1.0, 1.0)));
@@ -351,6 +421,7 @@ fn view_time_weather_and_sizes_reach_the_look() {
 #[test]
 fn shield_chat_fluids_and_frame_colours_reach_the_look() {
     let mut pvp = Pvp::default();
+    pvp.tweaks.overlays = true;
     pvp.tweaks.shield_size = 60;
     pvp.tweaks.clear_lava = true;
     pvp.tweaks.clear_water = true;

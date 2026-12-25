@@ -29,6 +29,10 @@ pub struct Look {
     pub totem_scale: f32,
     /// How far down the first-person fire overlay moves, as a fraction of its height.
     pub fire_lower: f32,
+    /// How much of the carved pumpkin's, powder snow's and portal's overlay shows (0 to 1).
+    pub pumpkin: f32,
+    pub powder_snow: f32,
+    pub portal: f32,
     /// Lava's fog as with Fire Resistance, without the effect.
     pub clear_lava: bool,
     /// Water's fog as after 30 seconds under water, from the first moment.
@@ -53,6 +57,9 @@ impl Default for Look {
             shield_size: 100,
             totem_scale: 1.0,
             fire_lower: 0.0,
+            pumpkin: 1.0,
+            powder_snow: 1.0,
+            portal: 1.0,
             clear_lava: false,
             clear_water: false,
             chat: Chat::default(),
@@ -159,6 +166,15 @@ pub fn update(change: impl FnOnce(&mut Look)) {
     }
     if next.fire_lower != before.fire_lower {
         cur.fire_lower = next.fire_lower;
+    }
+    if next.pumpkin != before.pumpkin {
+        cur.pumpkin = next.pumpkin;
+    }
+    if next.powder_snow != before.powder_snow {
+        cur.powder_snow = next.powder_snow;
+    }
+    if next.portal != before.portal {
+        cur.portal = next.portal;
     }
     if next.clear_lava != before.clear_lava {
         cur.clear_lava = next.clear_lava;

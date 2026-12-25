@@ -32,10 +32,13 @@ pub(in crate::game) struct PvpState {
     fps: Widget<u32>,
     /// Left and right presses, counted while the CPS or keystrokes widget is on.
     clicks: [pvp_hud::Clicks; 2],
-    cps: Widget<(u32, u32)>,
+    /// The right button's only while it shows.
+    cps: Widget<(u32, Option<u32>)>,
     keys: Keystrokes,
-    /// The local hour and minute, and when they were read.
-    clock: Widget<(u8, u8)>,
+    /// The local hour and minute, the seconds while they show, whether it counts to 12, and
+    /// when they were read.
+    clock: Widget<(u8, u8, Option<u8>, bool)>,
+    clock_next: (u8, u8, Option<u8>, bool),
     clock_read: f64,
     reach: pvp_hud::Reach,
     reach_shown: Widget<Option<u32>>,
@@ -57,10 +60,12 @@ struct Style {
     background: Option<u32>,
     text: u32,
     shadow: bool,
+    /// A held key's box in the keystrokes widget, and its text.
+    held: u32,
+    held_text: u32,
+    /// The clicks per second under the mouse buttons.
+    clicks: bool,
 }
-/// A held key's box in the keystrokes widget, and its text.
-const KEY_HELD: u32 = 0xB4FF_FFFF;
-const KEY_HELD_TEXT: u32 = 0xFF00_0000;
 
 /// The keystrokes widget: each key's label, made again only when its binding changes, which
 /// keys are held, and the clicks per second under the mouse buttons.
@@ -105,6 +110,8 @@ impl Game<'_> {
             && self.crosshair_living() == Some(true)
         {
             c.colour = hover;
+        } else if c.rainbow {
+            c.colour = Colour::rainbow();
         }
         let (cx, cy) = ((w - 15) / 2 + 7, (h - 15) / 2 + 7);
         let atlas = &self.gui.atlas;
@@ -119,10 +126,11 @@ impl Game<'_> {
             }
         };
         for run in rim {
-            fill(batch, run, rgba(0, 0, 0, 255), false);
+            fill(batch, run, rgba(0, 0, 0, c.alpha()), false);
         }
         let [a, r, g, b] = c.colour.argb().to_be_bytes();
         let invert = c.colour == Colour::Inverted;
+        let a = if invert { a } else { c.alpha() };
         for run in shape {
             fill(batch, run, rgba(r, g, b, a), invert);
         }
@@ -378,7 +386,7 @@ impl Game<'_> {
         }
         // What each widget shows, read before its cache is borrowed.
         let armour: [Option<(Arc<str>, u32, u32)>; 4] = std::array::from_fn(|i| {
-            let s = self.armor[i].as_ref()?;
+            let s = self.armor[i].as_ref().filter(|_| hud.armour)?;
             let max = self.items().stack_max_damage(s);
             Some((s.item.clone(), s.damage, max))
         });
@@ -545,9 +553,12 @@ impl Game<'_> {
             state.fps.clear();
         }
         if hud.cps {
-            state.cps.next = (cps[0], cps[1]);
+            state.cps.next = (cps[0], hud.cps_right.then_some(cps[1]));
             state.cps.refresh(|(l, r), lines| {
-                lines.push(text("horizon.pvp.hud.cps", &[l, r]));
+                lines.push(match r {
+                    Some(r) => text("horizon.pvp.hud.cps", &[l, r]),
+                    None => text("horizon.pvp.hud.cps_left", &[l]),
+                });
             });
         } else {
             state.cps.clear();
@@ -562,14 +573,23 @@ impl Game<'_> {
         }
         if hud.clock {
             // The time is read once a second, not every frame.
-            if now - state.clock_read >= 1.0 || state.clock.lines.is_empty() {
+            let (_, _, seconds, half) = state.clock_next;
+            let turned = (seconds.is_some(), half) != (hud.clock_seconds, hud.clock_half);
+            if now - state.clock_read >= 1.0 || turned || state.clock.lines.is_empty() {
                 use chrono::Timelike;
                 let t = chrono::Local::now();
-                state.clock.next = (t.hour() as u8, t.minute() as u8);
+                state.clock_next = (
+                    t.hour() as u8,
+                    t.minute() as u8,
+                    hud.clock_seconds.then(|| t.second() as u8),
+                    hud.clock_half,
+                );
                 state.clock_read = now;
             }
-            state.clock.refresh(|&(h, m), lines| {
-                lines.push(Line::new(Icon::None, pvp_hud::clock(h, m), &width));
+            // `refresh` hands the old key's storage back, so the time is kept beside it.
+            state.clock.next = state.clock_next;
+            state.clock.refresh(|&(h, m, s, half), lines| {
+                lines.push(Line::new(Icon::None, pvp_hud::clock(h, m, s, half), &width));
             });
         } else {
             state.clock.clear();
@@ -596,8 +616,11 @@ impl Game<'_> {
         }
         let style = Style {
             background: hud.background.then(|| hud.background_argb()),
-            text: hud.text.argb(),
+            text: hud.text_argb(),
             shadow: hud.shadow,
+            held: hud.keys_colour.with_opacity(70),
+            held_text: hud.keys_colour.ink(),
+            clicks: hud.keys_clicks,
         };
         let layout = self.settings.extras.pvp.layout;
         let screen = (batch.width, batch.height);
@@ -772,15 +795,16 @@ impl Game<'_> {
             let (kx, ky) = (x + kx, y + ky);
             let held = k.held[i];
             if held {
-                batch.fill(atlas, kx, ky, w, h, colour(KEY_HELD));
+                batch.fill(atlas, kx, ky, w, h, colour(style.held));
             } else if let Some(background) = style.background {
                 batch.fill(atlas, kx, ky, w, h, colour(background));
             }
-            let text_colour = colour(if held { KEY_HELD_TEXT } else { style.text });
+            let text_colour = colour(if held { style.held_text } else { style.text });
             let Some((label, lw)) = k.labels.get(i) else {
                 continue;
             };
             let cps = match key {
+                _ if !style.clicks => None,
                 Key::Attack => k.cps.lines.first(),
                 Key::Use => k.cps.lines.get(1),
                 _ => None,
