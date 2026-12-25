@@ -655,6 +655,9 @@ impl Game<'_> {
             title.type_text(text);
             return Ok(());
         }
+        if matches!(self.screen, Screen::HudEditor) && self.module_menu_type(text) {
+            return Ok(());
+        }
         match self.screen {
             Screen::Chat => self.chat_type(text),
             Screen::CommandBlock => self.command_block_type(text),
@@ -662,7 +665,6 @@ impl Game<'_> {
             Screen::BlockEditor => self.block_editor_type(text),
             Screen::DebugOptions => self.debug_options_type(text),
             Screen::Options => self.ui.options.type_text(&self.gui.atlas, text),
-            Screen::HudEditor if self.module_menu_type(text) => {}
             // The port, or the game rules' search and number boxes.
             Screen::WorldOptions => self.world_options_text(Some(text)),
             Screen::Inventory | Screen::Creative if self.mod_browser_typing() => {
