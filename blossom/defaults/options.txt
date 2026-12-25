@@ -1,2 +1,3 @@
 enableVsync:false
 maxFps:260
+tutorialStep:none
