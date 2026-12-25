@@ -328,6 +328,38 @@ impl Game<'_> {
         self.entity_sight(camera, origin, range, lo, hi)
     }
 
+    /// Whether display `d` at `origin` is behind the camera or in sections no open way leads to.
+    /// Vanilla draws a display that names no width and height from every side; here its own
+    /// transformation says how far it can reach at most (`size`: its content's, unscaled).
+    fn display_unseen(
+        &self,
+        camera: glam::DVec3,
+        origin: glam::DVec3,
+        d: &TextDisplayData,
+        size: f32,
+    ) -> bool {
+        // A shader pack's shadows, the ray scene and other views see more than the camera.
+        if self.pack_ids.is_some() || self.native_shaders.ray_reach.is_some() {
+            return false;
+        }
+        let shift = glam::Vec3::from(d.translation).length();
+        let reach = shift + size * glam::Vec3::from(d.scale).abs().max_element() + 0.5;
+        if !reach.is_finite() {
+            return false;
+        }
+        if let Some(view) = &self.view_frustum
+            && !view.intersects_sphere((origin - camera).as_vec3(), reach)
+        {
+            return true;
+        }
+        let r = f64::from(reach);
+        r < 24.0
+            && self.terrain_sections_occlude(horizon_core::geometry::Aabb::new(
+                horizon_core::geometry::Vec3::new(origin.x - r, origin.y - r, origin.z - r),
+                horizon_core::geometry::Vec3::new(origin.x + r, origin.y + r, origin.z + r),
+            ))
+    }
+
     /// `DisplayRenderer.BlockDisplayRenderer` and `ItemDisplayRenderer`: the
     /// block model or the item under the display's transformation, lit like
     /// any entity and never tinted by a hurt overlay.
@@ -356,6 +388,9 @@ impl Game<'_> {
                 let Some(seen) = sight.filter(|s| s.camera || display.block.is_some()) else {
                     continue;
                 };
+                if self.display_unseen(camera, position, &d, 6.0) {
+                    continue;
+                }
                 let rotation = std::array::from_fn(|i| {
                     display.old_rotation[i]
                         + angle(display.rotation[i] - display.old_rotation[i]) * partial as f32
@@ -464,7 +499,12 @@ impl Game<'_> {
             display.last_progress = display.progress(partial as f32);
             let d = display.shown.blend(&display.from, display.last_progress);
             let position = display.previous.lerp(display.position, partial);
-            if d.text.is_empty() || !self.display_in_view(camera, position, &display.data, scale) {
+            // Lines are 0.025 blocks a pixel: 32 of them, and half the widest to each side.
+            let size = 8.0 + d.line_width.max(200) as f32 * 0.025;
+            if d.text.is_empty()
+                || !self.display_in_view(camera, position, &display.data, scale)
+                || self.display_unseen(camera, position, &d, size)
+            {
                 // Out of view: its glyphs stay cached for when it comes back.
                 continue;
             }

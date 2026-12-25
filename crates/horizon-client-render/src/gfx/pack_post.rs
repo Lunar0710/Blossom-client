@@ -5861,10 +5861,13 @@ impl PackPost {
         else {
             return Default::default();
         };
+        // With Entity shadows off only the player casts: a full server's players and displays
+        // would each be drawn a second time for the sun.
+        let all = super::PACK_ENTITY_SHADOWS.load(std::sync::atomic::Ordering::Relaxed);
         super::pack_entities::Casters {
             entities: e.shadow[0].is_some(),
-            only_player: e.only.0,
-            blocks: e.shadow[1].is_some(),
+            only_player: e.only.0 || !all,
+            blocks: e.shadow[1].is_some() && all,
             only_lit: e.only.1,
         }
     }

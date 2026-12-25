@@ -72,6 +72,7 @@ fn compose_root(
     base: horizon_assets::resource_source::ResourceRoot,
     enabled: &[Pack],
 ) -> horizon_client::Result<horizon_assets::resource_source::ResourceRoot> {
+    let overrides_cubes = packs::packs_override_cubes(base.source(), enabled);
     let (source, overrides_leaves) =
         packs::resources_with_leaf_overrides(base.source().clone(), enabled)?;
     Ok(horizon_assets::resource_source::ResourceRoot::new(
@@ -80,7 +81,8 @@ fn compose_root(
         source,
     )
     .with_data(base.data().clone(), base.data_changes().clone())
-    .with_packs_override_leaves(overrides_leaves))
+    .with_packs_override_leaves(overrides_leaves)
+    .with_packs_override_cubes(overrides_cubes))
 }
 fn info(p: &Pack) -> PackInfo {
     if let Some(info) = &p.selection {
@@ -226,13 +228,10 @@ impl Game<'_> {
             self.ui.vanilla_root.clone()
         }
     }
-    /// Whether all active packs preserve vanilla's block models. The server
-    /// overlay sits above the local selection and must be included too.
+    /// Whether all active packs, the server's too, preserve vanilla's block models: one that
+    /// only brings items, fonts, sounds or textures does.
     pub(super) fn model_packs_are_vanilla(&self) -> bool {
-        self.settings.horizon.vanilla_models_with_server_packs(
-            self.settings.resource_packs.iter().map(String::as_str),
-            self.server_packs.active.iter().map(|pack| pack.id.as_str()),
-        )
+        !self.pack.packs_override_cubes
     }
     /// The leaf mode that is safe for the current local and server packs.
     pub(super) fn effective_leaf_culling(&self) -> horizon_client::graphics::LeafCullingMode {

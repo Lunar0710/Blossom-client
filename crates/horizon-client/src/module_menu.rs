@@ -221,7 +221,7 @@ fn icon_of(opt: Opt) -> usize {
         Opt::Fullbright | Opt::DynamicLights => "lightbulb",
         Opt::ToggleSprint => "chevrons_right",
         Opt::ToggleSneak | Opt::Bobbing => "move",
-        Opt::Fov | Opt::FovEffects => "zoom_in",
+        Opt::Fov | Opt::FovEffects | Opt::Zoom => "zoom_in",
         Opt::SkinLayers | Opt::EntityShadows => "user",
         Opt::NoBlockParticles => "sparkles",
         Opt::ChatAnimation => "message_square",
@@ -1407,6 +1407,6 @@ mod tests {
     }
     #[test]
     fn the_menu_has_a_tile_for_each_module() {
-        assert_eq!(modules().len(), 42);
+        assert_eq!(modules().len(), 43);
     }
 }

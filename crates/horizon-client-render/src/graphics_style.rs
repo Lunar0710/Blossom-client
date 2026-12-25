@@ -62,7 +62,7 @@ impl Cost {
 use menu_style::hud_colour as hex;
 /// The plate and the strip: the page's dark, see-through, so the world shows behind them.
 fn glass() -> u32 {
-    hex(b().page, 118)
+    hex(b().page, 196)
 }
 /// Their 1 px edge.
 pub fn edge() -> u32 {
@@ -125,26 +125,16 @@ pub fn on_face() -> u32 {
 pub(crate) fn menu_button(
     batch: &mut HudBatch,
     atlas: &HudAtlas,
-    [x, y, w, h]: [f32; 4],
+    rect: [f32; 4],
     (active, lit): (bool, bool),
 ) -> u32 {
-    let rect = [x, y, w, h];
     if active && lit {
-        fill(batch, atlas, rect, face());
-        batch.fill(atlas, x, y, w, 1.0, hex(0x00FF_E9A8, 255));
-        batch.fill(atlas, x, y + h - 1.0, w, 1.0, hex(0x009A_6612, 255));
+        round(batch, atlas, rect, 5.0, face());
         return on_face();
     }
-    fill(batch, atlas, rect, hex(b().page, if active { 0xC8 } else { 0x90 }));
-    ring(batch, atlas, rect, hex(b().accent, if active { 0x8C } else { 0x30 }));
+    round(batch, atlas, rect, 5.0, hex(b().page, if active { 0xD8 } else { 0x90 }));
+    round_ring(batch, atlas, rect, 5.0, hex(b().ink, if active { 0x38 } else { 0x18 }));
     if active { hex(b().ink, 255) } else { muted() }
-}
-/// A tick box's edge when off.
-fn box_edge() -> u32 {
-    hex(b().ink_soft, 89)
-}
-fn outline() -> u32 {
-    hex(b().outline, 255)
 }
 pub fn accent() -> u32 {
     hex(b().accent, 255)
@@ -202,6 +192,51 @@ const SEGMENT_PAD: f32 = 5.0;
 pub fn fill(batch: &mut HudBatch, atlas: &HudAtlas, [x, y, w, h]: [f32; 4], color: u32) {
     batch.fill(atlas, x, y, w, h, color);
 }
+/// The corners of `rect` rounded by `r`, as points of one quarter circle each: `(middle, from)`.
+fn corners([x, y, w, h]: [f32; 4], r: f32) -> [([f32; 2], f32); 4] {
+    use std::f32::consts::{FRAC_PI_2, PI};
+    [
+        ([x + r, y + r], PI),
+        ([x + w - r, y + r], PI + FRAC_PI_2),
+        ([x + w - r, y + h - r], 0.0),
+        ([x + r, y + h - r], FRAC_PI_2),
+    ]
+}
+const ARC: u32 = 8;
+fn on_arc([x, y]: [f32; 2], from: f32, step: u32, r: f32) -> [f32; 2] {
+    let (sin, cos) = (from + std::f32::consts::FRAC_PI_2 * step as f32 / ARC as f32).sin_cos();
+    [x + cos * r, y + sin * r]
+}
+/// `rect` with round corners. No two parts overlap, so a see-through colour stays even.
+pub fn round(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4], r: f32, color: u32) {
+    let [x, y, w, h] = rect;
+    let r = r.min(w / 2.0).min(h / 2.0);
+    fill(batch, atlas, [x + r, y, w - 2.0 * r, h], color);
+    fill(batch, atlas, [x, y + r, r, h - 2.0 * r], color);
+    fill(batch, atlas, [x + w - r, y + r, r, h - 2.0 * r], color);
+    for (middle, from) in corners(rect, r) {
+        for i in 0..ARC {
+            let (a, b) = (on_arc(middle, from, i, r), on_arc(middle, from, i + 1, r));
+            batch.fill_quad(atlas, [middle, a, b, middle], color);
+        }
+    }
+}
+/// The 1 px edge of a [`round`] shape.
+pub fn round_ring(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4], r: f32, color: u32) {
+    let [x, y, w, h] = rect;
+    let r = r.min(w / 2.0).min(h / 2.0).max(1.0);
+    fill(batch, atlas, [x + r, y, w - 2.0 * r, 1.0], color);
+    fill(batch, atlas, [x + r, y + h - 1.0, w - 2.0 * r, 1.0], color);
+    fill(batch, atlas, [x, y + r, 1.0, h - 2.0 * r], color);
+    fill(batch, atlas, [x + w - 1.0, y + r, 1.0, h - 2.0 * r], color);
+    for (middle, from) in corners(rect, r) {
+        for i in 0..ARC {
+            let at = |step, r| on_arc(middle, from, step, r);
+            let part = [at(i, r), at(i + 1, r), at(i + 1, r - 1.0), at(i, r - 1.0)];
+            batch.fill_quad(atlas, part, color);
+        }
+    }
+}
 /// A 1 px ring inside `rect`: the keyboard or controller focus, in white as vanilla draws it.
 pub fn ring(batch: &mut HudBatch, atlas: &HudAtlas, [x, y, w, h]: [f32; 4], color: u32) {
     batch.fill(atlas, x, y, w, 1.0, color);
@@ -211,13 +246,13 @@ pub fn ring(batch: &mut HudBatch, atlas: &HudAtlas, [x, y, w, h]: [f32; 4], colo
 }
 /// The screen's plate, and the strip under it: dark glass with a thin edge.
 pub fn panel(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
-    fill(batch, atlas, rect, glass());
-    ring(batch, atlas, rect, edge());
+    round(batch, atlas, rect, 7.0, glass());
+    round_ring(batch, atlas, rect, 7.0, edge());
 }
 /// A group's panel on the plate, its rows on it. Vanilla's lists have none.
 pub fn group(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     if !vanilla_surfaces() {
-        fill(batch, atlas, rect, group_fill());
+        round(batch, atlas, rect, 5.0, group_fill());
     }
 }
 /// The veil over the backdrop, under the panels; none on vanilla's surfaces, whose list
@@ -255,7 +290,7 @@ pub fn lit(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     if vanilla_surfaces() {
         return vanilla::outline(batch, atlas, rect);
     }
-    fill(batch, atlas, rect, hover());
+    round(batch, atlas, rect, 5.0, hover());
 }
 /// The open page in the page list: a plate with the accent's bar beside it, or vanilla's
 /// selection-list entry (a grey outline round black; the focus ring makes it white).
@@ -263,8 +298,9 @@ pub fn open_page(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     if vanilla_surfaces() {
         return vanilla::selected(batch, atlas, rect);
     }
-    fill(batch, atlas, rect, open());
-    fill(batch, atlas, [rect[0], rect[1], 2.0, rect[3]], accent());
+    round(batch, atlas, rect, 4.0, hex(b().accent, 0x30));
+    let [x, y, _, h] = rect;
+    round(batch, atlas, [x + 2.0, y + 4.0, 2.0, h - 8.0], 1.0, accent());
 }
 /// The width of a value's control (a cycler, a key) from the row's right edge: the value
 /// between its arrows, or a vanilla button at least a control wide.
@@ -287,20 +323,21 @@ pub fn well(batch: &mut HudBatch, atlas: &HudAtlas, rect: [f32; 4]) {
     if vanilla_surfaces() {
         return vanilla::well(batch, atlas, rect);
     }
-    fill(batch, atlas, rect, well_fill());
+    round(batch, atlas, rect, 4.0, well_fill());
+    round_ring(batch, atlas, rect, 4.0, edge());
 }
 /// The scroller: a faint track and its thumb, or vanilla's.
 pub fn scroller(batch: &mut HudBatch, atlas: &HudAtlas, track: [f32; 4], thumb: [f32; 4]) {
     if vanilla_surfaces() {
         return vanilla::scroller(batch, atlas, track, thumb);
     }
-    fill(batch, atlas, track, row_rule());
-    fill(batch, atlas, thumb, track_fill());
+    round(batch, atlas, track, 3.0, row_rule());
+    round(batch, atlas, thumb, 3.0, track_fill());
 }
 /// `text` cut to `width` with an ellipsis, as a long name gives way to its control: the HUD
 /// kit's `fit::ellipsize`.
 pub use crate::hud_kit::fit::ellipsize as fit;
-/// A 12 px tick box ending at `right`, centred in the row at `y`: its edge in the accent when on.
+/// A switch ending at `right`, centred in the row at `y`: in the accent when on.
 /// `lit`: pointed at or held; vanilla's box lights then.
 pub fn checkbox(
     batch: &mut HudBatch,
@@ -313,39 +350,20 @@ pub fn checkbox(
     if vanilla_surfaces() {
         return vanilla::checkbox(batch, atlas, [right, y], on, (lit, live));
     }
-    let rect = [right - 12.0, y + 4.0, 12.0, 12.0];
-    fill(batch, atlas, rect, well_fill());
-    let edge = match (on, live) {
+    // A switch: the accent with its knob at the right when on.
+    let rect = [right - 20.0, y + 5.0, 20.0, 10.0];
+    let track = match (on, live) {
         (true, true) => accent(),
         (true, false) => muted(),
-        (false, _) => box_edge(),
+        (false, _) => track_fill(),
     };
-    ring(batch, atlas, rect, edge);
-    if on {
-        tick(batch, atlas, rect[0] + 1.0, rect[1] + 2.0, edge);
+    round(batch, atlas, rect, 5.0, track);
+    if lit && live {
+        round_ring(batch, atlas, rect, 5.0, hex(b().ink, 0xA0));
     }
-}
-/// A pixel tick, 10 by 8, over its own shadow.
-fn tick(batch: &mut HudBatch, atlas: &HudAtlas, x: f32, y: f32, color: u32) {
-    const TICK: [&str; 8] = [
-        "         #",
-        "        ##",
-        "       ## ",
-        "#     ##  ",
-        "##   ##   ",
-        " ## ##    ",
-        "  ###     ",
-        "   #      ",
-    ];
-    for (j, row) in TICK.iter().enumerate() {
-        for (i, c) in row.chars().enumerate() {
-            if c == '#' {
-                let (px, py) = (x + i as f32, y + j as f32);
-                fill(batch, atlas, [px + 1.0, py + 1.0, 1.0, 1.0], outline());
-                fill(batch, atlas, [px, py, 1.0, 1.0], color);
-            }
-        }
-    }
+    let knob = if on { right - 9.0 } else { rect[0] + 1.0 };
+    let color = if on && live { on_face() } else { soft() };
+    round(batch, atlas, [knob, y + 6.0, 8.0, 8.0], 4.0, color);
 }
 /// A flat button with its label centred: Undo, Calibrate..., and Done in the
 /// violet (`primary`). Pointed at or focused, vanilla's white edge.
@@ -379,9 +397,10 @@ pub fn button_with_room(
         (true, false, false) => button_fill(),
         (true, false, true) => button_hover(),
     };
-    fill(batch, atlas, rect, face);
-    if hover && live {
-        ring(batch, atlas, rect, WHITE);
+    round(batch, atlas, rect, 4.0, face);
+    if !primary || !live {
+        let line = if hover && live { accent() } else { edge() };
+        round_ring(batch, atlas, rect, 4.0, line);
     }
     let color = match (live, primary) {
         (false, _) => muted(),
@@ -455,14 +474,14 @@ pub fn slider(
     let at = (x + SLIDER_END + position.clamp(0.0, 1.0) * (track - 2.0 * SLIDER_END)).round();
     let start = x + SLIDER_END - 2.0;
     let end = x + track - SLIDER_END + 2.0;
-    fill(batch, atlas, [start, line, end - start, 2.0], track_fill());
+    round(batch, atlas, [start, line - 0.5, end - start, 3.0], 1.5, track_fill());
     let filled = if live { accent() } else { muted() };
-    fill(batch, atlas, [start, line, at - start, 2.0], filled);
+    round(batch, atlas, [start, line - 0.5, at - start, 3.0], 1.5, filled);
     let handle = if live { handle_fill() } else { muted() };
-    fill(batch, atlas, [at - 2.0, line - 3.0, 4.0, 8.0], handle);
     if hover && live {
-        ring(batch, atlas, [at - 3.0, line - 4.0, 6.0, 10.0], accent());
+        round(batch, atlas, [at - 6.0, line - 5.0, 12.0, 12.0], 6.0, hex(b().accent, 0x50));
     }
+    round(batch, atlas, [at - 4.0, line - 3.0, 8.0, 8.0], 4.0, handle);
 }
 /// How wide a choice of a row's segments is with `label` in it.
 pub fn segment_w(atlas: &HudAtlas, label: &str) -> f32 {
@@ -480,12 +499,12 @@ pub fn segment(
     let [x, y, _, h] = rect;
     match (picked, vanilla_surfaces()) {
         (true, true) => vanilla::selected(batch, atlas, rect),
-        (true, false) if live => fill(batch, atlas, rect, face()),
+        (true, false) if live => round(batch, atlas, rect, 4.0, face()),
         (_, true) => {}
-        _ => fill(batch, atlas, rect, well_fill()),
+        _ => round(batch, atlas, rect, 4.0, well_fill()),
     }
     if hover && live && !picked {
-        fill(batch, atlas, rect, button_hover());
+        round(batch, atlas, rect, 4.0, button_hover());
     }
     let color = match (live, picked || hover) {
         (false, _) => muted(),
@@ -496,6 +515,15 @@ pub fn segment(
     let ty = y + ((h - 8.0) / 2.0).floor();
     let label = Text::literal(label.to_owned());
     batch.text_styled(atlas, &label, x + SEGMENT_PAD, ty, color, true);
+}
+/// An arrow head with its tip at `[x, y]`, opening to the right (`way` 1) or the left (-1).
+fn chevron(batch: &mut HudBatch, atlas: &HudAtlas, [x, y]: [f32; 2], way: f32, color: u32) {
+    for side in [-1.0, 1.0] {
+        let (tip, end) = ([x, y], [x + 2.5 * way, y + 3.0 * side]);
+        let thick = 1.2 * way;
+        let part = [tip, end, [end[0] + thick, end[1]], [tip[0] + thick, tip[1]]];
+        batch.fill_quad(atlas, part, color);
+    }
 }
 /// A value that a press steps through: in a well, between the arrows that say so.
 pub fn cycler(
@@ -511,12 +539,12 @@ pub fn cycler(
     let [x, y, w, h] = rect;
     well(batch, atlas, rect);
     if hover && live {
-        ring(batch, atlas, rect, WHITE);
+        round_ring(batch, atlas, rect, 4.0, accent());
     }
     let ty = y + ((h - 8.0) / 2.0).floor();
-    let arrows = if hover && live { WHITE } else { muted() };
-    batch.text_styled(atlas, &Text::literal("<"), x + 3.0, ty, arrows, true);
-    batch.text_styled(atlas, &Text::literal(">"), x + w - 8.0, ty, arrows, true);
+    let arrows = if hover && live { accent() } else { muted() };
+    chevron(batch, atlas, [x + 4.0, y + h / 2.0], 1.0, arrows);
+    chevron(batch, atlas, [x + w - 4.0, y + h / 2.0], -1.0, arrows);
     let color = match (live, hover) {
         (false, _) => muted(),
         (true, true) => WHITE,

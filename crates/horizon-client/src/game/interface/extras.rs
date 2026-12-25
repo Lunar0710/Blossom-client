@@ -22,6 +22,8 @@ pub(super) struct ExtrasState {
     mouse: [bool; 2],
     cps: [Cps; 2],
     minimap: Minimap,
+    /// The zoom's key is down.
+    zoom_held: bool,
     /// The dimension the minimap's tiles belong to.
     minimap_dim: Option<Dim>,
     /// Captured before pre listeners; shared by the draw and post listeners.
@@ -69,6 +71,13 @@ impl Game<'_> {
             self.extras.cps[i].click(now);
         }
     }
+    /// A key or mouse button that may be the zoom's. It isn't swallowed.
+    pub(super) fn zoom_key(&mut self, name: &str, pressed: bool) {
+        if self.settings.extras.zoom_key == name {
+            self.extras.zoom_held =
+                pressed && self.settings.extras.zoom && self.screen == Screen::Playing;
+        }
+    }
     /// Once per frame: the frame's time, and keys let go behind screens.
     pub(super) fn extras_frame(&mut self, elapsed: Duration) {
         // Under agent control the window may lack focus without pausing.
@@ -76,6 +85,7 @@ impl Game<'_> {
         let playing = self.screen == Screen::Playing && self.title.is_none() && focused;
         if !playing {
             self.extras.mouse = [false; 2];
+            self.extras.zoom_held = false;
         }
         self.sync_reconnect_setting();
         self.update_minimap();
@@ -180,9 +190,19 @@ impl Game<'_> {
             rgba: self.extras.minimap.image.clone(),
         });
     }
-    /// A mod's zoom in effect (`native_zoom`): (factor, smooth, turning
+    /// The zoom in effect, by its key or a mod's (`native_zoom`): (factor, smooth, turning
     /// scale); none is 1.
     fn zoom_now(&self) -> (f32, bool, f64) {
+        if self.extras.zoom_held && self.playing() && !self.scoping() {
+            let e = &self.settings.extras;
+            let factor = f32::from(e.zoom_level);
+            let turn = if e.zoom_sensitivity {
+                1.0 / f64::from(factor)
+            } else {
+                1.0
+            };
+            return (factor, e.zoom_smooth, turn);
+        }
         self.native_zoom_now().map_or((1.0, true, 1.0), |z| {
             (z.factor, z.smooth, f64::from(z.turn))
         })

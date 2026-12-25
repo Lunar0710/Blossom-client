@@ -254,7 +254,7 @@ impl Default for Extras {
             fullbright: false,
             dynamic_lights: false,
             zoom: false,
-            zoom_key: "key.keyboard.z".into(),
+            zoom_key: "key.keyboard.c".into(),
             zoom_level: 4,
             zoom_smooth: true,
             zoom_sensitivity: true,
@@ -1183,7 +1183,7 @@ mod tests {
         assert!(!e.zoom);
         assert_eq!(e.zoom_level, 10);
         assert_eq!(e.fps_corner, Corner::TopLeft);
-        assert_eq!(e.zoom_key, "key.keyboard.z");
+        assert_eq!(e.zoom_key, "key.keyboard.c");
         assert_eq!(e.shader_pack_key, "key.keyboard.k");
     }
 

@@ -952,6 +952,8 @@ pub struct PackResources {
     polytone_colors: Arc<horizon_client::pack_palette::PackColors>,
     /// Whether any active local or server resource pack overrides or filters leaf assets.
     pub(crate) packs_override_leaves: bool,
+    /// Whether one replaces a full block with a model or state of its own.
+    pub(crate) packs_override_cubes: bool,
 }
 
 /// A quick craft drag as the screen draws it: each dragged slot's count and
@@ -1109,9 +1111,6 @@ struct TickScratch {
     dripleaf_sections: horizon_client::portal_sections::PortalSections,
 }
 
-#[cfg(feature = "horizon-extras")]
-type LoadingOverlayLogo = [horizon_client::level_loading::LogoFill; 5];
-#[cfg(not(feature = "horizon-extras"))]
 type LoadingOverlayLogo = [horizon_client::level_loading::LogoFill; 0];
 
 #[derive(Clone, Copy)]
@@ -10946,6 +10945,7 @@ impl Game<'_> {
                                     .mouse_button(&self.settings.keys, &input, true);
                             }
                             self.extras_mouse(button, pressed);
+                            self.zoom_key(&input, pressed);
                             if pressed
                                 && self.settings.keys.get("key.smoothCamera")
                                     == horizon_client::keybinds::mouse_name(button)
@@ -11714,6 +11714,9 @@ impl Game<'_> {
             && (self.merchant_key(key) || self.recipe_book_key(key))
         {
             return Ok(false);
+        }
+        if !repeat && let Some(name) = horizon_client::keybinds::key_name(key) {
+            self.zoom_key(name, pressed);
         }
         // `Minecraft.handleKeybinds`: key.smoothCamera is clicked on a repeat too.
         if pressed

@@ -1036,7 +1036,26 @@ pub struct Play {
     pub distortion: u8,
     /// Degrees.
     pub fov: u8,
+    pub zoom: bool,
+    /// How many times nearer the zoom brings things.
+    pub zoom_level: u8,
+    /// Which of [`ZOOM_KEYS`] zooms while held; `None` for a key written into the file by hand.
+    pub zoom_key: Option<u8>,
 }
+/// The keys the menu offers for the zoom, by their place on an American keyboard.
+pub const ZOOM_KEYS: [&str; 10] = [
+    "key.keyboard.c",
+    "key.keyboard.v",
+    "key.keyboard.x",
+    "key.keyboard.z",
+    "key.keyboard.g",
+    "key.keyboard.b",
+    "key.keyboard.r",
+    "key.keyboard.left.alt",
+    "key.mouse.4",
+    "key.mouse.5",
+];
+pub const ZOOM_LEVELS: (u8, u8) = (2, 10);
 impl Default for Play {
     fn default() -> Self {
         // Written out: `Settings::default()` holds one of these itself.
@@ -1056,6 +1075,9 @@ impl Default for Play {
             fov_effects: 100,
             distortion: 100,
             fov: 70,
+            zoom: false,
+            zoom_level: 4,
+            zoom_key: Some(0),
         }
     }
 }
@@ -1083,6 +1105,12 @@ impl Play {
             fov_effects,
             distortion,
             fov: s.fov.round().clamp(30.0, 110.0) as u8,
+            zoom: e.zoom,
+            zoom_level: e.zoom_level,
+            zoom_key: ZOOM_KEYS
+                .iter()
+                .position(|key| *key == e.zoom_key)
+                .map(|i| i as u8),
         }
     }
     /// Writes back what differs; true when something did.
@@ -1098,6 +1126,11 @@ impl Play {
         e.auto_reconnect = self.auto_reconnect;
         e.chat_animation = self.chat_animation;
         e.three_d_skin_layers = self.skin_layers;
+        e.zoom = self.zoom;
+        e.zoom_level = self.zoom_level;
+        if let Some(key) = self.zoom_key.and_then(|i| ZOOM_KEYS.get(usize::from(i))) {
+            e.zoom_key = (*key).into();
+        }
         s.toggle_sprint = self.toggle_sprint;
         s.toggle_crouch = self.toggle_sneak;
         s.view_bobbing = self.bobbing;
@@ -1134,6 +1167,8 @@ impl Play {
             "playFovEffects" => part(&mut self.fov_effects, PERCENT),
             "playDistortion" => part(&mut self.distortion, PERCENT),
             "playFov" => part(&mut self.fov, FOVS),
+            "playZoom" => on(&mut self.zoom),
+            "playZoomLevel" => part(&mut self.zoom_level, ZOOM_LEVELS),
             _ => {}
         }
     }
@@ -1141,7 +1176,7 @@ impl Play {
         use std::fmt::Write;
         let _ = write!(
             out,
-            "playFullbright:{}\nplayDynamicLights:{}\nplayNoBlockParticles:{}\nplayAutoReconnect:{}\nplayChatAnimation:{}\nplaySkinLayers:{}\nplayToggleSprint:{}\nplayToggleSneak:{}\nplayBobbing:{}\nplayEntityShadows:{}\nplayVignette:{}\nplayHurtTilt:{}\nplayFovEffects:{}\nplayDistortion:{}\nplayFov:{}\n",
+            "playFullbright:{}\nplayDynamicLights:{}\nplayNoBlockParticles:{}\nplayAutoReconnect:{}\nplayChatAnimation:{}\nplaySkinLayers:{}\nplayToggleSprint:{}\nplayToggleSneak:{}\nplayBobbing:{}\nplayEntityShadows:{}\nplayVignette:{}\nplayHurtTilt:{}\nplayFovEffects:{}\nplayDistortion:{}\nplayFov:{}\nplayZoom:{}\nplayZoomLevel:{}\n",
             self.fullbright,
             self.dynamic_lights,
             self.no_block_particles,
@@ -1157,6 +1192,8 @@ impl Play {
             self.fov_effects,
             self.distortion,
             self.fov,
+            self.zoom,
+            self.zoom_level,
         );
     }
 }
@@ -1723,9 +1760,12 @@ opts! {
     ToggleSneak, "toggle_sneak", "Toggle sneak", "Press sneak once and stay sneaking.";
     HurtTilt, "hurt_tilt", "Hurt camera", "How far the view tilts when you are hit. 0% keeps it still.";
     Bobbing, "bobbing", "View bobbing", "The view moves with your steps.";
-    EntityShadows, "entity_shadows", "Entity shadows", "The round shadows under mobs, players and items.";
+    EntityShadows, "entity_shadows", "Entity shadows", "The round shadows under mobs, players and items. Off also keeps their shadows out of shader packs, which is much faster on full servers.";
     FovEffects, "fov_effects", "FOV effects", "How much sprinting, bows and speed change your field of view.";
     Fov, "fov", "Field of view", "How wide you see, in degrees.";
+    Zoom, "zoom", "Zoom", "Brings far things near while you hold the key.";
+    ZoomKey, "zoom_key", "Zoom key", "Click for the next key. Hold it in the game to zoom.";
+    ZoomLevel, "zoom_level", "Zoom strength", "How many times nearer things come.";
     FireLower, "fire_lower", "Lower fire",
         "Moves the flames you see while burning down, so they cover less of the screen.";
     ShieldSize, "shield_size", "Shield size", "The size of the shield in your hand, in first person.";
@@ -1885,7 +1925,8 @@ pub fn rows() -> Vec<Result<Opt, &'static str>> {
 }
 /// The settings the game keeps elsewhere, as modules ([`Play`]); the options page has them on its
 /// own pages, so [`rows`] leaves them out.
-pub const PLAY: [Opt; 13] = [
+pub const PLAY: [Opt; 14] = [
+    Opt::Zoom,
     Opt::ToggleSprint,
     Opt::ToggleSneak,
     Opt::Fullbright,
@@ -1929,6 +1970,7 @@ impl Opt {
             | OverlayPumpkin | OverlaySnow | OverlayPortal | OverlayVignette
             | OverlayDistortion => Some(Overlays),
             Overlays | SneakSnap | LegacyCrouchPose => None,
+            ZoomKey | ZoomLevel => Some(Zoom),
             opt if PLAY.contains(&opt) => None,
             ViewTime | ViewWeather => None,
             ChatTimestamps | ChatCompact | ChatCopy | ChatSearch => None,
@@ -1962,6 +2004,7 @@ impl Opt {
             Opt::HudKeysClicks => p.hud.keys_clicks,
             Opt::Overlays => p.tweaks.overlays,
             Opt::OverlayVignette => p.play.vignette,
+            Opt::Zoom => p.play.zoom,
             Opt::Fullbright => p.play.fullbright,
             Opt::DynamicLights => p.play.dynamic_lights,
             Opt::NoBlockParticles => p.play.no_block_particles,
@@ -2028,6 +2071,14 @@ impl Opt {
             Opt::HurtTilt => format!("{}%", p.play.hurt_tilt),
             Opt::FovEffects => format!("{}%", p.play.fov_effects),
             Opt::Fov => format!("{}°", p.play.fov),
+            Opt::ZoomLevel => format!("{}x", p.play.zoom_level),
+            Opt::ZoomKey => {
+                let key = p.play.zoom_key.and_then(|i| ZOOM_KEYS.get(usize::from(i)));
+                key.map_or_else(
+                    || "?".into(),
+                    |key| crate::keybinds::display_name(key).plain(),
+                )
+            }
             Opt::OutlineColour => p.outline.colour.label(),
             Opt::OutlineOpacity => format!("{}%", p.outline.opacity),
             Opt::OutlineThickness => format!("{}x", p.outline.thickness),
@@ -2099,6 +2150,7 @@ impl Opt {
             Opt::HurtTilt => (&mut p.play.hurt_tilt, PERCENT, 5),
             Opt::FovEffects => (&mut p.play.fov_effects, PERCENT, 5),
             Opt::Fov => (&mut p.play.fov, FOVS, 1),
+            Opt::ZoomLevel => (&mut p.play.zoom_level, ZOOM_LEVELS, 1),
             Opt::AttackSize => (&mut p.attack.size, ATTACK_SIZES, 5),
             Opt::AttackDistance => (&mut p.attack.distance, ATTACK_DISTANCES, 1),
             Opt::AttackOpacity => (&mut p.attack.opacity, OPACITIES, 5),
@@ -2264,6 +2316,14 @@ impl Opt {
             Opt::HudKeysColour => u.keys_colour = u.keys_colour.step_solid(back),
             Opt::Overlays => t.overlays = !t.overlays,
             Opt::OverlayVignette => g.vignette = !g.vignette,
+            Opt::Zoom => g.zoom = !g.zoom,
+            Opt::ZoomLevel => {
+                g.zoom_level = step_by(g.zoom_level, ZOOM_LEVELS, 1, back);
+            }
+            Opt::ZoomKey => {
+                let all: Vec<u8> = (0..ZOOM_KEYS.len() as u8).collect();
+                g.zoom_key = Some(step(&all, g.zoom_key.unwrap_or(0), back));
+            }
             Opt::Fullbright => g.fullbright = !g.fullbright,
             Opt::DynamicLights => g.dynamic_lights = !g.dynamic_lights,
             Opt::NoBlockParticles => g.no_block_particles = !g.no_block_particles,

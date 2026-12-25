@@ -375,6 +375,7 @@ impl PackResources {
             polytone_post,
             polytone_colors: Arc::new(read_colors(root)),
             packs_override_leaves: root.packs_override_leaves(),
+            packs_override_cubes: root.packs_override_cubes(),
         }
     }
 }

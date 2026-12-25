@@ -1,5 +1,12 @@
 enableVsync:false
 maxFps:260
 tutorialStep:none
-renderDistance:12
-simulationDistance:8
+renderDistance:8
+simulationDistance:5
+ao:false
+entityDistanceScaling:0.5
+entityShadows:false
+particles:2
+renderClouds:"false"
+biomeBlendRadius:0
+menuBackgroundBlurriness:0

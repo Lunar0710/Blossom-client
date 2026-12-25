@@ -478,14 +478,6 @@ pub fn logo_layout(w: f32, h: f32) -> (i32, i32, i32, i32) {
     )
 }
 
-/// `GuiGraphicsExtractor.fill(x0, y0, x1, y1, color)`: the corners in either order.
-fn fill_corners(batch: &mut HudBatch, atlas: &HudAtlas, [x0, y0, x1, y1]: [i32; 4], color: u32) {
-    let (left, right) = (x0.min(x1), x0.max(x1));
-    let (top, bottom) = (y0.min(y1), y0.max(y1));
-    let (w, h) = ((right - left) as f32, (bottom - top) as f32);
-    batch.fill(atlas, left as f32, top as f32, w, h, color);
-}
-
 /// The overlay's plain style: black, with no logo, in place of `LoadingOverlay`'s
 /// Mojang logo on red. Colors are public ARGB.
 pub fn stock_style() -> LoadingOverlayStyle {
@@ -617,6 +609,29 @@ fn faded(color: u32, alpha: u8) -> u32 {
     swap_red_blue(color & 0x00ff_ffff | opacity << 24)
 }
 
+/// Blossom's flower in gold round `centre`, `size` from there to a petal's tip.
+fn flower(batch: &mut HudBatch, atlas: &HudAtlas, [cx, cy]: [f32; 2], size: f32, alpha: u8) {
+    let mut oval = |at: [f32; 2], turn: f32, [long, wide]: [f32; 2], color: u32| {
+        const PARTS: u32 = 28;
+        let (sin, cos) = turn.sin_cos();
+        let corner = |i: u32, side: f32| {
+            let t = std::f32::consts::PI * i as f32 / PARTS as f32;
+            let (x, y) = (t.cos() * long, t.sin() * wide * side);
+            [at[0] + x * cos - y * sin, at[1] + x * sin + y * cos]
+        };
+        for i in 0..PARTS {
+            let corners = [corner(i, 1.0), corner(i + 1, 1.0), corner(i + 1, -1.0), corner(i, -1.0)];
+            batch.fill_quad(atlas, corners, faded(color, alpha));
+        }
+    };
+    for petal in 0..5 {
+        let turn = (petal as f32 / 5.0 - 0.25) * std::f32::consts::TAU;
+        let at = [cx + turn.cos() * size * 0.62, cy + turn.sin() * size * 0.62];
+        oval(at, turn, [size * 0.38, size * 0.31], GOLD);
+    }
+    oval([cx, cy], 0.0, [size * 0.17; 2], 0xFFFF_E9B0);
+}
+
 /// `LoadingOverlay.extractRenderState`: draw the backdrop and the `logo` fills,
 /// returning the logo area's half-width for the progress bar.
 fn draw_brand(
@@ -647,7 +662,10 @@ fn draw_brand(
             }
         };
         match &style.logo {
-            LoadingOverlayLogo::Original => draw_logo(u32::MAX, Blend::Alpha),
+            LoadingOverlayLogo::Original => {
+                draw_logo(u32::MAX, Blend::Alpha);
+                flower(batch, atlas, [w / 2.0, h * 0.42], (w * 0.75).min(h) * 0.15, logo_alpha);
+            }
             LoadingOverlayLogo::Hidden => {}
             LoadingOverlayLogo::Tint(color) => draw_logo(*color, Blend::Alpha),
             LoadingOverlayLogo::ChannelDeltas { darken, lighten } => {
@@ -676,34 +694,23 @@ fn draw_bar(
     let (w, h) = (batch.width, batch.height);
     let bar_y = (f64::from(h) * 0.8325) as i32;
     let x_center = (w as i32) / 2;
-    let [x0, y0, x1, y1] = [
+    let [x0, y0, x1, _] = [
         x_center - half_width,
         bar_y - 5,
         x_center + half_width,
         bar_y + 5,
     ];
-    let filled = (((x1 - x0) - 2) as f32 * progress.clamp(0.0, 1.0)).ceil() as i32;
-    if let Some(background) = style.bar_background
-        && x1 - x0 > 2
-    {
-        fill_corners(
-            batch,
-            atlas,
-            [x0 + 1, y0 + 1, x1 - 1, y1 - 1],
-            faded(background, alpha),
-        );
+    // A slim round bar: the track in the style's background, or a breath of its border's colour.
+    let track = style
+        .bar_background
+        .unwrap_or(style.bar_border & 0x00FF_FFFF | 0x3000_0000);
+    let (x, y, width) = (x0 as f32, (y0 + 2) as f32, (x1 - x0) as f32);
+    crate::graphics_style::round(batch, atlas, [x, y, width, 6.0], 3.0, faded(track, alpha));
+    let filled = width * progress.clamp(0.0, 1.0);
+    if filled >= 1.0 {
+        let fill = faded(style.bar_fill, alpha);
+        crate::graphics_style::round(batch, atlas, [x, y, filled, 6.0], 3.0, fill);
     }
-    fill_corners(
-        batch,
-        atlas,
-        [x0 + 2, y0 + 2, x0 + filled, y1 - 2],
-        faded(style.bar_fill, alpha),
-    );
-    let border = faded(style.bar_border, alpha);
-    fill_corners(batch, atlas, [x0 + 1, y0, x1 - 1, y0 + 1], border);
-    fill_corners(batch, atlas, [x0 + 1, y1, x1 - 1, y1 - 1], border);
-    fill_corners(batch, atlas, [x0, y0, x0 + 1, y1], border);
-    fill_corners(batch, atlas, [x1, y0, x1 - 1, y1], border);
     if line.is_empty() {
         return;
     }
@@ -839,9 +846,9 @@ pub fn draw_mod_progress(
             x_center + half_width,
             top + 13,
         ];
-        let filled = ((x1 - x0) as f32 * done.clamp(0.0, 1.0)).ceil() as i32;
-        fill_corners(batch, atlas, [x0, y0, x1, y1], track);
-        fill_corners(batch, atlas, [x0, y0, x0 + filled, y1], white);
+        let (x, y, long, high) = (x0 as f32, y0 as f32, (x1 - x0) as f32, (y1 - y0) as f32);
+        batch.fill(atlas, x, y, long, high, track);
+        batch.fill(atlas, x, y, (long * done.clamp(0.0, 1.0)).ceil(), high, white);
         top += 16;
     }
     for (row, line) in lines.iter().enumerate() {

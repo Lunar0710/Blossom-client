@@ -1,4 +1,7 @@
 dynamicLights:false
+fullbright:true
+zoom:true
+zoomKey:key.keyboard.c
 hudFps:true
 hudCps:true
 hudArmour:true

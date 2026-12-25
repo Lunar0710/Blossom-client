@@ -30,6 +30,36 @@ pub fn packs_override_leaves(packs: &[Pack]) -> bool {
     packs.iter().any(pack_overrides_leaves)
 }
 
+/// Whether any active pack replaces a block's vanilla model or state (`base` has the file), so a
+/// solid block may no longer hide what is behind it. Blocks nothing hides behind don't count: a
+/// server's own blocks are often tripwire or chorus states.
+pub fn packs_override_cubes(base: &crate::resource_source::ResourceSource, packs: &[Pack]) -> bool {
+    const SEE_THROUGH: [&str; 4] = ["tripwire", "chorus_plant", "chorus_flower", "string"];
+    packs.iter().filter(|p| p.id != "vanilla").any(|pack| {
+        if !pack.filter.is_empty() {
+            return true;
+        }
+        let Ok(source) = pack.source.open() else {
+            return true;
+        };
+        let Ok(files) = pack_files(pack, &source) else {
+            return true;
+        };
+        files.keys().any(|name| {
+            let Some(rel) = name.strip_prefix("assets/minecraft/") else {
+                return false;
+            };
+            let Some(block) =
+                (rel.strip_prefix("blockstates/")).or_else(|| rel.strip_prefix("models/block/"))
+            else {
+                return false;
+            };
+            let block = block.strip_suffix(".json").unwrap_or(block);
+            !SEE_THROUGH.contains(&block) && base.contains(name)
+        })
+    })
+}
+
 fn pack_overrides_leaves(pack: &Pack) -> bool {
     if pack_header_overrides_leaves(pack) {
         return true;

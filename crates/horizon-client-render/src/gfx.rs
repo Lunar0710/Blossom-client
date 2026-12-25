@@ -828,6 +828,10 @@ mod pack_hand;
 mod pack_images;
 mod pack_lines;
 mod pack_post;
+/// Whether a shader pack's shadow pass draws entities other than the player (the Entity shadows
+/// setting, set each frame).
+pub static PACK_ENTITY_SHADOWS: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(true);
 mod pack_primitives;
 mod pack_shadow;
 mod pack_sky;

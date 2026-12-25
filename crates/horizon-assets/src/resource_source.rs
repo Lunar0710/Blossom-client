@@ -172,6 +172,7 @@ struct Root {
     block_source: Option<ResourceSource>,
     runtime_block_sprites: Vec<String>,
     packs_override_leaves: bool,
+    packs_override_cubes: bool,
 }
 impl ResourceRoot {
     pub fn directory(path: PathBuf) -> Self {
@@ -188,6 +189,7 @@ impl ResourceRoot {
             block_source: None,
             runtime_block_sprites: Vec::new(),
             packs_override_leaves: false,
+            packs_override_cubes: false,
         }))
     }
     /// Passive server data is independent of the client's selected asset packs.
@@ -201,6 +203,7 @@ impl ResourceRoot {
             block_source: self.0.block_source.clone(),
             runtime_block_sprites: self.0.runtime_block_sprites.clone(),
             packs_override_leaves: self.0.packs_override_leaves,
+            packs_override_cubes: self.0.packs_override_cubes,
         }))
     }
     /// Record whether any active resource pack in this root overrides or filters leaf assets.
@@ -211,6 +214,15 @@ impl ResourceRoot {
     /// Whether any active resource pack in this root overrides or filters leaf assets.
     pub fn packs_override_leaves(&self) -> bool {
         self.0.packs_override_leaves
+    }
+    /// Record whether any active pack replaces a vanilla block's model or state.
+    pub fn with_packs_override_cubes(mut self, overrides: bool) -> Self {
+        Arc::make_mut(&mut self.0).packs_override_cubes = overrides;
+        self
+    }
+    /// Whether any active pack replaces a vanilla block's model or state.
+    pub fn packs_override_cubes(&self) -> bool {
+        self.0.packs_override_cubes
     }
     /// Add generated client textures as the highest asset layer, keeping the
     /// prepared tables and passive server data on their original sources.

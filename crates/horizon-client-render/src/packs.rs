@@ -13,7 +13,7 @@ pub use horizon_client_core::pattern;
 #[cfg(windows)]
 use horizon_threads::junction;
 pub use import::{DropOutcome, import_dropped};
-pub use leaf_overrides::packs_override_leaves;
+pub use leaf_overrides::{packs_override_cubes, packs_override_leaves};
 use pattern::Pattern;
 use std::{
     collections::{BTreeMap, BTreeSet},
