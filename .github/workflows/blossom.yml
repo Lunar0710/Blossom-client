@@ -12,6 +12,42 @@ concurrency:
   group: blossom-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # A compile error or a failed menu test shows here long before the optimised build ends.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          components: rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: blossom-check
+          cache-on-failure: true
+      - run: sudo apt-get update -q && sudo apt-get install -qy libasound2-dev libudev-dev
+      - name: Check
+        run: cargo check --locked --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client
+      - name: Menu and option tests
+        run: |
+          cargo test --locked -p horizon-client --lib -- module_menu
+          cargo test --locked -p horizon-client-render --lib -- pvp
+      - name: Formatting
+        continue-on-error: true
+        run: cargo fmt -p horizon-client -p horizon-client-render -- --check
   windows:
     runs-on: windows-latest
     timeout-minutes: 180

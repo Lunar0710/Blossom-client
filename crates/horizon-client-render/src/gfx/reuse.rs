@@ -169,7 +169,7 @@ impl<'scope, T: Send + 'scope> Job<'scope, T> {
             return Self::Done(make());
         }
         std::thread::Builder::new()
-            .name("horizon-worker-pipeline".into())
+            .name("blossom-worker-pipeline".into())
             // Drivers' shader compilers expect a main thread's stack.
             .stack_size(8 << 20)
             .spawn_scoped(scope, make)

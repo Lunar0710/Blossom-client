@@ -82,6 +82,20 @@ impl Game<'_> {
     pub(in crate::game) fn custom_crosshair(&self) -> bool {
         self.settings.extras.pvp.crosshair.custom
     }
+    /// The attack indicator module takes vanilla's place, at the crosshair and the hotbar.
+    pub(in crate::game) fn custom_attack_indicator(&self) -> bool {
+        self.settings.extras.pvp.attack.custom
+    }
+    pub(in crate::game) fn draw_attack_indicator(&self, batch: &mut HudBatch, charged: f32) {
+        // The crosshair's middle pixel, as `draw_custom_crosshair` has it.
+        let (w, h) = (batch.width as i32, batch.height as i32);
+        let (x, y) = (((w - 15) / 2) as f32 + 7.5, ((h - 15) / 2) as f32 + 7.5);
+        let mut ui = horizon_client::ui_theme::Ui::new(&self.gui.atlas, batch, (0.0, 0.0));
+        let k = ui.dp_per_gui();
+        let a = &self.settings.extras.pvp.attack;
+        horizon_client::attack_indicator::draw(&mut ui, a, charged, (x * k, y * k));
+        ui.finish();
+    }
     /// The custom crosshair, centred where vanilla's 15x15 sprite is (`Hud.extractCrosshair`):
     /// its outline in black, then the shape, inverting what is under it when its colour is
     /// `Inverted`. The runs are cached, so a frame only adds their quads.
@@ -265,7 +279,19 @@ impl Game<'_> {
     }
     /// The block outline, hurt overlay and glint colours the renderer draws with.
     pub(in crate::game) fn pvp_render_frame(&self) -> Frame {
-        self.look_frame()
+        let mut frame = self.look_frame();
+        let p = &self.settings.extras.pvp;
+        let (hit, outline) = (p.hit.custom && p.hit.rainbow, p.outline.custom && p.outline.rainbow);
+        if hit || outline {
+            let colour = Colour::rainbow();
+            if hit {
+                frame.hurt_texel = horizon_client::pvp::Hit { colour, ..p.hit }.texel();
+            }
+            if outline {
+                frame.outline = horizon_client::pvp::Outline { colour, ..p.outline }.stroke();
+            }
+        }
+        frame
     }
     /// The enchantment glint's colour texel, 0 for vanilla's.
     pub(in crate::game) fn pvp_glint_texel(&self) -> u32 {

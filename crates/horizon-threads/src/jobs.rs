@@ -337,7 +337,7 @@ pub fn pool() -> &'static Pool {
                 n => n,
             });
         // The name the crash reports know a worker by (vanilla's `Util` workers).
-        Pool::new(threads, "horizon-worker")
+        Pool::new(threads, "blossom-worker")
     })
 }
 

@@ -410,7 +410,7 @@ pub(super) fn arm_search_watchdog(
 ) {
     let (sender, receiver) = std::sync::mpsc::channel();
     let handle = std::thread::Builder::new()
-        .name("horizon-worker-gpu-watchdog".into())
+        .name("blossom-worker-gpu-watchdog".into())
         .spawn(move || {
             if receiver.recv_timeout(timeout) != Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
                 return;

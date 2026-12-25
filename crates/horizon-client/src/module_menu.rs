@@ -2,7 +2,8 @@
 //! switch across the bottom, tabs above, and a page with a module's settings. The game owns
 //! the options; the menu draws them and says what a click did.
 use crate::lang;
-use crate::pvp::{self, Opt, Pvp};
+use crate::attack_indicator;
+use crate::pvp::{self, Colour, Opt, Pvp};
 use crate::ui_theme::{Face, Ui};
 use horizon_client_render::menu_style::hud_colour;
 use std::time::Instant;
@@ -60,6 +61,11 @@ const BAR_H: f32 = 26.0;
 const GAP: f32 = 10.0;
 const ROW_H: f32 = 44.0;
 const RADIUS: f32 = 12.0;
+/// The colour picker under an open colour's row.
+const PICKER_H: f32 = 166.0;
+const SQUARE: (f32, f32) = (236.0, 116.0);
+const SWATCH: f32 = 26.0;
+const PREVIEW: (f32, f32) = (220.0, 210.0);
 
 /// `a` on its way to `b`, channel by channel.
 fn mix(a: u32, b: u32, t: f32) -> u32 {
@@ -102,7 +108,7 @@ impl Tab {
     fn of(header: &str) -> Tab {
         match header.rsplit('.').next() {
             Some("hud") => Tab::Hud,
-            Some("crosshair" | "hit" | "combat") => Tab::Fight,
+            Some("crosshair" | "attack" | "hit" | "combat") => Tab::Fight,
             Some("chat") => Tab::Chat,
             _ => Tab::View,
         }
@@ -167,7 +173,7 @@ fn icon_of(opt: Opt) -> usize {
         Opt::HudPing => "globe",
         Opt::HudServer | Opt::ChatCompact | Opt::ChatCopy => "layers",
         Opt::HudCoords => "map_pin",
-        Opt::HudCombo | Opt::CombatFeel | Opt::CombatRules => "swords",
+        Opt::Attack | Opt::HudCombo | Opt::CombatFeel | Opt::CombatRules => "swords",
         Opt::HudFps => "bar_chart_3",
         Opt::HudCps => "chevrons_right",
         Opt::HudKeys => "keyboard",
@@ -200,6 +206,15 @@ enum Hit {
     Change(Opt),
     Tile(Opt),
     Style,
+    /// A slider and its track.
+    Slide(Opt, Area),
+    /// Opens or shuts a colour's picker.
+    Pick(Opt),
+    /// The picker's saturation and brightness square, and its hue strip.
+    Square(Opt, Area),
+    Hue(Opt, Area),
+    Preset(Opt, Option<Colour>),
+    Reset,
     Back,
     MoveHud,
     Close,
@@ -254,6 +269,16 @@ pub struct ModuleMenu {
     /// Last frame's buttons, the topmost last, and the dp in a GUI pixel then.
     hits: Vec<(Area, Hit)>,
     dp: f32,
+    /// The slider or picker the mouse holds.
+    held: Option<Hit>,
+    /// The colour whose picker is open, and its hue, saturation and brightness: grey has no
+    /// hue of its own to read back.
+    open: Option<Opt>,
+    hsv: [f32; 3],
+    /// The setting under the cursor: the page explains it.
+    about: Option<Opt>,
+    /// Seconds the menu has been open, for the previews.
+    clock: f32,
 }
 impl Default for ModuleMenu {
     fn default() -> Self {
@@ -268,6 +293,11 @@ impl Default for ModuleMenu {
             last: None,
             hits: Vec::new(),
             dp: 1.0,
+            held: None,
+            open: None,
+            hsv: [0.0; 3],
+            about: None,
+            clock: 0.0,
         }
     }
 }
@@ -276,6 +306,9 @@ impl ModuleMenu {
         self.page = page;
         self.scroll = 0.0;
         self.scroll_to = 0.0;
+        self.open = None;
+        self.about = None;
+        self.held = None;
         self.hits.clear();
     }
     /// From a module's settings to the tiles; false: there already.
@@ -300,11 +333,43 @@ impl ModuleMenu {
                 opt.cycle(p, right);
                 return Outcome::Changed;
             }
+            // The right button puts a slider or colour back.
+            Hit::Slide(opt, _) | Hit::Pick(opt) if right => {
+                opt.reset(p);
+                self.read(p);
+                return Outcome::Changed;
+            }
             Hit::Tile(opt) => self.turn(Page::Module(opt)),
             _ if right => return Outcome::Nothing,
             Hit::Tab(tab) => {
                 self.tab = tab;
                 self.turn(Page::Tiles);
+            }
+            Hit::Slide(..) | Hit::Square(..) | Hit::Hue(..) => {
+                self.held = Some(hit);
+                self.pull(at, p);
+                return Outcome::Changed;
+            }
+            Hit::Pick(opt) => {
+                self.open = (self.open != Some(opt)).then_some(opt);
+                self.read(p);
+            }
+            Hit::Preset(opt, colour) => {
+                opt.set_colour(p, colour);
+                self.read(p);
+                return Outcome::Changed;
+            }
+            Hit::Reset => {
+                match self.page {
+                    Page::Module(module) => {
+                        for opt in settings_of(module) {
+                            opt.reset(p);
+                        }
+                    }
+                    _ => STYLE.iter().for_each(|opt| opt.reset(p)),
+                }
+                self.read(p);
+                return Outcome::Changed;
             }
             Hit::Style => self.turn(Page::Style),
             Hit::Back => self.turn(Page::Tiles),
@@ -314,12 +379,50 @@ impl ModuleMenu {
         Outcome::Turned
     }
 
+    /// The open picker's hue, saturation and brightness, from the option.
+    fn read(&mut self, p: &Pvp) {
+        if let Some(colour) = self.open.and_then(|o| o.colour(p)) {
+            self.hsv = hsv(colour.argb(), self.hsv[0]);
+        }
+    }
+    /// Takes the held slider or picker to `at` (dp).
+    fn pull(&mut self, at: (f32, f32), p: &mut Pvp) {
+        let part = |a: Area| {
+            let x = ((at.0 - a.x) / a.w).clamp(0.0, 1.0);
+            (x, ((at.1 - a.y) / a.h).clamp(0.0, 1.0))
+        };
+        let opt = match self.held {
+            Some(Hit::Slide(opt, a)) => return opt.slide(p, part(a).0),
+            Some(Hit::Square(opt, a)) => {
+                let (x, y) = part(a);
+                (self.hsv[1], self.hsv[2]) = (x, 1.0 - y);
+                opt
+            }
+            Some(Hit::Hue(opt, a)) => {
+                // Not quite 1: that is red again, at the strip's other end.
+                self.hsv[0] = part(a).0.min(0.999);
+                opt
+            }
+            _ => return,
+        };
+        opt.set_colour(p, Some(Colour::Rgb(rgb(self.hsv))));
+    }
+    /// The mouse moved to `at` in GUI pixels.
+    pub fn drag(&mut self, at: (f32, f32), p: &mut Pvp) {
+        self.pull((at.0 * self.dp, at.1 * self.dp), p);
+    }
+    /// The button is up; true: a slider or picker was held, so the options need saving.
+    pub fn release(&mut self) -> bool {
+        self.held.take().is_some()
+    }
+
     pub fn draw(&mut self, ui: &mut Ui, p: &Pvp) {
         let now = Instant::now();
         let dt = self
             .last
             .replace(now)
             .map_or(1.0, |t| (now - t).as_secs_f32().min(0.1));
+        self.clock += dt;
         self.scroll_to = self.scroll_to.clamp(0.0, self.overflow);
         self.scroll += (self.scroll_to - self.scroll) * (dt * 16.0).min(1.0);
         self.dp = ui.dp_per_gui();
@@ -356,7 +459,8 @@ impl ModuleMenu {
     }
     /// A pill with an icon and a label, its right edge at `right`; returns its left edge.
     fn pill(&mut self, ui: &mut Ui, right: f32, y: f32, name: &str, label: &str, hit: Hit) -> f32 {
-        let w = ui.measure(Face::Medium, 13.0, label) + 46.0;
+        let lead = if name.is_empty() { 14.0 } else { 33.0 };
+        let w = ui.measure(Face::Medium, 13.0, label) + lead + 13.0;
         let a = Area::new(right - w, y, w, 30.0);
         let hover = a.has(ui.cursor);
         let fill = hud_colour(PINK, if hover { 0x4D } else { 0x20 });
@@ -364,8 +468,10 @@ impl ModuleMenu {
         let edge = hud_colour(PINK, if hover { 0xFF } else { 0x66 });
         ui.border(a.x, a.y, a.w, a.h, 15.0, edge);
         let ink = hud_colour(INK, 255);
-        ui.icon(icon(name), a.x + 13.0, a.y + 8.0, 14.0, ink);
-        ui.text_line(Face::Medium, 13.0, 30.0, a.x + 33.0, a.y, ink, label);
+        if !name.is_empty() {
+            ui.icon(icon(name), a.x + 13.0, a.y + 8.0, 14.0, ink);
+        }
+        ui.text_line(Face::Medium, 13.0, 30.0, a.x + lead, a.y, ink, label);
         self.hits.push((a, hit));
         a.x
     }
@@ -535,7 +641,11 @@ impl ModuleMenu {
         let ink = hud_colour(INK, 255);
         let x = back.x + 44.0;
         ui.text_line(Face::SemiBold, 20.0, 30.0, x, back.y, ink, &title);
-        if let Some(opt) = module {
+        if !rows.is_empty() {
+            let reset = lang::get_or("blossom.menu.reset", "Reset");
+            self.pill(ui, close.x - 10.0, close.y, "", &reset, Hit::Reset);
+        }
+        if let Some(opt) = self.about.take().or(module) {
             let text = lang::get_or(opt.description_key(), opt.description());
             let grey = hud_colour(ASH, 255);
             let lines = wrap(ui, &text, 13.0, panel.w - 2.0 * PAD);
@@ -546,16 +656,26 @@ impl ModuleMenu {
         }
         let clip = Area::new(panel.x, panel.y + HEADER, panel.w, panel.h - HEADER - 1.0);
         let start = ui.batch.vertices.len();
-        let list = module.into_iter().chain(rows);
-        let mut count = 0;
-        for (i, opt) in list.enumerate() {
-            count = i + 1;
-            let y = clip.y + i as f32 * (ROW_H + 6.0) - self.scroll;
-            let a = Area::new(panel.x + PAD, y, panel.w - 2.0 * PAD, ROW_H);
+        let previewed = [Opt::Crosshair, Opt::Attack, Opt::Outline, Opt::Hit];
+        let preview = module.filter(|m| previewed.contains(m) && panel.w >= 700.0);
+        let mut w = panel.w - 2.0 * PAD;
+        if preview.is_some() {
+            w -= PREVIEW.0 + 14.0;
+        }
+        let mut height = 0.0;
+        for opt in module.into_iter().chain(rows) {
+            let picker = if self.open == Some(opt) { PICKER_H } else { 0.0 };
+            let y = clip.y + height - self.scroll;
+            let a = Area::new(panel.x + PAD, y, w, ROW_H + picker);
             self.row(ui, p, opt, a, clip, dt);
+            height += a.h + 6.0;
         }
         ui.clip(start, clip.x, clip.y, clip.w, clip.h);
-        self.scrollbar(ui, clip, count as f32 * (ROW_H + 6.0) - 6.0 + PAD);
+        if let Some(module) = preview {
+            let x = panel.x + panel.w - PAD - PREVIEW.0;
+            self.preview(ui, p, module, Area::new(x, clip.y, PREVIEW.0, PREVIEW.1));
+        }
+        self.scrollbar(ui, clip, height - 6.0 + PAD);
     }
 
     fn row(&mut self, ui: &mut Ui, p: &Pvp, opt: Opt, a: Area, clip: Area, dt: f32) {
@@ -563,16 +683,57 @@ impl ModuleMenu {
         if seen.h <= 0.0 {
             return;
         }
+        let head = Area::new(a.x, a.y, a.w, ROW_H);
+        let head_seen = head.within(clip);
+        if self.held.is_none() && seen.has(ui.cursor) {
+            self.about = Some(opt);
+        }
         let [hover, on] = self.ease(opt, seen.has(ui.cursor), active(opt, p), dt);
-        self.hits.push((seen, Hit::Change(opt)));
         let face = mix(hud_colour(0, 0x59), hud_colour(PINK, 0x26), hover);
         ui.rounded(a.x, a.y, a.w, a.h, 10.0, face);
         let edge = mix(hud_colour(WHITE, 0x18), hud_colour(PINK, 0x99), hover);
         ui.border(a.x, a.y, a.w, a.h, 10.0, edge);
         let ink = hud_colour(INK, 255);
         let name = caption(opt);
-        ui.text_line(Face::Medium, 14.0, a.h, a.x + 16.0, a.y, ink, &name);
+        ui.text_line(Face::Medium, 14.0, ROW_H, a.x + 16.0, a.y, ink, &name);
         let right = a.x + a.w - 14.0;
+        if let Some(at) = opt.slider(p) {
+            // The track takes clicks a little past both its ends.
+            let track = Area::new(right - 230.0, a.y, 170.0, ROW_H);
+            let reach = Area::new(track.x - 10.0, a.y, track.w + 20.0, ROW_H);
+            self.hits.push((reach.within(clip), Hit::Slide(opt, track)));
+            let (y, kx) = (a.y + ROW_H / 2.0, track.x + track.w * at);
+            ui.rounded(track.x, y - 3.0, track.w, 6.0, 3.0, hud_colour(WHITE, 0x22));
+            if at > 0.0 {
+                let w = (kx - track.x).max(6.0);
+                ui.rounded(track.x, y - 3.0, w, 6.0, 3.0, hud_colour(PINK, 255));
+            }
+            let held = matches!(self.held, Some(Hit::Slide(o, _)) if o == opt);
+            let r = if held { 9.0 } else { 7.0 + hover };
+            ui.rounded(kx - r, y - r, 2.0 * r, 2.0 * r, r, hud_colour(WHITE, 255));
+            let text = opt.value(p).unwrap_or_default();
+            let tx = right - ui.measure(Face::Medium, 13.0, &text);
+            ui.text_line(Face::Medium, 13.0, ROW_H, tx, a.y, ink, &text);
+            return;
+        }
+        if opt.is_colour().is_some() {
+            self.hits.push((head_seen, Hit::Pick(opt)));
+            let colour = opt.colour(p);
+            let text = colour.map_or_else(
+                || lang::get_or("blossom.menu.off", "Off"),
+                |c| c.label(),
+            );
+            let (x, y) = (right - 40.0, a.y + (ROW_H - 24.0) / 2.0);
+            chip(ui, Area::new(x, y, 40.0, 24.0), 8.0, colour, self.open == Some(opt));
+            let tx = x - 12.0 - ui.measure(Face::Medium, 13.0, &text);
+            ui.text_line(Face::Medium, 13.0, ROW_H, tx, a.y, hud_colour(ASH, 255), &text);
+            if self.open == Some(opt) {
+                let y = a.y + ROW_H + 2.0;
+                self.picker(ui, p, opt, Area::new(a.x + 16.0, y, a.w - 32.0, PICKER_H), clip);
+            }
+            return;
+        }
+        self.hits.push((head_seen, Hit::Change(opt)));
         if opt.switch(p).is_some() {
             let (w, h) = (38.0, 20.0);
             let (x, y) = (right - w, a.y + (a.h - h) / 2.0);
@@ -588,6 +749,119 @@ impl ModuleMenu {
             ui.rounded(right - w, y, w, 28.0, 14.0, hud_colour(WHITE, 0x12));
             ui.border(right - w, y, w, 28.0, 14.0, hud_colour(PINK, 0x66));
             ui.text_line(Face::Medium, 13.0, 28.0, right - w + 13.0, y, ink, &text);
+        }
+    }
+
+    /// The saturation and brightness square over the hue strip, ready colours beside them.
+    fn picker(&mut self, ui: &mut Ui, p: &Pvp, opt: Opt, a: Area, clip: Area) {
+        let [hue, saturation, brightness] = self.hsv;
+        let pure = hud_colour(rgb([hue, 1.0, 1.0]), 255);
+        let white = hud_colour(WHITE, 255);
+        let square = Area::new(a.x, a.y, SQUARE.0, SQUARE.1);
+        let at = [square.x, square.y, square.w, square.h];
+        ui.fade(at, true, white, pure);
+        ui.fade(at, false, hud_colour(0, 0), hud_colour(0, 255));
+        let strip = Area::new(a.x, a.y + SQUARE.1 + 12.0, SQUARE.0, 14.0);
+        let sixth = strip.w / 6.0;
+        for i in 0..6_u8 {
+            let end = |n: u8| hud_colour(rgb([f32::from(n) / 6.0, 1.0, 1.0]), 255);
+            let x = strip.x + f32::from(i) * sixth;
+            ui.fade([x, strip.y, sixth, strip.h], true, end(i), end(i + 1));
+        }
+        for b in [square, strip] {
+            ui.border(b.x, b.y, b.w, b.h, 0.0, hud_colour(WHITE, 0x30));
+        }
+        // The knobs, while the option has a colour to show.
+        if opt.colour(p).is_some() {
+            let knob = |ui: &mut Ui, x: f32, y: f32, colour: u32| {
+                ui.rounded(x - 8.0, y - 8.0, 16.0, 16.0, 8.0, hud_colour(0, 0x80));
+                ui.rounded(x - 7.0, y - 7.0, 14.0, 14.0, 7.0, white);
+                ui.rounded(x - 5.0, y - 5.0, 10.0, 10.0, 5.0, colour);
+            };
+            let x = square.x + square.w * saturation;
+            let y = square.y + square.h * (1.0 - brightness);
+            knob(ui, x, y, hud_colour(rgb(self.hsv), 255));
+            knob(ui, strip.x + strip.w * hue, strip.y + strip.h / 2.0, pure);
+        }
+        self.hits.push((square.within(clip), Hit::Square(opt, square)));
+        self.hits.push((strip.within(clip), Hit::Hue(opt, strip)));
+
+        let left = square.x + square.w + 18.0;
+        let columns = (((a.x + a.w - left + 8.0) / (SWATCH + 8.0)).floor() as usize).clamp(1, 6);
+        // Only the crosshair can invert what is under it.
+        let inverts = matches!(opt, Opt::CrosshairColour | Opt::CrosshairHover);
+        let off = opt.is_colour() == Some(true);
+        let solid = Colour::ALL[usize::from(!inverts)..].iter().copied().map(Some);
+        for (i, colour) in off.then_some(None).into_iter().chain(solid).enumerate() {
+            let x = left + (i % columns) as f32 * (SWATCH + 8.0);
+            let y = a.y + (i / columns) as f32 * (SWATCH + 8.0);
+            let s = Area::new(x, y, SWATCH, SWATCH);
+            let seen = s.within(clip);
+            let lit = opt.colour(p) == colour || seen.has(ui.cursor);
+            chip(ui, s, SWATCH / 2.0, colour, lit);
+            self.hits.push((seen, Hit::Preset(opt, colour)));
+        }
+    }
+
+    /// What a module looks like with its settings, on or off.
+    fn preview(&mut self, ui: &mut Ui, p: &Pvp, module: Opt, a: Area) {
+        ui.rounded(a.x, a.y, a.w, a.h, RADIUS, hud_colour(0x0023_1E26, 255));
+        ui.border(a.x, a.y, a.w, a.h, RADIUS, hud_colour(WHITE, 0x18));
+        let label = lang::get_or("blossom.menu.preview", "Preview");
+        let grey = hud_colour(ASH, 255);
+        ui.text(Face::Medium, 12.0, a.x + 12.0, a.y + 8.0, grey, &label);
+        let (cx, cy) = (a.x + a.w / 2.0, a.y + a.h / 2.0 + 6.0);
+        match module {
+            Opt::Crosshair => crosshair(ui, &p.crosshair, (cx, cy), 3.0),
+            Opt::Attack => {
+                // A sword's cooldown, then a moment ready.
+                let part = (self.clock % 1.6) / 0.9;
+                let k = ui.dp_per_gui();
+                crosshair(ui, &p.crosshair, (cx, cy), k);
+                attack_indicator::draw(ui, &p.attack, part, (cx, cy));
+            }
+            Opt::Outline => {
+                let mut o = p.outline;
+                o.custom = true;
+                if o.rainbow {
+                    o.colour = Colour::rainbow();
+                }
+                let (x, y, side) = (cx - 50.0, cy - 50.0, 100.0);
+                let (light, dark) = (hud_colour(0x008F_8A93, 255), hud_colour(0x0066_616B, 255));
+                ui.fade([x, y, side, side], false, light, dark);
+                if let Some(fill) = o.fill() {
+                    ui.rounded(x, y, side, side, 0.0, hud_colour(fill, (fill >> 24) as u8));
+                }
+                if let Some((line, thick)) = o.stroke() {
+                    let ink = hud_colour(line, (line >> 24) as u8);
+                    let t = thick.max(1.0);
+                    ui.rounded(x - t / 2.0, y - t / 2.0, side + t, t, 0.0, ink);
+                    ui.rounded(x - t / 2.0, y + side - t / 2.0, side + t, t, 0.0, ink);
+                    ui.rounded(x - t / 2.0, y + t / 2.0, t, side - t, 0.0, ink);
+                    ui.rounded(x + side - t / 2.0, y + t / 2.0, t, side - t, 0.0, ink);
+                }
+            }
+            _ => {
+                // A player, hit every second for as long as the game flashes one.
+                let h = p.hit;
+                let colour = if h.rainbow { Colour::rainbow() } else { h.colour };
+                let hurt = self.clock % 1.2 < 0.5;
+                let cover = if hurt { f32::from(h.opacity) / 100.0 } else { 0.0 };
+                let mut part = |x: f32, y: f32, w: f32, h: f32, base: u32| {
+                    let tint = hud_colour(colour.argb(), 255);
+                    let c = mix(hud_colour(base, 255), tint, cover);
+                    ui.rounded(cx + x, cy + y, w, h, 3.0, c);
+                };
+                part(-18.0, -78.0, 36.0, 36.0, 0x00E0_B090);
+                part(-18.0, -78.0, 36.0, 11.0, 0x005A_3A28);
+                part(-10.0, -61.0, 6.0, 5.0, 0x0035_2A45);
+                part(4.0, -61.0, 6.0, 5.0, 0x0035_2A45);
+                part(-18.0, -41.0, 36.0, 54.0, 0x00D8_5C9A);
+                part(-37.0, -41.0, 18.0, 54.0, 0x00E0_B090);
+                part(19.0, -41.0, 18.0, 54.0, 0x00E0_B090);
+                part(-18.0, 14.0, 17.5, 54.0, 0x0043_4A78);
+                part(0.5, 14.0, 17.5, 54.0, 0x0043_4A78);
+            }
         }
     }
 
@@ -611,6 +885,131 @@ impl ModuleMenu {
         }
         *now
     }
+}
+/// The hue, saturation and brightness of a colour; a grey keeps `hue`.
+fn hsv(argb: u32, hue: f32) -> [f32; 3] {
+    let [b, g, r, _] = argb.to_le_bytes().map(|v| f32::from(v) / 255.0);
+    let (hi, lo) = (r.max(g).max(b), r.min(g).min(b));
+    let span = hi - lo;
+    if span <= 0.0 {
+        return [hue, 0.0, hi];
+    }
+    let sixths = if hi == r {
+        (g - b) / span
+    } else if hi == g {
+        (b - r) / span + 2.0
+    } else {
+        (r - g) / span + 4.0
+    };
+    [(sixths / 6.0).rem_euclid(1.0), span / hi, hi]
+}
+fn rgb([hue, saturation, brightness]: [f32; 3]) -> u32 {
+    let [r, g, b] = [0.0, 2.0 / 3.0, 1.0 / 3.0].map(|shift: f32| {
+        let pure = (((hue + shift).rem_euclid(1.0) * 6.0 - 3.0).abs() - 1.0).clamp(0.0, 1.0);
+        ((1.0 - saturation + saturation * pure) * brightness * 255.0).round() as u32
+    });
+    r << 16 | g << 8 | b
+}
+/// A colour's swatch; off is struck through, `Inverted` half dark.
+fn chip(ui: &mut Ui, a: Area, r: f32, colour: Option<Colour>, lit: bool) {
+    let white = hud_colour(WHITE, 255);
+    match colour {
+        None => {
+            ui.rounded(a.x, a.y, a.w, a.h, r, hud_colour(WHITE, 0x12));
+            let (x, y) = (a.x + a.w / 2.0 - 6.0, a.y + a.h / 2.0 - 6.0);
+            ui.icon(icon("x"), x, y, 12.0, hud_colour(ASH, 255));
+        }
+        Some(colour) => {
+            ui.rounded(a.x, a.y, a.w, a.h, r, hud_colour(colour.argb(), 255));
+            if colour == Colour::Inverted {
+                let (w, h) = (a.w / 2.0, a.h / 2.0);
+                let (x, y) = (a.x + w / 2.0, a.y + h / 2.0);
+                ui.rounded(x, y, w, h, r / 2.0, hud_colour(0x0020_1C22, 255));
+            }
+        }
+    }
+    let edge = if lit { white } else { hud_colour(WHITE, 0x40) };
+    ui.border(a.x, a.y, a.w, a.h, r, edge);
+    if lit {
+        let around = hud_colour(WHITE, 0x80);
+        ui.border(a.x - 2.0, a.y - 2.0, a.w + 4.0, a.h + 4.0, r + 2.0, around);
+    }
+}
+/// The crosshair with `k` dp to its pixel, its middle one on `centre`.
+fn crosshair(ui: &mut Ui, c: &pvp::Crosshair, (cx, cy): (f32, f32), k: f32) {
+    let mask = c.mask();
+    let mut runs = |mask: &pvp::Mask, ink: u32| {
+        for (x0, y, x1) in mask.runs() {
+            let (x, y) = (cx + (x0 as f32 - 0.5) * k, cy + (y as f32 - 0.5) * k);
+            ui.rounded(x, y, (x1 - x0) as f32 * k, k, 0.0, ink);
+        }
+    };
+    if c.outline {
+        runs(&mask.rim(), hud_colour(0, 255));
+    }
+    runs(&mask, hud_colour(c.colour.argb(), 255));
+}
+/// The HUD editor over the game: a frame around every widget (`true`: the held or hovered
+/// one), the lines the dragged one snapped to, and the hint over Reset and Done. Everything
+/// is in GUI pixels; returns the two buttons' boxes.
+pub fn draw_editor(
+    ui: &mut Ui,
+    widgets: &[([f32; 4], bool)],
+    guides: (Option<f32>, Option<f32>),
+) -> [[f32; 4]; 2] {
+    let k = ui.dp_per_gui();
+    let pink = hud_colour(PINK, 255);
+    for &([x, y, w, h], hot) in widgets {
+        let a = Area::new(x * k - 3.0, y * k - 3.0, w * k + 6.0, h * k + 6.0);
+        let (fill, edge) = if hot {
+            (hud_colour(PINK, 0x30), pink)
+        } else {
+            (hud_colour(WHITE, 0x0C), hud_colour(WHITE, 0x70))
+        };
+        ui.rounded(a.x, a.y, a.w, a.h, 5.0, fill);
+        ui.border(a.x, a.y, a.w, a.h, 5.0, edge);
+    }
+    if let Some(x) = guides.0 {
+        ui.rounded(x * k, 0.0, 1.0, ui.h, 0.0, pink);
+    }
+    if let Some(y) = guides.1 {
+        ui.rounded(0.0, y * k, ui.w, 1.0, 0.0, pink);
+    }
+    let hint = lang::get_or(
+        "horizon.pvp.editor.hint",
+        "Drag widgets, wheel to resize, right click to put one back",
+    );
+    let labels = [
+        lang::get_or("blossom.menu.reset", "Reset"),
+        lang::get_or("gui.done", "Done"),
+    ];
+    let hint_w = ui.measure(Face::Regular, 13.0, &hint);
+    let widths = labels.each_ref().map(|l| ui.measure(Face::Medium, 13.0, l) + 40.0);
+    let buttons = widths[0] + widths[1] + 10.0;
+    let (w, h) = (hint_w.max(buttons) + 40.0, 92.0);
+    let (x, y) = ((ui.w - w) / 2.0, (ui.h - h) / 2.0);
+    ui.glass(x, y, w, h, 16.0, 8.0);
+    ui.rounded(x, y, w, h, 16.0, hud_colour(0x0008_0809, 0xC4));
+    ui.border(x, y, w, h, 16.0, hud_colour(WHITE, 0x24));
+    let mid = ui.w / 2.0;
+    ui.text_centered(Face::Regular, 13.0, mid, y + 14.0, hud_colour(0x00CF_C6CB, 255), &hint);
+    let mut bx = mid - buttons / 2.0;
+    let mut out = [[0.0; 4]; 2];
+    for (i, label) in labels.iter().enumerate() {
+        let b = Area::new(bx, y + 46.0, widths[i], 32.0);
+        let hover = b.has(ui.cursor);
+        let fill = match (i, hover) {
+            (1, _) => hud_colour(PINK, if hover { 0xFF } else { 0xB0 }),
+            _ => hud_colour(WHITE, if hover { 0x2C } else { 0x12 }),
+        };
+        ui.rounded(b.x, b.y, b.w, b.h, 16.0, fill);
+        ui.border(b.x, b.y, b.w, b.h, 16.0, hud_colour(if i == 1 { PINK } else { WHITE }, 0x40));
+        let ink = hud_colour(INK, 255);
+        ui.text_line(Face::Medium, 13.0, b.h, b.x + 20.0, b.y, ink, label);
+        out[i] = [b.x / k, b.y / k, b.w / k, b.h / k];
+        bx += widths[i] + 10.0;
+    }
+    out
 }
 fn wrap(ui: &Ui, text: &str, size: f32, room: f32) -> Vec<String> {
     let mut lines = vec![String::new()];
@@ -644,6 +1043,26 @@ mod tests {
             let setting = modules.iter().any(|(_, m)| settings_of(*m).contains(&opt));
             assert!(tile || setting || STYLE.contains(&opt), "{opt:?}");
         }
+    }
+    #[test]
+    fn a_colour_survives_the_picker() {
+        for c in [0x00FF_4FAB, 0x0012_34F6, 0x0040_FF40, 0x0080_8080, 0, 0x00FF_FFFF] {
+            assert_eq!(rgb(hsv(c, 0.3)), c, "{c:06x}");
+        }
+    }
+    #[test]
+    fn a_slider_follows_the_mouse_until_it_is_let_go() {
+        let mut menu = ModuleMenu::default();
+        let track = Area::new(100.0, 0.0, 100.0, 44.0);
+        menu.hits.push((track, Hit::Slide(Opt::AttackSize, track)));
+        let mut p = Pvp::default();
+        menu.press((100.0, 5.0), false, &mut p);
+        assert_eq!(p.attack.size, 50);
+        menu.drag((900.0, 90.0), &mut p);
+        assert_eq!(p.attack.size, 200);
+        assert!(menu.release() && !menu.release());
+        menu.drag((100.0, 5.0), &mut p);
+        assert_eq!(p.attack.size, 200);
     }
     #[test]
     fn every_icon_has_a_mask() {

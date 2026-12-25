@@ -180,6 +180,8 @@ enum Key {
     Corner(u16, bool),
     /// An icon of the module menu, this many pixels wide.
     Icon(u16, u16),
+    /// A ring's radius and thickness in quarter pixels, and how much of it, in [`RING_STEPS`].
+    Ring(u16, u16, u8),
 }
 #[derive(Clone, Copy)]
 struct Cached {
@@ -319,6 +321,35 @@ impl Cache {
         }
         made
     }
+    /// A ring clockwise from the top, 4x4 supersampled.
+    fn ring(&mut self, atlas: &HudAtlas, r4: u16, thick4: u16, steps: u8) -> Option<Rect> {
+        let key = Key::Ring(r4, thick4, steps);
+        if let Some(c) = self.entries.get(&key) {
+            return c.rect;
+        }
+        let (r, half) = (f32::from(r4) / 4.0, f32::from(thick4) / 8.0);
+        let n = ring_side(r4, thick4);
+        let middle = n as f32 / 2.0;
+        let end = f32::from(steps) / f32::from(RING_STEPS);
+        let mut alpha = vec![0.0; (n * n) as usize];
+        for (i, a) in alpha.iter_mut().enumerate() {
+            let (px, py) = ((i as u32 % n) as f32, (i as u32 / n) as f32);
+            for s in 0..16 {
+                let x = px + ((s % 4) as f32 + 0.5) / 4.0 - middle;
+                let y = py + ((s / 4) as f32 + 0.5) / 4.0 - middle;
+                let turn = x.atan2(-y).rem_euclid(std::f32::consts::TAU) / std::f32::consts::TAU;
+                if (x.hypot(y) - r).abs() <= half && turn <= end {
+                    *a += 1.0 / 16.0;
+                }
+            }
+        }
+        let rect = self.upload(atlas, n, n, &alpha);
+        if rect.is_some() {
+            let (left, top) = (0.0, 0.0);
+            self.entries.insert(key, Cached { rect, left, top });
+        }
+        rect
+    }
     /// Icon `index` of the module menu, its mask averaged down to `side` pixels.
     fn icon(&mut self, atlas: &HudAtlas, index: usize, side: u16) -> Option<Rect> {
         use crate::module_menu::{ICON_MASKS, ICON_SIDE};
@@ -397,6 +428,12 @@ impl Cache {
         }
         rect
     }
+}
+
+const RING_STEPS: u8 = 60;
+/// The side of a ring's picture in pixels.
+fn ring_side(r4: u16, thick4: u16) -> u32 {
+    ((f32::from(r4) / 4.0 + f32::from(thick4) / 8.0) * 2.0).ceil() as u32 + 2
 }
 
 /// One frame of design-system drawing, in dp: the
@@ -591,6 +628,37 @@ impl<'a> Ui<'a> {
             self.corner_quad(rect, x1 - r, cy, r, (true, !top), color);
         }
     }
+    /// `part` of a ring around a point, clockwise from the top; `r` is its line's middle.
+    pub(crate) fn ring(&mut self, cx: f32, cy: f32, r: f32, thick: f32, part: f32, color: u32) {
+        let steps = (part.clamp(0.0, 1.0) * f32::from(RING_STEPS)).round() as u8;
+        if steps == 0 || color >> 24 == 0 {
+            return;
+        }
+        let quarters = |v: f32| (v * self.density * 4.0).round().clamp(4.0, 1600.0) as u16;
+        let (r4, thick4) = (quarters(r), quarters(thick));
+        let atlas = self.atlas;
+        if let Some(rect) = with_cache(atlas, |c| c.ring(atlas, r4, thick4, steps)) {
+            let n = ring_side(r4, thick4) as f32;
+            let x = (cx * self.density - n / 2.0).round();
+            let y = (cy * self.density - n / 2.0).round();
+            let s = self.scale;
+            self.batch.rect_uv(x / s, y / s, n / s, n / s, rect, color);
+        }
+    }
+    /// A rectangle fading from `from` to `to`, down or (`across`) to the right.
+    pub(crate) fn fade(&mut self, [x, y, w, h]: [f32; 4], across: bool, from: u32, to: u32) {
+        let start = self.batch.vertices.len();
+        let (x0, y0) = (self.px_x(x), self.px_y(y));
+        let (x1, y1) = (self.px_x(x + w), self.px_y(y + h));
+        self.raw_fill(x0, y0, x1, y1, from);
+        let ends = if across { x0 + x1 } else { y0 + y1 };
+        let middle = ends / 2.0 / self.scale;
+        for v in &mut self.batch.vertices[start..] {
+            if v.pos[usize::from(!across)] > middle {
+                v.color = to;
+            }
+        }
+    }
     /// Blurs the game behind a rounded rectangle.
     pub(crate) fn glass(&mut self, x: f32, y: f32, w: f32, h: f32, radius: f32, strength: f32) {
         let k = self.density / self.scale;
@@ -605,7 +673,7 @@ impl<'a> Ui<'a> {
         self.batch.clip_since(start, x * k, y * k, x1, y1);
     }
     /// How many dp a GUI pixel is.
-    pub(crate) fn dp_per_gui(&self) -> f32 {
+    pub fn dp_per_gui(&self) -> f32 {
         self.scale / self.density
     }
     /// An icon of the module menu, `side` dp wide.

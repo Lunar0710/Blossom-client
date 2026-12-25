@@ -31,8 +31,15 @@ Each feature is built from what it visibly does, never from another client's or 
 - Its first settings draw vanilla's crosshair: a 15-pixel cross, one pixel thick, inverting what is under it.
 - Colour on entities: another colour while the crosshair is on a living entity, the same target vanilla's
   attack indicator reads (`crosshairPickEntity`).
-- The attack indicator, the F3 axes and the spectator rules stay vanilla's; only the sprite is replaced.
+- Vanilla's attack indicator (without the module below), the F3 axes and the spectator rules stay vanilla's; only the sprite is replaced.
 - Cost: the pixels are worked out once per settings change (`CrosshairCache`); a frame adds a few quads.
+
+## Attack indicator (`attack`, default off)
+
+- The attack cooldown at the crosshair as a bar, a ring or a percentage, in place of vanilla's indicator (at the
+  crosshair and the hotbar). Size, distance, colour, a second colour once charged, opacity, a dark track, and
+  whether it stays while charged. It reads the strength vanilla's indicator shows.
+- Code: `attack_indicator.rs`, drawn the same in the module menu's preview.
 
 ## Block outline (`outline`, default off)
 
@@ -101,8 +108,8 @@ percent, 50 to 200). Widgets without such a line keep their corner. `pvp_hud::La
 **HUD editor**: the **Edit HUD** button on the PvP & HUD page beside the preset (in a world), or the **HUD editor key** (unbound by
 default). The game pauses where it can; each widget that is on gets a frame. Drag one anywhere: it snaps to the
 screen's edges and middle and to the other widgets' edges (the guides show where). The mouse wheel over a widget
-scales it by 10%, a right click puts it back in its corner at 100%, and the buttons set the text colour, shadow,
-background and its opacity, put every widget back in its corner at 100% (Reset), or close the editor (Esc too). The layout is saved when it closes.
+scales it by 10%, a right click puts it back in its corner at 100%, and the buttons put every
+widget back in its corner at 100% (Reset) or close the editor (Done, Esc too). The layout is saved when it closes.
 Code: `game/interface/hud_editor.rs`.
 
 ## Enchantment levels as numbers (`numericEnchants`, default off)

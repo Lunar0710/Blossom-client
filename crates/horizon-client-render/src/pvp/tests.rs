@@ -265,6 +265,7 @@ fn outline_and_hit_colours_default_to_vanillas() {
         custom: true,
         colour: Colour::Cyan,
         opacity: 100,
+        rainbow: false,
     };
     assert_eq!(cyan.texel().to_le_bytes(), [0x40, 0xFF, 0xFF, 0]);
     let mut p = Pvp::default();

@@ -22,6 +22,8 @@ pub enum Colour {
     Blue,
     Magenta,
     Black,
+    /// Any other, picked in the module menu (`0xRRGGBB`).
+    Rgb(u32),
 }
 impl Colour {
     pub const ALL: [Colour; 10] = [
@@ -48,6 +50,7 @@ impl Colour {
             Colour::Blue => "blue",
             Colour::Magenta => "magenta",
             Colour::Black => "black",
+            Colour::Rgb(_) => "custom",
         }
     }
     fn english(self) -> &'static str {
@@ -62,10 +65,14 @@ impl Colour {
             Colour::Blue => "Blue",
             Colour::Magenta => "Pink",
             Colour::Black => "Black",
+            Colour::Rgb(_) => "Custom",
         }
     }
     /// The name in the current language.
     pub fn label(self) -> String {
+        if let Colour::Rgb(rgb) = self {
+            return format!("#{rgb:06X}");
+        }
         crate::lang::get_or(
             &format!("horizon.pvp.colour.{}", self.name()),
             self.english(),
@@ -83,10 +90,35 @@ impl Colour {
             Colour::Blue => 0xFF40_80FF,
             Colour::Magenta => 0xFFFF_4FAB,
             Colour::Black => 0xFF00_0000,
+            Colour::Rgb(rgb) => 0xFF00_0000 | rgb,
         }
     }
     fn parse(s: &str) -> Option<Colour> {
+        if let Some(hex) = s.strip_prefix('#') {
+            let rgb = u32::from_str_radix(hex, 16).ok()?;
+            return (rgb <= 0x00FF_FFFF).then_some(Colour::Rgb(rgb));
+        }
         Self::ALL.into_iter().find(|c| c.name() == s)
+    }
+    /// What the options file holds: its name, or `#rrggbb`.
+    fn saved(self) -> String {
+        match self {
+            Colour::Rgb(rgb) => format!("#{rgb:06x}"),
+            c => c.name().into(),
+        }
+    }
+    /// Red to red through every hue, `hue` from 0 to 1.
+    pub fn of_hue(hue: f32) -> Colour {
+        let part = |shift: f32| {
+            let h = (hue + shift).rem_euclid(1.0) * 6.0;
+            (((h - 3.0).abs() - 1.0).clamp(0.0, 1.0) * 255.0).round() as u32
+        };
+        Colour::Rgb(part(0.0) << 16 | part(2.0 / 3.0) << 8 | part(1.0 / 3.0))
+    }
+    /// Where the rainbow is now: once around in four seconds.
+    pub fn rainbow() -> Colour {
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        Colour::of_hue(now.map_or(0.0, |t| (t.as_millis() % 4000) as f32 / 4000.0))
     }
     fn step(self, back: bool) -> Colour {
         step(&Self::ALL, self, back)
@@ -459,6 +491,8 @@ pub struct Outline {
     pub thickness: u8,
     /// The block's faces tinted with this colour, lightly.
     pub fill: Option<Colour>,
+    /// The colour goes through every hue.
+    pub rainbow: bool,
 }
 pub const OPACITIES: (u8, u8) = (10, 100);
 pub const OUTLINE_THICKNESSES: (u8, u8) = (1, 4);
@@ -472,6 +506,7 @@ impl Default for Outline {
             opacity: 40,
             thickness: 1,
             fill: None,
+            rainbow: false,
         }
     }
 }
@@ -499,6 +534,8 @@ pub struct Hit {
     pub colour: Colour,
     /// How much of the colour covers the entity, in percent.
     pub opacity: u8,
+    /// The colour goes through every hue.
+    pub rainbow: bool,
 }
 pub const HIT_OPACITIES: (u8, u8) = (0, 100);
 impl Default for Hit {
@@ -507,6 +544,7 @@ impl Default for Hit {
             custom: false,
             colour: Colour::Red,
             opacity: 30,
+            rainbow: false,
         }
     }
 }
@@ -742,6 +780,75 @@ impl Tweaks {
     }
 }
 
+/// How the attack indicator module shows the cooldown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackStyle {
+    Bar,
+    Ring,
+    Percent,
+}
+impl AttackStyle {
+    pub const ALL: [AttackStyle; 3] = [AttackStyle::Bar, AttackStyle::Ring, AttackStyle::Percent];
+    pub fn name(self) -> &'static str {
+        match self {
+            AttackStyle::Bar => "bar",
+            AttackStyle::Ring => "ring",
+            AttackStyle::Percent => "percent",
+        }
+    }
+    fn english(self) -> &'static str {
+        match self {
+            AttackStyle::Bar => "Bar",
+            AttackStyle::Ring => "Ring",
+            AttackStyle::Percent => "Percent",
+        }
+    }
+    pub fn label(self) -> String {
+        crate::lang::get_or(
+            &format!("horizon.pvp.attack.{}", self.name()),
+            self.english(),
+        )
+    }
+    fn parse(s: &str) -> Option<AttackStyle> {
+        Self::ALL.into_iter().find(|c| c.name() == s)
+    }
+}
+/// The attack indicator module: the attack cooldown at the crosshair, in place of vanilla's.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Attack {
+    pub custom: bool,
+    pub style: AttackStyle,
+    /// In percent.
+    pub size: u8,
+    /// How far from the crosshair it sits.
+    pub distance: u8,
+    pub colour: Colour,
+    /// The colour once the attack is ready; `None` keeps `colour`.
+    pub ready: Option<Colour>,
+    pub opacity: u8,
+    /// A dark track behind it.
+    pub track: bool,
+    /// Stays while the attack is ready.
+    pub always: bool,
+}
+pub const ATTACK_SIZES: (u8, u8) = (50, 200);
+pub const ATTACK_DISTANCES: (u8, u8) = (0, 40);
+impl Default for Attack {
+    fn default() -> Self {
+        Self {
+            custom: false,
+            style: AttackStyle::Bar,
+            size: 100,
+            distance: 14,
+            colour: Colour::White,
+            ready: Some(Colour::Magenta),
+            opacity: 100,
+            track: true,
+            always: true,
+        }
+    }
+}
+
 /// Chat options.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ChatOptions {
@@ -776,6 +883,7 @@ pub struct Pvp {
     pub crosshair: Crosshair,
     pub outline: Outline,
     pub hit: Hit,
+    pub attack: Attack,
     pub hud: Hud,
     pub tweaks: Tweaks,
     pub chat: ChatOptions,
@@ -793,6 +901,7 @@ impl Default for Pvp {
             crosshair: Crosshair::default(),
             outline: Outline::default(),
             hit: Hit::default(),
+            attack: Attack::default(),
             hud: Hud::default(),
             tweaks: Tweaks::default(),
             chat: ChatOptions::default(),
@@ -817,7 +926,7 @@ impl Pvp {
     pub fn parse_line(&mut self, key: &str, value: &str) -> bool {
         let c = &mut self.crosshair;
         let (o, h, u) = (&mut self.outline, &mut self.hit, &mut self.hud);
-        let t = &mut self.tweaks;
+        let (t, a) = (&mut self.tweaks, &mut self.attack);
         match key {
             "crosshair" => c.custom = flag(value, c.custom),
             "crosshairShape" => c.shape = Shape::parse(value).unwrap_or(c.shape),
@@ -833,6 +942,22 @@ impl Pvp {
                     v => Colour::parse(v).or(c.hover),
                 }
             }
+            "attack" => a.custom = flag(value, a.custom),
+            "attackStyle" => a.style = AttackStyle::parse(value).unwrap_or(a.style),
+            "attackSize" => a.size = num(value, ATTACK_SIZES, a.size),
+            "attackDistance" => a.distance = num(value, ATTACK_DISTANCES, a.distance),
+            "attackColour" => a.colour = Colour::parse(value).unwrap_or(a.colour),
+            "attackReady" => {
+                a.ready = match value {
+                    "off" => None,
+                    v => Colour::parse(v).or(a.ready),
+                }
+            }
+            "attackOpacity" => a.opacity = num(value, OPACITIES, a.opacity),
+            "attackTrack" => a.track = flag(value, a.track),
+            "attackAlways" => a.always = flag(value, a.always),
+            "outlineRainbow" => o.rainbow = flag(value, o.rainbow),
+            "hitRainbow" => h.rainbow = flag(value, h.rainbow),
             "outline" => o.custom = flag(value, o.custom),
             "outlineColour" => o.colour = Colour::parse(value).unwrap_or(o.colour),
             "outlineOpacity" => o.opacity = num(value, OPACITIES, o.opacity),
@@ -928,6 +1053,23 @@ impl Pvp {
     /// The PvP lines of `horizon-extras.txt`.
     pub fn serialize(&self, out: &mut String) {
         use std::fmt::Write;
+        let off_or = |c: Option<Colour>| c.map_or_else(|| "off".to_owned(), Colour::saved);
+        let a = &self.attack;
+        let _ = write!(
+            out,
+            "attack:{}\nattackStyle:{}\nattackSize:{}\nattackDistance:{}\nattackColour:{}\nattackReady:{}\nattackOpacity:{}\nattackTrack:{}\nattackAlways:{}\noutlineRainbow:{}\nhitRainbow:{}\n",
+            a.custom,
+            a.style.name(),
+            a.size,
+            a.distance,
+            a.colour.saved(),
+            off_or(a.ready),
+            a.opacity,
+            a.track,
+            a.always,
+            self.outline.rainbow,
+            self.hit.rainbow,
+        );
         let c = &self.crosshair;
         let _ = write!(
             out,
@@ -937,22 +1079,22 @@ impl Pvp {
             c.size,
             c.gap,
             c.thickness,
-            c.colour.name(),
+            c.colour.saved(),
             c.outline,
             c.dot,
-            c.hover.map_or("off", Colour::name),
+            off_or(c.hover),
         );
         let (o, h) = (&self.outline, &self.hit);
         let _ = write!(
             out,
             "outline:{}\noutlineColour:{}\noutlineOpacity:{}\noutlineThickness:{}\noutlineFill:{}\nhit:{}\nhitColour:{}\nhitOpacity:{}\n",
             o.custom,
-            o.colour.name(),
+            o.colour.saved(),
             o.opacity,
             o.thickness,
-            o.fill.map_or("off", Colour::name),
+            off_or(o.fill),
             h.custom,
-            h.colour.name(),
+            h.colour.saved(),
             h.opacity,
         );
         let u = &self.hud;
@@ -1004,7 +1146,7 @@ impl Pvp {
             out,
             "hudOpacity:{}\nhudTextColour:{}\nhudShadow:{}\n",
             u.opacity,
-            u.text.name(),
+            u.text.saved(),
             u.shadow,
         );
         self.layout.serialize(out);
@@ -1017,7 +1159,7 @@ impl Pvp {
             t.fire_lower,
             t.shield_size,
             t.totem_size,
-            t.glint.map_or("off", Colour::name),
+            off_or(t.glint),
             t.clear_water,
             t.clear_lava,
             t.sneak_snap,
@@ -1093,7 +1235,7 @@ macro_rules! opts {
     };
 }
 opts! {
-    Crosshair, "crosshair", "Custom crosshair",
+    Crosshair, "crosshair", "Crosshair",
         "Draws your own crosshair instead of vanilla's. Its first settings look like vanilla's.";
     CrosshairShape, "crosshair_shape", "Shape", "A cross, a T, an X, a circle, a square or only a dot.";
     CrosshairSize, "crosshair_size", "Size", "The length of each arm, in GUI pixels.";
@@ -1105,15 +1247,27 @@ opts! {
     CrosshairDot, "crosshair_dot", "Centre dot", "A dot in the middle of the crosshair.";
     CrosshairHover, "crosshair_hover", "Colour on entities",
         "Another colour while the crosshair is over a mob or a player you could hit, as vanilla's attack indicator knows it.";
-    Outline, "outline", "Custom block outline", "Changes the outline around the block you look at.";
+    Attack, "attack", "Attack indicator",
+        "Shows how far your attack has charged, at the crosshair, in place of vanilla's indicator.";
+    AttackStyle, "attack_style", "Style", "A bar under the crosshair, a ring around it, or the percentage.";
+    AttackSize, "attack_size", "Size", "How big the indicator is.";
+    AttackDistance, "attack_distance", "Distance", "How far from the crosshair the indicator sits.";
+    AttackColour, "attack_colour", "Colour", "The colour while the attack charges.";
+    AttackReady, "attack_ready", "Colour when ready", "Another colour once the attack is fully charged.";
+    AttackOpacity, "attack_opacity", "Opacity", "How solid the indicator is.";
+    AttackTrack, "attack_track", "Dark track", "A dark track behind the indicator, so it shows on any background.";
+    AttackAlways, "attack_always", "Stay when ready", "Keeps the indicator on screen while the attack is charged.";
+    Outline, "outline", "Block outline", "Changes the outline around the block you look at.";
     OutlineColour, "outline_colour", "Colour", "The outline's colour. Black at 40% is vanilla's.";
     OutlineOpacity, "outline_opacity", "Opacity", "How solid the outline is.";
     OutlineThickness, "outline_thickness", "Thickness", "The outline's width, in times vanilla's.";
     OutlineFill, "outline_fill", "Fill", "Tints the faces of the block you look at, lightly.";
-    Hit, "hit", "Custom hit colour",
+    OutlineRainbow, "outline_rainbow", "Rainbow", "The outline goes through every colour.";
+    Hit, "hit", "Hit colour",
         "Changes the colour mobs and players flash when they are hurt. Red at 30% is vanilla's.";
     HitColour, "hit_colour", "Colour", "The colour hurt mobs and players flash.";
     HitOpacity, "hit_opacity", "Opacity", "How much of the colour covers them.";
+    HitRainbow, "hit_rainbow", "Rainbow", "The hit colour goes through every colour.";
     HudArmour, "hud_armour", "Armour",
         "The armour you wear, head first, with how many uses each piece has left.";
     HudArmourCorner, "hud_armour_corner", "Armour corner", "Where the armour shows.";
@@ -1211,6 +1365,21 @@ pub fn rows() -> Vec<Result<Opt, &'static str>> {
         ]
         .map(Ok),
     );
+    rows.push(Err("horizon.pvp.header.attack"));
+    rows.extend(
+        [
+            Attack,
+            AttackStyle,
+            AttackSize,
+            AttackDistance,
+            AttackColour,
+            AttackReady,
+            AttackOpacity,
+            AttackTrack,
+            AttackAlways,
+        ]
+        .map(Ok),
+    );
     rows.push(Err("horizon.pvp.header.outline"));
     rows.extend(
         [
@@ -1219,11 +1388,12 @@ pub fn rows() -> Vec<Result<Opt, &'static str>> {
             OutlineOpacity,
             OutlineThickness,
             OutlineFill,
+            OutlineRainbow,
         ]
         .map(Ok),
     );
     rows.push(Err("horizon.pvp.header.hit"));
-    rows.extend([Hit, HitColour, HitOpacity].map(Ok));
+    rows.extend([Hit, HitColour, HitOpacity, HitRainbow].map(Ok));
     rows.push(Err("horizon.pvp.header.hud"));
     rows.extend(
         [
@@ -1291,9 +1461,13 @@ impl Opt {
     pub fn parent(self) -> Option<Opt> {
         use Opt::*;
         match self {
-            Crosshair | Outline | Hit => None,
-            OutlineColour | OutlineOpacity | OutlineThickness | OutlineFill => Some(Outline),
-            HitColour | HitOpacity => Some(Hit),
+            Crosshair | Outline | Hit | Attack => None,
+            AttackStyle | AttackSize | AttackDistance | AttackColour | AttackReady
+            | AttackOpacity | AttackTrack | AttackAlways => Some(Attack),
+            OutlineColour | OutlineOpacity | OutlineThickness | OutlineFill | OutlineRainbow => {
+                Some(Outline)
+            }
+            HitColour | HitOpacity | HitRainbow => Some(Hit),
             HudArmour | HudEffects | HudHeld | HudPing | HudCoords | HudServer | HudCombo
             | HudFps | HudCps | HudKeys | HudClock | HudReach | HudSpeed | HudBackground
             | HudTextColour | HudShadow | HudEditorKey | NumericEnchants => None,
@@ -1327,6 +1501,11 @@ impl Opt {
             Opt::CrosshairDot => c.dot,
             Opt::Outline => p.outline.custom,
             Opt::Hit => p.hit.custom,
+            Opt::HitRainbow => p.hit.rainbow,
+            Opt::OutlineRainbow => p.outline.rainbow,
+            Opt::Attack => p.attack.custom,
+            Opt::AttackTrack => p.attack.track,
+            Opt::AttackAlways => p.attack.always,
             Opt::HudArmour => p.hud.armour,
             Opt::HudArmourPercent => p.hud.armour_percent,
             Opt::HudEffects => p.hud.effects,
@@ -1379,6 +1558,15 @@ impl Opt {
                 None => crate::lang::get_or("Off", "Off"),
             },
             Opt::HitColour => p.hit.colour.label(),
+            Opt::AttackStyle => p.attack.style.label(),
+            Opt::AttackSize => format!("{}%", p.attack.size),
+            Opt::AttackDistance => p.attack.distance.to_string(),
+            Opt::AttackColour => p.attack.colour.label(),
+            Opt::AttackReady => match p.attack.ready {
+                Some(colour) => colour.label(),
+                None => crate::lang::get_or("Off", "Off"),
+            },
+            Opt::AttackOpacity => format!("{}%", p.attack.opacity),
             Opt::HitOpacity => format!("{}%", p.hit.opacity),
             Opt::HudArmourCorner => corner_label(p.hud.armour_corner),
             Opt::HudEffectsCorner => corner_label(p.hud.effects_corner),
@@ -1418,11 +1606,110 @@ impl Opt {
             _ => return None,
         })
     }
+    /// A number the module menu shows as a slider: where it is kept, its bounds and its step.
+    fn number(self, p: &mut Pvp) -> Option<(&mut u8, (u8, u8), u8)> {
+        let c = &mut p.crosshair;
+        Some(match self {
+            Opt::CrosshairSize => (&mut c.size, SIZES, 1),
+            Opt::CrosshairGap => (&mut c.gap, GAPS, 1),
+            Opt::CrosshairThickness => (&mut c.thickness, THICKNESSES, 1),
+            Opt::AttackSize => (&mut p.attack.size, ATTACK_SIZES, 5),
+            Opt::AttackDistance => (&mut p.attack.distance, ATTACK_DISTANCES, 1),
+            Opt::AttackOpacity => (&mut p.attack.opacity, OPACITIES, 5),
+            Opt::OutlineOpacity => (&mut p.outline.opacity, OPACITIES, 5),
+            Opt::OutlineThickness => (&mut p.outline.thickness, OUTLINE_THICKNESSES, 1),
+            Opt::HitOpacity => (&mut p.hit.opacity, HIT_OPACITIES, 5),
+            Opt::HudOpacity => (&mut p.hud.opacity, HUD_OPACITIES, 5),
+            Opt::FireLower => (&mut p.tweaks.fire_lower, FIRE_LOWER, 5),
+            Opt::ShieldSize => (&mut p.tweaks.shield_size, SHIELD_SIZES, 5),
+            Opt::TotemSize => (&mut p.tweaks.totem_size, TOTEM_SIZES, 5),
+            _ => return None,
+        })
+    }
+    /// Where a slider's knob is, 0 to 1; `None` for an option without one.
+    pub fn slider(self, p: &Pvp) -> Option<f32> {
+        let mut p = p.clone();
+        let (v, (lo, hi), _) = self.number(&mut p)?;
+        Some(f32::from(*v - lo) / f32::from(hi - lo))
+    }
+    /// Moves a slider's knob, onto the nearest step.
+    pub fn slide(self, p: &mut Pvp, to: f32) {
+        if let Some((v, (lo, hi), by)) = self.number(p) {
+            let steps = (f32::from(hi - lo) * to.clamp(0.0, 1.0) / f32::from(by)).round() as u8;
+            *v = lo.saturating_add(steps.saturating_mul(by)).min(hi);
+        }
+    }
+    /// Whether the option is a colour, and whether it can be off.
+    pub fn is_colour(self) -> Option<bool> {
+        Some(match self {
+            Opt::CrosshairColour
+            | Opt::AttackColour
+            | Opt::OutlineColour
+            | Opt::HitColour
+            | Opt::HudTextColour => false,
+            Opt::CrosshairHover | Opt::AttackReady | Opt::OutlineFill | Opt::GlintColour => true,
+            _ => return None,
+        })
+    }
+    pub fn colour(self, p: &Pvp) -> Option<Colour> {
+        match self {
+            Opt::CrosshairColour => Some(p.crosshair.colour),
+            Opt::CrosshairHover => p.crosshair.hover,
+            Opt::AttackColour => Some(p.attack.colour),
+            Opt::AttackReady => p.attack.ready,
+            Opt::OutlineColour => Some(p.outline.colour),
+            Opt::OutlineFill => p.outline.fill,
+            Opt::HitColour => Some(p.hit.colour),
+            Opt::HudTextColour => Some(p.hud.text),
+            Opt::GlintColour => p.tweaks.glint,
+            _ => None,
+        }
+    }
+    /// Sets a colour; `None` turns one off that can be.
+    pub fn set_colour(self, p: &mut Pvp, to: Option<Colour>) {
+        match self {
+            Opt::CrosshairHover => p.crosshair.hover = to,
+            Opt::AttackReady => p.attack.ready = to,
+            Opt::OutlineFill => p.outline.fill = to,
+            Opt::GlintColour => p.tweaks.glint = to,
+            _ => {
+                let Some(to) = to else { return };
+                match self {
+                    Opt::CrosshairColour => p.crosshair.colour = to,
+                    Opt::AttackColour => p.attack.colour = to,
+                    Opt::OutlineColour => p.outline.colour = to,
+                    Opt::HitColour => p.hit.colour = to,
+                    Opt::HudTextColour => p.hud.text = to,
+                    _ => {}
+                }
+            }
+        }
+    }
+    /// Back to what it is on a new install.
+    pub fn reset(self, p: &mut Pvp) {
+        let mut fresh = Pvp::default();
+        if self.is_colour().is_some() {
+            self.set_colour(p, self.colour(&fresh));
+        } else if let Some((from, ..)) = self.number(&mut fresh) {
+            let from = *from;
+            if let Some((v, ..)) = self.number(p) {
+                *v = from;
+            }
+        } else {
+            // Switches and short lists: round until it fits.
+            for _ in 0..16 {
+                if self.switch(p) == self.switch(&fresh) && self.value(p) == self.value(&fresh) {
+                    break;
+                }
+                self.cycle(p, false);
+            }
+        }
+    }
     /// A click; `back` (right button, wheel up) goes the other way.
     pub fn cycle(self, p: &mut Pvp, back: bool) {
         let c = &mut p.crosshair;
         let (o, h, u) = (&mut p.outline, &mut p.hit, &mut p.hud);
-        let t = &mut p.tweaks;
+        let (t, a) = (&mut p.tweaks, &mut p.attack);
         let corner = |c: Corner| step(&Corner::ALL, c, back);
         // Off, then every solid colour.
         let solid_or_off = |v: Option<Colour>| {
@@ -1457,6 +1744,17 @@ impl Opt {
             }
             Opt::OutlineFill => o.fill = solid_or_off(o.fill),
             Opt::Hit => h.custom = !h.custom,
+            Opt::HitRainbow => h.rainbow = !h.rainbow,
+            Opt::OutlineRainbow => o.rainbow = !o.rainbow,
+            Opt::Attack => a.custom = !a.custom,
+            Opt::AttackStyle => a.style = step(&AttackStyle::ALL, a.style, back),
+            Opt::AttackSize => a.size = step_by(a.size, ATTACK_SIZES, 10, back),
+            Opt::AttackDistance => a.distance = step_by(a.distance, ATTACK_DISTANCES, 2, back),
+            Opt::AttackColour => a.colour = a.colour.step_solid(back),
+            Opt::AttackReady => a.ready = solid_or_off(a.ready),
+            Opt::AttackOpacity => a.opacity = step_by(a.opacity, OPACITIES, 10, back),
+            Opt::AttackTrack => a.track = !a.track,
+            Opt::AttackAlways => a.always = !a.always,
             Opt::HitColour => h.colour = h.colour.step_solid(back),
             Opt::HitOpacity => h.opacity = step_by(h.opacity, HIT_OPACITIES, 10, back),
             Opt::HudArmour => u.armour = !u.armour,

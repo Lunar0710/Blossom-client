@@ -328,7 +328,8 @@ impl Game<'_> {
             // Hud.extractCrosshair / extractItemHotbar / extractPlayerHealth /
             // extractVehicleHealth and the experience bar, laid out by hud_layout.
             // Combat feel Legacy hides the attack indicator unless the player keeps it.
-            let indicator = if self.pvp_hides_attack_indicator() {
+            let own_indicator = self.custom_attack_indicator();
+            let indicator = if own_indicator || self.pvp_hides_attack_indicator() {
                 0
             } else {
                 self.settings.attack_indicator
@@ -366,6 +367,9 @@ impl Game<'_> {
                             &draws,
                             &mut glyph_scratch,
                         );
+                    }
+                    if own_indicator && !spectator {
+                        g.draw_attack_indicator(batch, strength);
                     }
                 });
             }

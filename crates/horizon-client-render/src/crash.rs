@@ -931,7 +931,7 @@ pub fn server_crashed() -> bool {
 /// Whether `name` is one of the shared worker pool's threads (`horizon_threads::jobs`), vanilla's
 /// `Util` worker threads.
 fn is_worker_thread(name: Option<&str>) -> bool {
-    name.is_some_and(|n| n.starts_with("horizon-worker-"))
+    name.is_some_and(|n| n.starts_with("blossom-worker-"))
 }
 
 /// `Util.onThreadException`: a panic on a worker thread is made a report titled "Exception on

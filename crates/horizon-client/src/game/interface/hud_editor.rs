@@ -1,15 +1,13 @@
 //! The HUD editor (`docs/pvp.md`): the PvP & HUD widgets on the game, each in a frame the
 //! player drags anywhere (snapping to the screen's edges and middle and to the other
-//! widgets), resizes with the wheel and sends back to its corner with a right click; buttons
-//! for the text colour, shadow, boxes and their opacity, and Reset. Opened from the PvP & HUD
-//! page or its key. Nothing here reaches the server.
+//! widgets), resizes with the wheel and sends back to its corner with a right click; Reset
+//! and Done in the middle. Opened from the PvP & HUD page or the module menu. Nothing here
+//! reaches the server.
 use super::{Game, Screen};
 use horizon_client::{
-    hud::{HudBatch, rgba},
-    module_menu::{ModuleMenu, Outcome},
-    pvp::Opt,
+    hud::HudBatch,
+    module_menu::{self, ModuleMenu, Outcome},
     pvp_hud::{self, Layout, Place, WidgetId},
-    text::Text,
     ui,
 };
 
@@ -25,37 +23,8 @@ pub(super) struct HudEditor {
     menu: Option<ModuleMenu>,
     /// The menu the editor was opened from: Done goes back to it.
     behind: Option<ModuleMenu>,
-}
-
-/// The style buttons, two to a row, then Reset and Done.
-const STYLE: [Opt; 4] = [
-    Opt::HudTextColour,
-    Opt::HudShadow,
-    Opt::HudBackground,
-    Opt::HudOpacity,
-];
-const BUTTON_W: f32 = 150.0;
-const BUTTON_H: f32 = 20.0;
-const GAP: f32 = 4.0;
-/// A frame's colour, and the held or hovered one's.
-const FRAME: u32 = 0xB0FF_FFFF;
-const FRAME_HOT: u32 = 0xFFFF_FF55;
-const GUIDE: u32 = 0xFF55_FFFF;
-
-/// The buttons' places, in the middle of the screen: style buttons, then Reset and Done.
-fn buttons((w, h): (f32, f32)) -> [(f32, f32); 6] {
-    let left = (w / 2.0 - BUTTON_W - GAP / 2.0).floor();
-    let right = left + BUTTON_W + GAP;
-    let top = (h / 2.0 - (3.0 * BUTTON_H + 2.0 * GAP) / 2.0).floor();
-    let row = |i: f32| top + i * (BUTTON_H + GAP);
-    [
-        (left, row(0.0)),
-        (right, row(0.0)),
-        (left, row(1.0)),
-        (right, row(1.0)),
-        (left, row(2.0)),
-        (right, row(2.0)),
-    ]
+    /// Reset and Done as last drawn, in GUI pixels.
+    buttons: [[f32; 4]; 2],
 }
 
 impl Game<'_> {
@@ -135,15 +104,6 @@ impl Game<'_> {
         self.screen == Screen::HudEditor
             && self.pvp.editor.as_ref().is_none_or(|e| e.menu.is_none())
     }
-    fn style_label(&self, opt: Opt) -> Text {
-        let p = &self.settings.extras.pvp;
-        let value = match opt.switch(p) {
-            Some(true) => Text::translate("options.on", &[]),
-            Some(false) => Text::translate("options.off", &[]),
-            None => Text::literal(opt.value(p).unwrap_or_default()),
-        };
-        Text::option_name_value(Text::translate(opt.caption_key(), &[]), value)
-    }
     /// The topmost widget under the cursor.
     fn widget_under_cursor(&self) -> Option<(WidgetId, [f32; 4])> {
         let (cx, cy) = self.cursor.input();
@@ -164,46 +124,16 @@ impl Game<'_> {
             self.draw_screen_phase(batch, horizon_client::screen_draw::RenderPhase::Foreground);
             return;
         }
-        let atlas = &self.gui.atlas;
-        let (w, h) = (batch.width, batch.height);
-        let colour = |c: u32| {
-            let [a, r, g, b] = c.to_be_bytes();
-            rgba(r, g, b, a)
-        };
         let held = self.pvp.editor.as_ref().and_then(|e| e.drag).map(|d| d.0);
         let hot = held.or(self.widget_under_cursor().map(|(id, _)| id));
-        for &(id, [x, y, bw, bh]) in &self.pvp.boxes {
-            let c = colour(if Some(id) == hot { FRAME_HOT } else { FRAME });
-            batch.fill(atlas, x - 1.0, y - 1.0, bw + 2.0, 1.0, c);
-            batch.fill(atlas, x - 1.0, y + bh, bw + 2.0, 1.0, c);
-            batch.fill(atlas, x - 1.0, y, 1.0, bh, c);
-            batch.fill(atlas, x + bw, y, 1.0, bh, c);
-        }
-        if let Some(e) = &self.pvp.editor {
-            if let Some(x) = e.guides.0 {
-                batch.fill(atlas, x, 0.0, 1.0, h, colour(GUIDE));
-            }
-            if let Some(y) = e.guides.1 {
-                batch.fill(atlas, 0.0, y, w, 1.0, colour(GUIDE));
-            }
-        }
-        let places = buttons((w, h));
-        let hint = Text::translate("horizon.pvp.editor.hint", &[]);
-        let hw = atlas.font.width_text(&hint);
-        let top = places[0].1;
-        let hx = ((w - hw) / 2.0).floor();
-        batch.text_styled(atlas, &hint, hx, top - 14.0, u32::MAX, true);
-        let labels = STYLE.map(|o| self.style_label(o));
-        let rest = [
-            Text::translate("controls.reset", &[]),
-            Text::translate("gui.done", &[]),
-        ];
-        // Opacity does nothing without the boxes.
-        let boxes = self.settings.extras.pvp.hud.background;
-        for (i, (label, &(x, y))) in labels.iter().chain(&rest).zip(&places).enumerate() {
-            let active = i != 3 || boxes;
-            let hover = active && ui::hovered(self.cursor.pixel(), x, y, BUTTON_W, BUTTON_H);
-            ui::button(batch, atlas, x, y, BUTTON_W, BUTTON_H, label, active, hover);
+        let boxes = self.pvp.boxes.iter();
+        let widgets: Vec<_> = boxes.map(|&(id, at)| (at, Some(id) == hot)).collect();
+        let guides = self.pvp.editor.as_ref().map_or((None, None), |e| e.guides);
+        let mut ui = horizon_client::ui_theme::Ui::new(&self.gui.atlas, batch, cursor);
+        let buttons = module_menu::draw_editor(&mut ui, &widgets, guides);
+        ui.finish();
+        if let Some(e) = &mut self.pvp.editor {
+            e.buttons = buttons;
         }
         self.draw_screen_phase(batch, horizon_client::screen_draw::RenderPhase::Foreground);
     }
@@ -230,25 +160,16 @@ impl Game<'_> {
             }
             return;
         }
-        let size = self.gui_size();
-        for (i, &(x, y)) in buttons(size).iter().enumerate() {
-            if right || !ui::hovered(cursor, x, y, BUTTON_W, BUTTON_H) {
-                continue;
-            }
-            let back = self.has_shift_down();
-            let pvp = &mut self.settings.extras.pvp;
-            match i {
-                3 if !pvp.hud.background => return,
-                0..4 => STYLE[i].cycle(pvp, back),
-                4 => pvp.layout = Layout::default(),
-                _ => {
-                    self.audio.play_button_click();
-                    self.close_hud_editor();
-                    return;
-                }
-            }
+        let buttons = self.pvp.editor.as_ref().map_or([[0.0; 4]; 2], |e| e.buttons);
+        let on = buttons.iter().position(|[x, y, w, h]| ui::hovered(cursor, *x, *y, *w, *h));
+        if let Some(i) = on.filter(|_| !right) {
             self.audio.play_button_click();
-            self.settings.save(&Self::options_path());
+            if i == 0 {
+                self.settings.extras.pvp.layout = Layout::default();
+                self.settings.save(&Self::options_path());
+            } else {
+                self.close_hud_editor();
+            }
             return;
         }
         let Some((id, [x, y, _, _])) = self.widget_under_cursor() else {
@@ -264,6 +185,10 @@ impl Game<'_> {
     /// The cursor moved: the held widget follows, snapping to edges near it.
     pub(super) fn hud_editor_drag(&mut self) {
         let cursor = self.cursor.input();
+        if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
+            menu.drag(cursor, &mut self.settings.extras.pvp);
+            return;
+        }
         let Some((id, dx, dy)) = self.pvp.editor.as_ref().and_then(|e| e.drag) else {
             return;
         };
@@ -283,6 +208,12 @@ impl Game<'_> {
         }
     }
     pub(super) fn hud_editor_release(&mut self) {
+        if let Some(menu) = self.pvp.editor.as_mut().and_then(|e| e.menu.as_mut()) {
+            if menu.release() {
+                self.settings.save(&Self::options_path());
+            }
+            return;
+        }
         if let Some(e) = &mut self.pvp.editor
             && e.drag.take().is_some()
         {
@@ -307,28 +238,5 @@ impl Game<'_> {
             place.scale.saturating_sub(10).max(lo)
         };
         self.settings.save(&Self::options_path());
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_buttons_sit_in_the_middle_without_overlapping() {
-        let screen = (480.0, 270.0);
-        let places = buttons(screen);
-        for (i, &(x, y)) in places.iter().enumerate() {
-            assert!(x >= 0.0 && x + BUTTON_W <= screen.0 && y >= 0.0 && y + BUTTON_H <= screen.1);
-            for &(ox, oy) in &places[i + 1..] {
-                let apart = x + BUTTON_W <= ox
-                    || ox + BUTTON_W <= x
-                    || y + BUTTON_H <= oy
-                    || oy + BUTTON_H <= y;
-                assert!(apart);
-            }
-        }
-        let (left, right) = (places[0].0, places[1].0 + BUTTON_W);
-        assert!((screen.0 - right - left).abs() <= 1.0, "centred");
     }
 }

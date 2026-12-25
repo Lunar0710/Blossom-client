@@ -122,7 +122,7 @@ pub fn crash_text<'a>(
 fn panicked_at(line: &str) -> Option<&str> {
     let start = line.find("panicked at ")?;
     let ends_game = match line.strip_prefix("thread '") {
-        Some(thread) => ["main'", "Server thread'", "horizon-worker-"]
+        Some(thread) => ["main'", "Server thread'", "blossom-worker-"]
             .iter()
             .any(|name| thread.starts_with(name)),
         None => line[..start].ends_with("Horizon crashed: "),

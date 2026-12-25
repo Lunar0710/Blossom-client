@@ -538,7 +538,7 @@ fn the_debug_crash_is_reported_as_vanillas() {
 
 #[test]
 fn worker_threads_are_the_streaming_pool() {
-    assert!(is_worker_thread(Some("horizon-worker-3")));
+    assert!(is_worker_thread(Some("blossom-worker-3")));
     assert!(!is_worker_thread(Some("main")));
     assert!(!is_worker_thread(None));
 }
