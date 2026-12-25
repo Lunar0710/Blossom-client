@@ -1,2 +1,5 @@
 pickedShaderPack:
 shadowCache:true
+entityCulling:async
+particleCulling:async
+gpuCulling:auto
