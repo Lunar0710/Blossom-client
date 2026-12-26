@@ -1,0 +1,96 @@
+# A faster Windows build: the game is built with counters, plays the engine's benchmark on the build machine, and
+# is built again with what the counters saw (profile-guided optimisation). Goes to the branch blossom-build-pgo.
+# A push whose message has no [pgo] only tries the playing part with the last normal build (about 15 minutes).
+name: blossom-pgo
+on:
+  push:
+    branches: [blossom-pgo]
+permissions:
+  contents: write
+concurrency:
+  group: blossom-pgo
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  probe:
+    if: ${{ !contains(github.event.head_commit.message, '[pgo]') }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: The last normal build
+        run: |
+          git fetch -q --depth 1 origin blossom-build && mkdir build
+          for f in $(git ls-tree --name-only FETCH_HEAD | grep '^blossom.zip'); do git cat-file blob "FETCH_HEAD:$f" >> build/b.zip; done
+          7z x -y -obuild/game build/b.zip > /dev/null
+      - name: Play
+        run: SCENES="village" bash blossom/ci/train.sh "build/game/Blossom Game.exe" "build/game/Blossom Setup.exe" "$RUNNER_TEMP/work"
+  windows:
+    if: contains(github.event.head_commit.message, '[pgo]')
+    runs-on: windows-latest
+    timeout-minutes: 350
+    env:
+      BASE: -C target-feature=+crt-static -C target-cpu=x86-64-v2
+      BUILD: build --locked --profile release --no-default-features --features horizon-game/audio,horizon-game/controllers,horizon-game/horizon-extras -p horizon-game --bin horizon-client -p horizon-prepare --bin horizon-prepare
+      CARGO_INCREMENTAL: "0"
+      HORIZON_VERSION: blossom-dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rust
+        run: echo "version=$(cat tools/ci/rust-version)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+          components: llvm-tools
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Build with counters
+        run: |
+          mkdir -p /d/pgo/raw
+          RUSTFLAGS="$BASE -C profile-generate=D:/pgo/raw" cargo $BUILD
+          mkdir -p /d/pgo/bin && mv target/release/horizon-client.exe target/release/horizon-prepare.exe /d/pgo/bin/
+          rm -rf target; df -h /d /c
+      - name: Play
+        run: |
+          rm -f /d/pgo/raw/*
+          LLVM_PROFILE_FILE="D:/pgo/raw/game-%p.profraw" bash blossom/ci/train.sh /d/pgo/bin/horizon-client.exe /d/pgo/bin/horizon-prepare.exe /d/pgo/work
+          ls -la /d/pgo/raw
+          data=$(find "$(rustc --print sysroot | tr '\\' '/')" -name 'llvm-profdata.exe' | head -1)
+          "$data" merge -o D:/pgo/game.profdata D:/pgo/raw/game-*.profraw
+          "$data" show D:/pgo/game.profdata | tail -5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game.profdata
+          path: D:/pgo/game.profdata
+          retention-days: 30
+      - name: Build with what they saw
+        run: RUSTFLAGS="$BASE -C profile-use=D:/pgo/game.profdata -C llvm-args=-pgo-warn-missing-function=false" cargo $BUILD
+      - name: Every program starts
+        run: |
+          target/release/horizon-client.exe --help | grep -q -- '--resources'
+          target/release/horizon-client.exe --launch-api
+          target/release/horizon-prepare.exe --help > /dev/null
+          mkdir dist && cp research-lock.json LICENSE THIRD_PARTY_NOTICES.md dist/
+          cp target/release/horizon-client.exe "dist/Blossom Game.exe" && cp target/release/horizon-prepare.exe "dist/Blossom Setup.exe"
+          cp -r blossom/defaults dist/defaults && mkdir dist/defaults/shaderpacks && cp -r crates/horizon-shader-api/packs/blossom_light dist/defaults/shaderpacks/
+      - name: Hand over
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir out && 7z a -tzip -mx=7 out/blossom.zip ./dist/* > /dev/null
+          cd out && sha256sum blossom.zip > SHA256 && split -b 45m blossom.zip blossom.zip. && rm blossom.zip && echo "$GITHUB_SHA" > commit
+          git init -q -b blossom-build-pgo && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Windows build of ${GITHUB_SHA::8}, profile-guided"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" blossom-build-pgo
