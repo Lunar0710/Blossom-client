@@ -10,12 +10,12 @@ if [ ! -f "$work/mesa/x64/lvp_icd.x86_64.json" ]; then
   echo "$MESA_SHA256  $work/mesa.7z" | sha256sum -c -
   7z x -y -o"$(win "$work/mesa")" "$(win "$work/mesa.7z")" > /dev/null
 fi
-# The Vulkan loader the machine lacks (LunarG's runtime), beside the game.
+# The Vulkan loader the machine lacks (LunarG's runtime), where Windows has it.
 VK=1.4.370.0 VK_SHA256=c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f
-if [ ! -f "$(dirname "$game")/vulkan-1.dll" ]; then
+if [ ! -f /c/Windows/System32/vulkan-1.dll ]; then
   curl -fsSL --retry 3 -o "$work/vk.zip" "https://sdk.lunarg.com/sdk/download/$VK/windows/vulkan-runtime-components.zip"
   echo "$VK_SHA256  $work/vk.zip" | sha256sum -c -
-  7z e -y -o"$(win "$(dirname "$game")")" "$(win "$work/vk.zip")" "VulkanRT-X64-$VK-Components/x64/vulkan-1.dll" > /dev/null
+  7z e -y -oC:/Windows/System32 "$(win "$work/vk.zip")" "VulkanRT-X64-$VK-Components/x64/vulkan-1.dll" > /dev/null
 fi
 icd=$(find "$work/mesa" -name 'lvp_icd*.json' | grep -i x64 | head -1)
 [ -n "$icd" ] || { find "$work/mesa" -name '*.json'; echo "::error::no lavapipe"; exit 1; }
