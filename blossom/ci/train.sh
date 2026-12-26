@@ -19,6 +19,8 @@ if [ ! -f /c/Windows/System32/vulkan-1.dll ]; then
 fi
 icd=$(find "$work/mesa" -name 'lvp_icd*.json' | grep -i x64 | head -1)
 [ -n "$icd" ] || { find "$work/mesa" -name '*.json'; echo "::error::no lavapipe"; exit 1; }
+# As administrator (build machines) the loader ignores VK_DRIVER_FILES and only reads the registry.
+[ -z "${CI:-}" ] || MSYS_NO_PATHCONV=1 reg add 'HKLM\SOFTWARE\Khronos\Vulkan\Drivers' /v "$(cygpath -w "$icd")" /t REG_DWORD /d 0 /f
 [ -f "$work/minecraft/server.jar" ] || python blossom/ci/fetch_minecraft.py "$(win "$work/minecraft")"
 m=$(win "$work/minecraft"); res=$(win "$work/prepared")
 # The preparer's own profile is of no use to the game.
