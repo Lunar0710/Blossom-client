@@ -10,6 +10,13 @@ if [ ! -f "$work/mesa/x64/lvp_icd.x86_64.json" ]; then
   echo "$MESA_SHA256  $work/mesa.7z" | sha256sum -c -
   7z x -y -o"$(win "$work/mesa")" "$(win "$work/mesa.7z")" > /dev/null
 fi
+# The Vulkan loader the machine lacks (LunarG's runtime), beside the game.
+VK=1.4.370.0 VK_SHA256=c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f
+if [ ! -f "$(dirname "$game")/vulkan-1.dll" ]; then
+  curl -fsSL --retry 3 -o "$work/vk.zip" "https://sdk.lunarg.com/sdk/download/$VK/windows/vulkan-runtime-components.zip"
+  echo "$VK_SHA256  $work/vk.zip" | sha256sum -c -
+  7z e -y -o"$(win "$(dirname "$game")")" "$(win "$work/vk.zip")" "VulkanRT-X64-$VK-Components/x64/vulkan-1.dll" > /dev/null
+fi
 icd=$(find "$work/mesa" -name 'lvp_icd*.json' | grep -i x64 | head -1)
 [ -n "$icd" ] || { find "$work/mesa" -name '*.json'; echo "::error::no lavapipe"; exit 1; }
 [ -f "$work/minecraft/server.jar" ] || python blossom/ci/fetch_minecraft.py "$(win "$work/minecraft")"
@@ -22,8 +29,10 @@ tail -2 "$work/prepare.log"
 export VK_DRIVER_FILES="$(win "$icd")" VK_ICD_FILENAMES="$(win "$icd")" HORIZON_NO_AUDIO=1 HORIZON_TELEMETRY_URL=off
 for scene in ${SCENES:-village forest ocean mountain}; do
   dir="$work/play-$scene"; rm -rf "$dir"; mkdir -p "$dir"; cp -r blossom/defaults/. "$dir/"
+  # As players run it; and a tiny picture, so the time goes to the game and not to drawing on the processor.
+  printf '\ngraphicsApi:vulkan\n' >> "$dir/blossom-graphics.txt"
   echo "::group::$scene"
-  timeout 1200 "$game" --resources "$res" --game-dir "$(win "$dir")" --home "$(win "$dir")" --offscreen --width 480 --height 270 \
+  timeout 1200 "$game" --resources "$res" --game-dir "$(win "$dir")" --home "$(win "$dir")" --offscreen --width 96 --height 54 \
     --render-distance "${DISTANCE:-6}" --benchmark "$scene" > "$dir/out.log" 2>&1 && code=0 || code=$?
   tail -15 "$dir/out.log"; echo "exit $code"; echo "::endgroup::"
   report=$(ls "$dir"/benchmarks/*.json 2> /dev/null | head -1 || true)
@@ -31,7 +40,10 @@ for scene in ${SCENES:-village forest ocean mountain}; do
   python - "$(win "$report")" "$scene" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1], encoding="utf8"))
-text = json.dumps({k: v for k, v in r.items() if k != "frames"})[:1500]
+gpu = r["hardware"]["gpu"]
+text = json.dumps([gpu, r["conditions"]["window"], {k: v["mean"] for k, v in r["metrics"].items() if "fps" in k or "load" in k}])[:1500]
 print(f"::notice title={sys.argv[2]}::{text}")
+if gpu["backend"] != "vulkan":
+    sys.exit("::error::not on Vulkan")
 PY
 done
